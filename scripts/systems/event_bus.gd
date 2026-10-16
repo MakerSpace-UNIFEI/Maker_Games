@@ -1,0 +1,57 @@
+## ============================================================================
+## SISTEMA: EventBus (Barramento de Eventos Global)
+## ============================================================================
+## RESPONSABILIDADE:
+## Centraliza todos os sinais (signals) globais do jogo para permitir que
+## diferentes Sistemas (UI, Áudio, Gameplay, Cenas) se comuniquem livremente
+## sem dependerem diretamente uns dos outros (baixo acoplamento).
+##
+## COMO USAR:
+## - Para emitir um evento de qualquer sistema:
+##     EventBus.game_state_changed.emit( novo_estado )
+## - Para escutar um evento em qualquer sistema (no _ready):
+##     EventBus.game_state_changed.connect(_on_game_state_changed)
+## ============================================================================
+extends Node
+
+
+# =============================================================================
+# SINAIS DO FLUXO DE JOGO (GameManager)
+# [ONDE MODIFICAR]: Adicione novos sinais de ciclo de vida da partida aqui.
+# =============================================================================
+
+## Emitido quando o jogo inicia uma nova partida.
+signal game_started
+
+## Emitido quando o estado de pausa muda (true = pausado, false = rodando).
+signal game_paused(is_paused: bool)
+
+## Emitido quando o jogo termina (vitória ou derrota).
+signal game_over(is_victory: bool)
+
+## Emitido sempre que a pontuação global do jogador é alterada.
+signal score_changed(new_score: int)
+
+
+# =============================================================================
+# SINAIS DO SISTEMA DE CENAS (SceneSystem)
+# [ONDE MODIFICAR]: Adicione sinais de transição, loading ou troca de fases aqui.
+# =============================================================================
+
+## Emitido antes de iniciar a troca para uma nova cena.
+signal scene_change_started(target_scene_path: String)
+
+## Emitido após a nova cena ter sido carregada com sucesso.
+signal scene_change_completed(current_scene_path: String)
+
+
+# =============================================================================
+# SINAIS DE ENTIDADES E COMBATE
+# [ONDE MODIFICAR]: Adicione sinais de jogador, inimigos, itens e câmera aqui.
+# =============================================================================
+
+## Emitido quando a vida de uma entidade muda (ex: atualizar barra de vida na UI).
+signal entity_health_changed(entity: Node, current_health: int, max_health: int)
+
+## Emitido quando uma entidade morre.
+signal entity_died(entity: Node)

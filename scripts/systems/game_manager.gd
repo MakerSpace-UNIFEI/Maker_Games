@@ -1,0 +1,104 @@
+## ============================================================================
+## SISTEMA: GameManager (Sistema Gerenciador de Estado do Jogo)
+## ============================================================================
+## RESPONSABILIDADE:
+## Controla o estado macro do jogo (Menu, Jogando, Pausado, Fim de Jogo),
+## gerencia dados globais da sessão (como pontuação) e coordena o fluxo
+## geral comunicando-se através do EventBus e demais Sistemas.
+##
+## COMO USAR:
+## - Acessível globalmente via Autoload `GameManager`:
+##     GameManager.start_game()
+##     GameManager.set_paused(true)
+##     GameManager.add_score(10)
+## ============================================================================
+extends Node
+
+
+# =============================================================================
+# DEFINIÇÃO DE ESTADOS DO JOGO
+# [ONDE MODIFICAR]: Adicione novos estados globais do jogo neste enum
+# (ex: CUTSCENE, DIALOGUE, SHOP) caso o jogo precise.
+# =============================================================================
+enum GameState {
+	MENU,       ## Jogador está no menu principal
+	PLAYING,    ## Partida em andamento
+	PAUSED,     ## Partida pausada
+	GAME_OVER   ## Fim de partida (vitória ou derrota)
+}
+
+
+# =============================================================================
+# VARIÁVEIS DE ESTADO E DADOS GLOBAIS
+# [ONDE MODIFICAR]: Adicione variáveis globais da partida (vidas, moedas, nível)
+# aqui e crie métodos abaixo para modificá-las com segurança.
+# =============================================================================
+
+## Estado atual em que o jogo se encontra.
+var current_state: GameState = GameState.MENU
+
+## Indica se a árvore de cenas está pausada.
+var is_paused: bool = false
+
+## Pontuação atual da sessão de jogo.
+var current_score: int = 0
+
+
+# =============================================================================
+# CICLO DE VIDA (Godot)
+# =============================================================================
+func _ready() -> void:
+	# Garante que o GameManager continue processando mesmo quando o jogo pausar.
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+# =============================================================================
+# MÉTODOS DE CONTROLE DE FLUXO DO JOGO
+# [ONDE MODIFICAR]: Altere a lógica de início, pausa e fim de jogo aqui.
+# =============================================================================
+
+## Inicia uma nova partida, zerando os dados da sessão e notificando os sistemas.
+func start_game() -> void:
+	current_score = 0
+	is_paused = false
+	get_tree().paused = false
+	current_state = GameState.PLAYING
+
+	# Notifica outros sistemas (UI, Áudio, etc.) via EventBus
+	EventBus.score_changed.emit(current_score)
+	EventBus.game_started.emit()
+
+
+## Alterna ou define o estado de pausa do jogo.
+func set_paused(value: bool) -> void:
+	# Só permite pausar se estiver jogando ou já pausado
+	if current_state != GameState.PLAYING and current_state != GameState.PAUSED:
+		return
+
+	is_paused = value
+	get_tree().paused = is_paused
+	current_state = GameState.PAUSED if is_paused else GameState.PLAYING
+
+	# Notifica outros sistemas (ex: abrir/fechar Menu de Pause na UI)
+	EventBus.game_paused.emit(is_paused)
+
+
+## Finaliza a partida atual, informando se houve vitória ou derrota.
+func end_game(is_victory: bool = false) -> void:
+	current_state = GameState.GAME_OVER
+	is_paused = false
+	get_tree().paused = false
+
+	# Notifica todos os sistemas sobre o fim de jogo
+	EventBus.game_over.emit(is_victory)
+
+
+# =============================================================================
+# MÉTODOS DE MANIPULAÇÃO DE DADOS
+# [ONDE MODIFICAR]: Adicione regras de bônus, multiplicadores ou recordes aqui.
+# =============================================================================
+
+## Adiciona (ou subtrai) pontos da pontuação atual e avisa a UI via EventBus.
+func add_score(points: int) -> void:
+	current_score = max(0, current_score + points)
+	EventBus.score_changed.emit(current_score)
