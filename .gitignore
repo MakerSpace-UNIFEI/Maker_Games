@@ -1,0 +1,38 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Godot-specific ignores
+.import/
+export.cfg
+export_presets.cfg
+
+# Imported translations (automatically generated from CSV files)
+*.translation
+
+# Mono-specific ignores
+.mono/
+data_*/
+mono_crash.*.json
+
+# Build / Export directories
+build/
+exports/
+*.exe
+*.pck
+*.apk
+*.aab
+*.dmg
+*.zip
+
+# System / OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# IDE / Editor directories
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
