@@ -10,21 +10,10 @@ export_presets.cfg
 # Imported translations (automatically generated from CSV files)
 *.translation
 
-# Mono / C# (.NET) ignores
+# Mono-specific ignores
 .mono/
-bin/
-obj/
-*.csproj.user
 data_*/
 mono_crash.*.json
-
-# IDE / Editor directories
-.vs/
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
 
 # Build / Export directories
 build/
@@ -40,3 +29,10 @@ exports/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# IDE / Editor directories
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

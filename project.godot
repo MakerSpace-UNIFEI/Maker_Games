@@ -10,24 +10,20 @@ config_version=5
 
 [application]
 
-config/name="Maker Games"
+config/name="GameJam"
 run/main_scene="res://scenes/main.tscn"
-config/features=PackedStringArray("4.7", "C#", "GL Compatibility")
+config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
 [autoload]
 
-GameManager="*res://scripts/autoload/GameManager.cs"
+GameManager="*res://scripts/autoload/game_manager.gd"
 
 [display]
 
 window/size/viewport_width=1152
 window/size/viewport_height=648
 window/stretch/mode="canvas_items"
-
-[dotnet]
-
-project/assembly_name="GameJam"
 
 [rendering]
 

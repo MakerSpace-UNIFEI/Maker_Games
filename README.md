@@ -1,34 +1,27 @@
 # Maker Games 🎮
 
-Projeto base de desenvolvimento de jogos em **Godot Engine 4 (C# / .NET)**, desenvolvido e mantido pelo **MakerSpace UNIFEI**.
+Projeto base de desenvolvimento de jogos em **Godot Engine 4 (GDScript)**, desenvolvido e mantido pelo **MakerSpace UNIFEI**.
 
 ---
 
 ## 📌 Visão Geral
 
-- **Engine:** [Godot Engine 4.7+ (Versão .NET / Mono)](https://godotengine.org/download/)
-- **Linguagem Principal:** C# (`.NET 8.0` / C# 12)
+- **Engine:** [Godot Engine 4.x](https://godotengine.org/download/) (versão padrão ou .NET)
+- **Linguagem Principal:** GDScript (Godot 4 com tipagem estática)
 - **Renderizador:** GL Compatibility (leve, alta compatibilidade, ideal para 2D e Pixel Art)
 - **Resolução Base:** 1152 x 648 (Stretch mode: `canvas_items`)
 - **Repositório:** [MakerSpace-UNIFEI/Maker_Games](https://github.com/MakerSpace-UNIFEI/Maker_Games.git)
 
 ---
 
-## 🚀 Pré-requisitos & Instalação
+## 🚀 Como Executar o Projeto
 
-Para abrir e compilar o projeto em C#, você precisará de:
+1. Baixe e instale o [Godot Engine 4](https://godotengine.org/download/).
+2. Abra a Godot e clique no botão **Importar** (ou **Import**).
+3. Selecione o arquivo `project.godot` deste repositório e confirme.
+4. Pressione **F5** (ou o botão de Play no canto superior direito) para rodar o projeto.
 
-1. **Godot Engine .NET / Mono Edition (4.7+)**
-   - Baixe a versão com suporte a C# (rotulada como `.NET` ou `mono`).
-2. **.NET SDK (.NET 8.0 ou superior)**
-   - O Godot Mono requer o SDK do .NET instalado no sistema para compilar os scripts C#.
-   - Se ainda não tiver o SDK instalado, faça o download em [dotnet.microsoft.com/download](https://dotnet.microsoft.com/download/dotnet/8.0).
-3. **Editor de Código / IDE Recomendado**
-   - **VS Code** com as extensões:
-     - *C# Dev Kit* (Microsoft)
-     - *C# Tools for Godot* (ignas-s)
-     - *Godot Tools* (geequlim)
-   - Ou **JetBrains Rider** / **Visual Studio 2022**.
+Não é necessária nenhuma instalação adicional de compiladores ou SDKs externos.
 
 ---
 
@@ -37,9 +30,7 @@ Para abrir e compilar o projeto em C#, você precisará de:
 ```text
 Maker_Games/
 ├── .gitattributes          # Normalização de finais de linha e binários Git
-├── .gitignore              # Ignora .godot/, builds, bin/ e obj/ do .NET
-├── GameJam.csproj          # Projeto C# (.NET 8.0 com Godot.NET.Sdk)
-├── GameJam.sln             # Solução do Visual Studio / IDE
+├── .gitignore              # Ignora .godot/, builds e arquivos temporários
 ├── project.godot           # Configuração principal da Godot
 ├── icon.svg                # Ícone padrão do projeto
 ├── README.md               # Documentação principal
@@ -57,50 +48,53 @@ Maker_Games/
 │   ├── ui/                 # Telas, menus e interfaces
 │   └── main.tscn           # Cena inicial do jogo
 │
-├── scripts/                # Código-fonte C# (.cs)
+├── scripts/                # Código-fonte GDScript (.gd)
 │   ├── autoload/           # Singletons e gerenciadores globais
-│   │   └── GameManager.cs  # Gerenciador global de estado e pausas
-│   ├── components/         # Componentes reutilizáveis (Hitbox, Movement, etc.)
-│   └── Main.cs             # Script da cena principal
+│   │   └── game_manager.gd # Gerenciador global de estado e pausas
+│   ├── components/         # Componentes reutilizáveis (Hitbox, Movimento, etc.)
+│   └── main.gd             # Script da cena principal
 │
 └── resources/              # Recursos customizados (.tres)
 ```
 
 ---
 
-## 🛠️ Padrões e Convenções em C#
+## 🛠️ Padrões e Convenções em GDScript
 
-1. **Classes Parciais (`partial`):**
-   - No Godot 4 com C#, classes que herdam de nós Godot **devem** ser declaradas como `partial` para que os *Source Generators* do Godot funcionem:
-     ```csharp
-     using Godot;
+Adotamos o [Guia de Estilo Oficial da Godot](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_styleguide.html):
 
-     namespace GameJam;
+1. **Tipagem Estática:**
+   - Sempre que possível, utilize tipagem estática para melhor performance e autocompletion:
+     ```gdscript
+     @export var speed: float = 200.0
+     var current_health: int = 100
 
-     public partial class Player : CharacterBody2D
-     {
-         [Export] public float Speed { get; set; } = 200.0f;
-     }
+     func take_damage(amount: int) -> void:
+         current_health -= amount
      ```
 
-2. **Signals (Sinais):**
-   - Declare usando o atributo `[Signal]` e convenção de sufixo `EventHandler`:
-     ```csharp
-     [Signal]
-     public delegate void PlayerDiedEventHandler(int remainingLives);
+2. **Sinais (Signals):**
+   - Nomeie sinais no passado ou como eventos (`snake_case`):
+     ```gdscript
+     signal player_died(remaining_lives: int)
+     signal score_updated(new_score: int)
 
-     // Emitindo:
-     EmitSignal(SignalName.PlayerDied, 0);
+     # Emitindo o sinal:
+     player_died.emit(0)
      ```
 
 3. **Singletons (Autoload):**
-   - O [GameManager.cs](scripts/autoload/GameManager.cs) está configurado no `project.godot` como Autoload global `GameManager`.
-   - Pode ser acessado tipado via `GameManager.Instance`.
+   - O script [game_manager.gd](scripts/autoload/game_manager.gd) está registrado no `project.godot` como Autoload global `GameManager`.
+   - Pode ser chamado de qualquer lugar do código diretamente:
+     ```gdscript
+     GameManager.set_paused(true)
+     ```
 
 4. **Nomenclatura:**
-   - **Arquivos e Classes:** `PascalCase` (`PlayerController.cs`).
-   - **Métodos e Propriedades:** `PascalCase` (`TakeDamage()`, `Health`).
-   - **Campos privados:** `_camelCase` (`_currentSpeed`).
+   - **Arquivos e pastas:** `snake_case` (`player_controller.gd`, `main_menu.tscn`).
+   - **Classes e Nós:** `PascalCase` (`class_name Player`).
+   - **Variáveis e Funções:** `snake_case` (`move_speed`, `get_health()`).
+   - **Constantes:** `CONSTANT_CASE` (`MAX_SPEED`).
 
 ---
 
@@ -113,5 +107,5 @@ Maker_Games/
    ```
 3. Realize commits descritivos:
    ```bash
-   git commit -m "feat: adiciona movimentacao do jogador em C#"
+   git commit -m "feat: adiciona movimentacao do jogador"
    ```
