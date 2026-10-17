@@ -179,36 +179,37 @@ classDiagram
 	class PlayerMovement {
 		<<CharacterBody2D System>>
 		+float speed
-		+float min_jump_velocity
-		+float jump_hold_gravity_scale
-		+float apex_velocity_threshold
-		+float apex_gravity_scale
-		+float jump_cut_multiplier
-		+float drop_through_duration
-		+float drop_through_velocity
 		+float acceleration
 		+float friction
 		+bool use_gravity
 		+float gravity_scale
+		+float min_jump_velocity
+		+float jump_hold_gravity_scale
+		+float jump_release_gravity_scale
+		+float fall_gravity_scale
+		+float apex_velocity_threshold
+		+float apex_gravity_scale
+		+float max_fall_speed
+		+float coyote_time
+		+float jump_buffer_time
+		+float drop_through_duration
+		+float drop_through_velocity
 		+Sprite2D sprite
 		-bool _is_jumping
-		-float _jump_hold_time
-		-float _min_hold_threshold
-		-bool _has_cut_jump
+		-float _coyote_timer
+		-float _jump_buffer_timer
 		-float _drop_through_timer
 		-float _default_gravity
 		+_ready() void
-		+_unhandled_input(event: InputEvent) void
 		+_physics_process(delta: float) void
 		-_process_platformer_movement(delta: float) void
-		-_start_drop_through() void
+		-_get_current_gravity() float
+		-_start_jump() void
+		-_update_drop_through_timer(delta: float) void
+		-_try_drop_through() void
 		-_process_topdown_movement(delta: float) void
-		-_get_horizontal_input() float
-		-_get_vertical_input() float
-		-_wants_to_jump() bool
-		-_wants_to_drop_through() bool
-		-_is_jump_held() bool
 		-_update_sprite_direction(direction_x: float) void
+		-_setup_input_actions() void
 	}
 
 	class Main {
@@ -253,7 +254,7 @@ Todos os scripts do projeto possuem marcações `# [ONDE MODIFICAR]` nos pontos 
 
 | O que você precisa fazer? | Arquivo | Onde modificar no código |
 | :--- | :--- | :--- |
-| **Ajustar velocidade, pulo suave ou gravidade do Personagem** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) | Ajuste `@export` (`speed`, `min_jump_velocity`, `jump_hold_gravity_scale`, `apex_velocity_threshold`, `apex_gravity_scale`, `jump_cut_multiplier`, `use_gravity`) no Inspector. |
+| **Ajustar velocidade, pulo, coyote time ou gravidade do Personagem** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) | Ajuste `@export` (`speed`, `min_jump_velocity`, `jump_hold_gravity_scale`, `coyote_time`, `jump_buffer_time`, `fall_gravity_scale`, `max_fall_speed`) no Inspector. |
 | **Configurar a Câmera Seguidora** (alvo, offset, zoom, suavização) | [`scripts/systems/camera_system.gd`](scripts/systems/camera_system.gd) | Ajuste `@export` (`follow_target`, `target_offset`, `smoothing_speed`) no Inspector ou edite `physics_process_system()`. |
 | **Criar um novo sinal global** (ex: item coletado, boss derrotado) | [`scripts/systems/event_bus.gd`](scripts/systems/event_bus.gd) | Adicione `signal nome_do_sinal` na seção correspondente ao sistema. |
 | **Adicionar estados do jogo** (ex: `SHOP`, `CUTSCENE`) ou dados globais | [`scripts/systems/game_manager.gd`](scripts/systems/game_manager.gd) | Edite o `enum GameState` ou a seção `VARIÁVEIS DE ESTADO E DADOS GLOBAIS`. |
