@@ -1,14 +1,20 @@
 ## ============================================================================
-## SISTEMA / ENTIDADE: PlayerMovement (Movimentação do CharacterBody2D) - v2
+## SISTEMA / ENTIDADE: PlayerMovement (Movimentação e Status do Protagonista) - v3
 ## ============================================================================
 ## RESPONSABILIDADE:
-## Controla a movimentação do personagem principal (`CharacterBody2D`):
+## Controla os status principais (Vida, Velocidade de Movimento e Altura do Pulo)
+## e toda a movimentação física do protagonista (`CharacterBody2D`):
 ## deslocamento horizontal, aceleração, atrito, gravidade, pulo variável com
-## suavização no ápice e travessia de plataformas One-Way.
+## suavização no ápice e travessia/assistência em plataformas One-Way.
 ## Comunica seus eventos com os demais sistemas através do `EventBus`.
 ##
+## STATUS DO PROTAGONISTA (FÁCIL MODIFICAÇÃO):
+## - `max_health` / `current_health` : Vida máxima e atual do protagonista.
+## - `speed`                         : Velocidade máxima de movimento horizontal.
+## - `jump_height`                   : Altura / força base do pulo (valor positivo).
+##
 ## MECÂNICA DO PULO:
-## - Toque rápido: pulo base (`min_jump_velocity`).
+## - Toque rápido: pulo base (`jump_height` -> `min_jump_velocity`).
 ## - Segurando o botão: gravidade reduzida (`jump_hold_gravity_scale`), chegando
 ##   a ~2x a altura. Soltar o botão volta a gravidade ao normal na hora, então
 ##   quanto mais tempo segurado, mais alto o pulo (sem "cortes" bruscos).
@@ -37,7 +43,8 @@
 ##
 ## COMO USAR:
 ## - Anexe este script ao nó `CharacterBody2D`.
-## - Ajuste os valores no Inspector.
+## - Ajuste a Vida, Velocidade de Movimento e Altura do Pulo na seção
+##   "Status do Protagonista" logo no topo do Inspector (ou abaixo no código).
 ## ============================================================================
 class_name PlayerMovement
 extends CharacterBody2D
@@ -55,12 +62,60 @@ const ACTION_JUMP: StringName = &"jump"
 
 
 # =============================================================================
-# PROPRIEDADES EXPORTADAS (Inspector da Godot)
+# STATUS DO PROTAGONISTA (FÁCIL MODIFICAÇÃO)
+# [ONDE MODIFICAR]: Altere aqui (ou no Inspector) a Vida, Velocidade de
+# movimento e Altura do pulo do protagonista!
+# =============================================================================
+
+@export_group("Status do Protagonista")
+## Vida máxima do protagonista.
+@export var max_health: int = 100:
+	set(value):
+		var old_max: int = max_health
+		max_health = maxi(1, value)
+		if not is_inside_tree() or current_health == old_max or current_health > max_health:
+			current_health = max_health
+		if is_inside_tree():
+			EventBus.entity_health_changed.emit(self, current_health, max_health)
+			EventBus.player_stats_changed.emit(self)
+
+## Vida atual do protagonista (inicia igual à vida máxima por padrão).
+@export var current_health: int = 100:
+	set(value):
+		var previous_health: int = current_health
+		current_health = clampi(value, 0, max_health)
+		if is_inside_tree() and current_health != previous_health:
+			EventBus.entity_health_changed.emit(self, current_health, max_health)
+			if current_health <= 0 and not _is_dead:
+				_die()
+			elif current_health > 0:
+				_is_dead = false
+
+## Velocidade de movimento horizontal do protagonista (pixels por segundo).
+@export var speed: float = 300.0:
+	set(value):
+		speed = maxf(0.0, value)
+		if is_inside_tree():
+			EventBus.player_stats_changed.emit(self)
+
+## Altura / Força base do pulo (valor positivo; quanto maior, mais alto o personagem pula).
+## Dica: Um clique simples usa este valor (450.0); segurando o botão alcança até o dobro da altura (~2x).
+@export var jump_height: float = 450.0:
+	set(value):
+		jump_height = absf(value)
+		min_jump_velocity = -jump_height
+		if is_inside_tree():
+			EventBus.player_stats_changed.emit(self)
+
+## Tempo de invencibilidade (em segundos) após receber dano (0 = sem invencibilidade).
+@export var invulnerability_duration: float = 0.6
+
+
+# =============================================================================
+# PROPRIEDADES AVANÇADAS DE FÍSICA (Inspector da Godot)
 # =============================================================================
 
 @export_group("Movimento Horizontal")
-## Velocidade máxima horizontal (pixels por segundo).
-@export var speed: float = 300.0
 ## Taxa de aceleração ao pressionar uma direção.
 @export var acceleration: float = 1800.0
 ## Taxa de desaceleração (atrito) ao soltar as direções.
@@ -73,8 +128,6 @@ const ACTION_JUMP: StringName = &"jump"
 @export var gravity_scale: float = 1.0
 
 @export_group("Pulo")
-## Velocidade vertical do pulo base (negativo = sobe).
-@export var min_jump_velocity: float = -450.0
 ## Multiplicador de gravidade na subida com o botão SEGURADO (0.5 = ~2x a altura).
 @export var jump_hold_gravity_scale: float = 0.5
 ## Multiplicador de gravidade na subida com o botão SOLTO (1.0 = pulo base; valores maiores = pulo curto).
@@ -111,7 +164,7 @@ const ACTION_JUMP: StringName = &"jump"
 ## Se o pé do jogador entrar no bloco e atingir esta altura dentro dele, recebe o impulso.
 @export var platform_boost_threshold: float = 36.0
 ## Velocidade vertical de impulso para impulsionar o jogador para cima da plataforma (valor negativo).
-@export var platform_boost_impulse: float = -320.0
+@export var platform_boost_impulse: float = -175.0
 ## Velocidade máxima de queda permitida para ativar o impulso (evita ativar em quedas de grande altitude).
 @export var platform_boost_max_fall_speed: float = 150.0
 ## Tempo de recarga (s) para evitar disparos repetidos no mesmo salto.
@@ -121,6 +174,13 @@ const ACTION_JUMP: StringName = &"jump"
 # =============================================================================
 # VARIÁVEIS INTERNAS
 # =============================================================================
+
+## Velocidade vertical do pulo base (negativo = sobe), sincronizada automaticamente com `jump_height`.
+var min_jump_velocity: float = -450.0:
+	set(value):
+		min_jump_velocity = -absf(value)
+		if not is_equal_approx(jump_height, absf(value)):
+			jump_height = absf(value)
 
 ## Gravidade base lida das configurações de física do projeto.
 var _default_gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity", 980.0)
@@ -133,6 +193,12 @@ var _default_gravity: float = ProjectSettings.get_setting("physics/2d/default_gr
 
 ## true entre o início do pulo e o pouso.
 var _is_jumping: bool = false
+
+## true quando a vida do protagonista chegou a zero.
+var _is_dead: bool = false
+
+## Tempo restante de invencibilidade após receber dano.
+var _invulnerability_timer: float = 0.0
 
 ## Tempo restante de coyote time.
 var _coyote_timer: float = 0.0
@@ -154,14 +220,21 @@ var _platform_boost_timer: float = 0.0
 # =============================================================================
 func _ready() -> void:
 	_setup_input_actions()
+	min_jump_velocity = -absf(jump_height)
+	current_health = clampi(current_health, 0, max_health)
 	# Colide com Camada 1 (sólido) e Camada 2 (one-way)
 	set_collision_mask_value(1, true)
 	set_collision_mask_value(2, true)
-	# Avisa o CameraSystem para seguir este personagem
+	# Avisa o CameraSystem e sincroniza status iniciais no EventBus
 	EventBus.camera_target_changed.emit(self)
+	EventBus.entity_health_changed.emit(self, current_health, max_health)
+	EventBus.player_stats_changed.emit(self)
 
 
 func _physics_process(delta: float) -> void:
+	if _invulnerability_timer > 0.0:
+		_invulnerability_timer = maxf(0.0, _invulnerability_timer - delta)
+
 	if use_gravity:
 		_process_platformer_movement(delta)
 	else:
@@ -352,6 +425,72 @@ func _process_topdown_movement(delta: float) -> void:
 			_update_sprite_direction(input_vector.x)
 	else:
 		velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
+
+
+# =============================================================================
+# GERENCIAMENTO DE STATUS DO PROTAGONISTA (VIDA, VELOCIDADE E PULO)
+# [ONDE MODIFICAR]: Adicione efeitos de dano, cura, buffs ou morte aqui.
+# =============================================================================
+
+## Aplica dano ao protagonista, respeitando o tempo de invencibilidade (`invulnerability_duration`).
+## Retorna `true` se o dano foi efetivamente aplicado.
+func take_damage(amount: int) -> bool:
+	if amount <= 0 or _is_dead or _invulnerability_timer > 0.0:
+		return false
+
+	_invulnerability_timer = invulnerability_duration
+	current_health -= amount
+	EventBus.player_damaged.emit(self, amount, current_health)
+	return true
+
+
+## Cura a vida do protagonista até o limite de `max_health`.
+func heal(amount: int) -> void:
+	if amount <= 0 or _is_dead:
+		return
+
+	var previous_health: int = current_health
+	current_health += amount
+	var healed_amount: int = current_health - previous_health
+	if healed_amount > 0:
+		EventBus.player_healed.emit(self, healed_amount, current_health)
+
+
+## Altera a vida máxima do protagonista (opcionalmente curando a vida atual para o novo máximo).
+func set_max_health(new_max_health: int, heal_to_full: bool = false) -> void:
+	max_health = maxi(1, new_max_health)
+	if heal_to_full:
+		current_health = max_health
+
+
+## Altera a velocidade de movimento horizontal do protagonista.
+func set_move_speed(new_speed: float) -> void:
+	speed = new_speed
+
+
+## Altera a altura/força base do pulo do protagonista.
+func set_jump_height(new_jump_height: float) -> void:
+	jump_height = new_jump_height
+
+
+## Restaura a vida do protagonista para o valor máximo e limpa o estado de morte.
+func reset_stats() -> void:
+	_is_dead = false
+	_invulnerability_timer = 0.0
+	current_health = max_health
+
+
+## Retorna `true` se o protagonista estiver vivo (`current_health > 0`).
+func is_alive() -> bool:
+	return current_health > 0 and not _is_dead
+
+
+## Executado automaticamente quando `current_health` chega a 0.
+func _die() -> void:
+	if _is_dead:
+		return
+	_is_dead = true
+	EventBus.entity_died.emit(self)
 
 
 # =============================================================================

@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://cwihnvalroc4h" path="res://assets/sprites/Pierro/Personagem.png" id="4_jyhfs"]
 [ext_resource type="Script" uid="uid://dqosbcgm3s88x" path="res://scripts/systems/player_movement.gd" id="5_player_movement"]
 [ext_resource type="Texture2D" uid="uid://cbqhu7dxlrwb" path="res://assets/sprites/Floresta/cuboSolido.png" id="6_cubo_solido"]
+[ext_resource type="Script" uid="uid://208lijh5ltu5" path="res://scripts/systems/health_bar_ui.gd" id="7_health_bar_ui"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_jyhfs"]
 texture = ExtResource("3_sugp2")
@@ -29,6 +30,30 @@ sources/2 = SubResource("TileSetAtlasSource_cubo_solido")
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
 size = Vector2(64, 64)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_bg"]
+bg_color = Color(0.18, 0.06, 0.06, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.08, 0.02, 0.02, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_fill"]
+bg_color = Color(0.85, 0.14, 0.14, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.08, 0.02, 0.02, 0)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
 
 [node name="Main" type="Node2D" unique_id=994140263]
 script = ExtResource("1_main")
@@ -60,3 +85,31 @@ texture = ExtResource("4_jyhfs")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D" unique_id=934763692]
 position = Vector2(-24, 722)
 shape = SubResource("RectangleShape2D_player")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1837725128 node_paths=PackedStringArray("health_bar", "health_label", "player")]
+script = ExtResource("7_health_bar_ui")
+health_bar = NodePath("ProgressBar")
+health_label = NodePath("ProgressBar/HealthLabel")
+player = NodePath("../CharacterBody2D")
+
+[node name="ProgressBar" type="ProgressBar" parent="CanvasLayer" unique_id=1279263401]
+offset_left = 40.0
+offset_top = 40.0
+offset_right = 320.0
+offset_bottom = 76.0
+theme_override_styles/background = SubResource("StyleBoxFlat_health_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_health_fill")
+step = 1.0
+value = 100.0
+show_percentage = false
+
+[node name="HealthLabel" type="Label" parent="CanvasLayer/ProgressBar" unique_id=1948273615]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "100/100"
+horizontal_alignment = 1
+vertical_alignment = 1

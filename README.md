@@ -33,8 +33,12 @@ Projeto de desenvolvimento de jogos em **Godot Engine 4 (GDScript)** utilizando 
    - Adicionado nó **`CharacterBody2D`** (`collision_mask = 3`) contendo o `Sprite2D` (`Pierro/Personagem.png`), `CollisionShape2D` (`64x64`) e o script **`PlayerMovement`** (`scripts/systems/player_movement.gd`) com **pulo variável suave** e travessia de plataformas *One-Way* (ao pressionar `S` ou `↓`, desativa temporariamente apenas a Camada 2, sem atravessar blocos sólidos da Camada 1).
    - Configurado o **`CameraSystem`** para seguir continuamente o **`CharacterBody2D`** (`follow_target`) com suavização (`position_smoothing_enabled = true`) na resolução **1920x1080**.
 4. **Assistência de Subida em Plataformas One-Way (`cubo.png`):**
-   - Implementado o sistema de assistência de subida (*Platform Boost*) no script **`PlayerMovement`**: caso os pés do personagem entrem no bloco `cubo` por baixo e atinjam uma altura configurável dentro dele (`platform_boost_threshold`, padrão 36px abaixo do topo), o personagem recebe um impulso vertical ascendente (`platform_boost_impulse`, -320.0 px/s) para alcançar e pousar com segurança sobre o topo sólido da plataforma, mesmo que o pulo original não tivesse altura suficiente para chegar lá por si só.
+   - Implementado o sistema de assistência de subida (*Platform Boost*) no script **`PlayerMovement`**: caso os pés do personagem entrem no bloco `cubo` por baixo e atinjam uma altura configurável dentro dele (`platform_boost_threshold`, padrão 36px abaixo do topo), o personagem recebe um impulso vertical ascendente (`platform_boost_impulse`, -175.0 px/s) para alcançar e pousar com segurança sobre o topo sólido da plataforma, mesmo que o pulo original não tivesse altura suficiente para chegar lá por si só.
    - Adicionada detecção multi-ponto nos pés (centro, esquerda e direita) garantindo a ativação inclusive nas bordas do bloco, proteção contra disparos repetidos (`platform_boost_cooldown`) e emissão de sinal global `EventBus.player_platform_boosted`.
+5. **Status do Protagonista e HUD de Barra de Vida (`PlayerMovement`, `HealthBarUI` e `EventBus`):**
+   - Criado o grupo prioritário **`Status do Protagonista`** no topo do script **`PlayerMovement`** (`scripts/systems/player_movement.gd`) e do Inspector para fácil modificação de **Vida** (`max_health`, `current_health`), **Velocidade de Movimento** (`speed`) e **Altura do Pulo** (`jump_height`, valor positivo sincronizado automaticamente com `min_jump_velocity`), além de tempo de invencibilidade (`invulnerability_duration`).
+   - Adicionados métodos públicos de manipulação de status em tempo de execução: `take_damage()`, `heal()`, `set_max_health()`, `set_move_speed()`, `set_jump_height()`, `reset_stats()` e `is_alive()`, integrados aos sinais globais `entity_health_changed`, `entity_died`, `player_damaged`, `player_healed` e `player_stats_changed` no **`EventBus`**.
+   - Configurados o **`CanvasLayer`** e a **`ProgressBar`** em `scenes/main.tscn` com o sistema **`HealthBarUI`** (`scripts/systems/health_bar_ui.gd`), mantendo a barra fixa na tela acompanhando a câmera, com preenchimento vermelho (`StyleBoxFlat`), sem símbolo de `%` (`show_percentage = false`) e exibindo o texto centralizado no formato `Atual/Máxima` (ex: `100/100`).
 
 ---
 
@@ -51,7 +55,8 @@ Todo o código do projeto é separado em **Sistemas** independentes que se comun
 2. **Sistemas de Cena e Entidades (`scripts/systems/`):**
    - **`BaseSystem`** (`scripts/systems/base_system.gd`): Classe base para sistemas anexados a cenas ou entidades. Fornece controle padronizado de ativação (`is_active`), referência à entidade dona (`owner_entity`) e ciclo de vida.
    - **`CameraSystem`** (`scripts/systems/camera_system.gd`): Sistema que define e controla a **Câmera Principal (`Camera2D`)** da Viewport **1920x1080** (`enabled = true` e `make_current()`), seguindo automaticamente o personagem (`follow_target`) a cada frame de física com suporte a `target_offset` e suavização.
-   - **`PlayerMovement`** (`scripts/systems/player_movement.gd`): Sistema anexado ao `CharacterBody2D` que controla a movimentação física (Esquerda/Direita com `A`/`D` ou Setas, pulo variável com clique simples de -450 e sustentação até 2x a altura ao segurar, gravidade, aceleração, atrito, travessia e assistência de subida em plataformas *One-Way*), registrando-se automaticamente como alvo da câmera via `EventBus.camera_target_changed`.
+   - **`PlayerMovement`** (`scripts/systems/player_movement.gd`): Sistema anexado ao `CharacterBody2D` que centraliza os **Status do Protagonista** (`max_health`, `current_health`, `speed`, `jump_height`) e controla a movimentação física (Esquerda/Direita com `A`/`D` ou Setas, pulo variável com clique simples de 450 e sustentação até 2x a altura ao segurar, gravidade, aceleração, atrito, travessia e assistência de subida em plataformas *One-Way*), registrando-se automaticamente como alvo da câmera via `EventBus.camera_target_changed`.
+   - **`HealthBarUI`** (`scripts/systems/health_bar_ui.gd`): Sistema anexado ao `CanvasLayer` que mantém a HUD acompanhando a câmera e sincroniza a `ProgressBar` vermelha e o `HealthLabel` (`100/100`) com a vida atual e máxima do protagonista via `EventBus.entity_health_changed`.
 
 ### Fluxo de Comunicação entre Sistemas
 
@@ -61,13 +66,15 @@ flowchart LR
 	Main -->|"Ativa câmera"| CS["CameraSystem"]
 	Main -->|"Contém"| TM["TileMap (Cenário 64x64)"]
 	Main -->|"Contém"| PM["PlayerMovement (CharacterBody2D)"]
+	Main -->|"Contém"| HB["HealthBarUI (CanvasLayer + ProgressBar)"]
 	CS -->|"Segue posição (follow_target)"| PM
 	PM -->|"Colide com"| TM
-	PM -->|"Emite alvo/movimento/pulo"| EB["EventBus"]
+	PM -->|"Emite vida/alvo/movimento/pulo"| EB["EventBus"]
 	GM -->|"Emite sinais"| EB
 	SS["SceneSystem"] -->|"Emite sinais"| EB
 	Base["Sistemas Modulares (BaseSystem)"] -->|"Emite / Escuta"| EB
 	EB -->|"Notifica alvo/zoom"| CS
+	EB -->|"Atualiza vida 100/100"| HB
 	EB -->|"Notifica SFX"| AS["AudioSystem"]
 	EB -->|"Notifica eventos"| Main
 ```
@@ -95,6 +102,10 @@ classDiagram
 		<<Godot>>
 	}
 
+	class CanvasLayer {
+		<<Godot>>
+	}
+
 	class TileMap {
 		<<Godot Scene Node>>
 		+TileSet tile_set
@@ -116,6 +127,9 @@ classDiagram
 		+Signal player_moved(player: CharacterBody2D, velocity: Vector2)
 		+Signal player_jumped(player: CharacterBody2D)
 		+Signal player_platform_boosted(player: CharacterBody2D)
+		+Signal player_damaged(player: CharacterBody2D, amount: int, current_health: int)
+		+Signal player_healed(player: CharacterBody2D, amount: int, current_health: int)
+		+Signal player_stats_changed(player: CharacterBody2D)
 	}
 
 	class GameManager {
@@ -180,10 +194,30 @@ classDiagram
 		-_find_camera_in_scene() Camera2D
 	}
 
+	class HealthBarUI {
+		<<HUD CanvasLayer System>>
+		+ProgressBar health_bar
+		+Label health_label
+		+PlayerMovement player
+		+Color fill_color
+		+Color background_color
+		+_ready() void
+		+update_health_bar(current_hp: int, max_hp: int) void
+		-_on_entity_health_changed(entity: Node, current_hp: int, max_hp: int) void
+		-_on_player_stats_changed(target_player: CharacterBody2D) void
+		-_resolve_nodes() void
+		-_apply_bar_styles() void
+		-_sync_initial_player_health() void
+	}
+
 	class PlayerMovement {
 		<<CharacterBody2D System>>
-		+TileMap tilemap
+		+int max_health
+		+int current_health
 		+float speed
+		+float jump_height
+		+float invulnerability_duration
+		+TileMap tilemap
 		+float acceleration
 		+float friction
 		+bool use_gravity
@@ -209,6 +243,8 @@ classDiagram
 		+Sprite2D sprite
 		+CollisionShape2D collision_shape
 		-bool _is_jumping
+		-bool _is_dead
+		-float _invulnerability_timer
 		-float _coyote_timer
 		-float _jump_buffer_timer
 		-float _drop_through_timer
@@ -216,6 +252,14 @@ classDiagram
 		-float _default_gravity
 		+_ready() void
 		+_physics_process(delta: float) void
+		+take_damage(amount: int) bool
+		+heal(amount: int) void
+		+set_max_health(new_max_health: int, heal_to_full: bool) void
+		+set_move_speed(new_speed: float) void
+		+set_jump_height(new_jump_height: float) void
+		+reset_stats() void
+		+is_alive() bool
+		-_die() void
 		-_process_platformer_movement(delta: float) void
 		-_get_current_gravity() float
 		-_start_jump() void
@@ -249,13 +293,17 @@ classDiagram
 	BaseSystem <|-- CameraSystem
 	Node2D <|-- Main
 	CharacterBody2D <|-- PlayerMovement
+	CanvasLayer <|-- HealthBarUI
 
 	Main *-- CameraSystem : contém
 	Main *-- TileMap : contém
 	Main *-- PlayerMovement : contém
+	Main *-- HealthBarUI : contém
 	CameraSystem --> PlayerMovement : segue (follow_target)
+	HealthBarUI --> PlayerMovement : monitora vida
 	PlayerMovement ..> TileMap : colide com
-	PlayerMovement ..> EventBus : emite player_moved / camera_target_changed
+	PlayerMovement ..> EventBus : emite sinais de vida/movimento
+	HealthBarUI ..> EventBus : escuta entity_health_changed
 	GameManager ..> EventBus : emite sinais
 	SceneSystem ..> EventBus : emite sinais
 	CameraSystem ..> EventBus : escuta alvo/zoom
@@ -272,7 +320,9 @@ Todos os scripts do projeto possuem marcações `# [ONDE MODIFICAR]` nos pontos 
 
 | O que você precisa fazer? | Arquivo | Onde modificar no código |
 | :--- | :--- | :--- |
-| **Ajustar velocidade, pulo, coyote time ou gravidade do Personagem** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) | Ajuste `@export` (`speed`, `min_jump_velocity`, `jump_hold_gravity_scale`, `coyote_time`, `jump_buffer_time`, `fall_gravity_scale`, `max_fall_speed`) no Inspector. |
+| **Modificar os Status do Protagonista (Vida, Velocidade, Altura do Pulo)** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) | No grupo `@export_group("Status do Protagonista")` logo no topo do arquivo (`max_health`, `current_health`, `speed`, `jump_height`) ou no Inspector do `CharacterBody2D`. |
+| **Customizar a Barra de Vida (Cor, Formato do Texto `100/100`, Posição)** | [`scripts/systems/health_bar_ui.gd`](scripts/systems/health_bar_ui.gd) | Ajuste `@export` (`fill_color`, `background_color`) no Inspector do `CanvasLayer` ou edite `update_health_bar()`. |
+| **Ajustar física de movimento, coyote time ou gravidade do Personagem** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) | Ajuste `@export` (`acceleration`, `friction`, `jump_hold_gravity_scale`, `coyote_time`, `jump_buffer_time`, `fall_gravity_scale`, `max_fall_speed`) no Inspector. |
 | **Ajustar assistência/impulso ao subir na plataforma cubo (One-Way)** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) | Ajuste `@export` (`platform_boost_threshold`, `platform_boost_impulse`, `enable_platform_boost`, `one_way_source_id`) no Inspector. |
 | **Configurar a Câmera Seguidora** (alvo, offset, zoom, suavização) | [`scripts/systems/camera_system.gd`](scripts/systems/camera_system.gd) | Ajuste `@export` (`follow_target`, `target_offset`, `smoothing_speed`) no Inspector ou edite `physics_process_system()`. |
 | **Criar um novo sinal global** (ex: item coletado, boss derrotado) | [`scripts/systems/event_bus.gd`](scripts/systems/event_bus.gd) | Adicione `signal nome_do_sinal` na seção correspondente ao sistema. |
@@ -315,7 +365,7 @@ Maker_Games/
 │   ├── entities/               # Personagens, inimigos, objetos interativos
 │   ├── levels/                 # Fases e mapas
 │   ├── ui/                     # Telas, menus e HUD
-│   └── main.tscn               # Cena principal (Camera2D, CameraSystem, TileMap, CharacterBody2D)
+│   └── main.tscn               # Cena principal (Camera2D, CameraSystem, TileMap, CharacterBody2D, CanvasLayer/ProgressBar)
 │
 ├── scripts/                    # Código-fonte GDScript (.gd)
 │   ├── systems/                # Todos os Sistemas do jogo (Globais, Cenas e Entidades)
@@ -325,7 +375,8 @@ Maker_Games/
 │   │   ├── audio_system.gd     # Sistema de música e SFX (Autoload)
 │   │   ├── base_system.gd      # Classe base para sistemas modulares
 │   │   ├── camera_system.gd    # Sistema controlador da Câmera Principal 2D
-│   │   └── player_movement.gd  # Sistema de movimento físico do CharacterBody2D
+│   │   ├── health_bar_ui.gd    # Sistema de HUD da barra de vida (CanvasLayer + ProgressBar)
+│   │   └── player_movement.gd  # Sistema de status e movimento físico do CharacterBody2D
 │   └── main.gd                 # Controlador da cena raiz
 │
 └── resources/                  # Recursos customizados (.tres)

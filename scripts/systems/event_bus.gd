@@ -83,4 +83,13 @@ signal player_jumped(player: CharacterBody2D)
 ## Emitido quando o jogador recebe o impulso de assistência ao subir no bloco cubo (one-way).
 signal player_platform_boosted(player: CharacterBody2D)
 
+## Emitido quando o protagonista recebe dano.
+signal player_damaged(player: CharacterBody2D, amount: int, current_health: int)
+
+## Emitido quando o protagonista recupera vida.
+signal player_healed(player: CharacterBody2D, amount: int, current_health: int)
+
+## Emitido quando os status do protagonista (vida máxima, velocidade ou altura do pulo) mudam.
+signal player_stats_changed(player: CharacterBody2D)
+
 
