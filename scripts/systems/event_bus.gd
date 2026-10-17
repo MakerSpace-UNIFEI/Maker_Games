@@ -68,3 +68,16 @@ signal camera_target_changed(new_target: Node2D)
 ## Emitido para alterar o nível de zoom da câmera principal.
 signal camera_zoom_changed(new_zoom: Vector2)
 
+
+# =============================================================================
+# SINAIS DO SISTEMA DE MOVIMENTO DO JOGADOR (PlayerMovement)
+# [ONDE MODIFICAR]: Adicione sinais de movimento (dash, pulo duplo, pouso) aqui.
+# =============================================================================
+
+## Emitido quando o jogador se move (útil para UI, câmera ou efeitos de passos).
+signal player_moved(player: CharacterBody2D, velocity: Vector2)
+
+## Emitido no instante em que o jogador realiza um pulo (útil para SFX no AudioSystem).
+signal player_jumped(player: CharacterBody2D)
+
+

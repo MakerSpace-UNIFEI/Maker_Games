@@ -1,0 +1,31 @@
+SKILLS
+
+Ataque basico
+Defesa
+Esquiva / Dash (Invulneravel == Upgrade)
+
+Ataque forte
+Ataque a distancia (Arco e Flechas)
+
+Parry (mesmo botao do defender)
+Magia (Cada Sacrificio Ganha um slot de magia)
+
+
+
+
+	Equipamentos
+		escudo
+		espada
+		arco e flecha
+		armaduras ?
+		
+	Magias
+		Mente
+		Simbolos - se nao estiver equipado na mente, muda toda morte
+		
+	Melhorias
+		Ataques buffados
+		Maior Defesa no escudo
+		Vida MAX maior
+		Magias com mais dano (divido entre voz e simbolos)
+		

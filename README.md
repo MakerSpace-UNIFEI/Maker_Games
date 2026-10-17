@@ -8,10 +8,29 @@ Projeto de desenvolvimento de jogos em **Godot Engine 4 (GDScript)** utilizando 
 
 - **Engine:** [Godot Engine 4.x](https://godotengine.org/download/)
 - **Linguagem Principal:** GDScript 2.0 (com tipagem estática e código 100% documentado)
-- **Arquitetura:** Orientada a Sistemas (Sistemas Globais em Autoload + Sistemas Modulares via `BaseSystem` + Comunicação via `EventBus`)
+- **Arquitetura:** Orientada a Sistemas (Sistemas Globais em Autoload + Sistemas Modulares via `BaseSystem` + Entidades Físicas + Comunicação via `EventBus`)
 - **Renderizador:** GL Compatibility (2D / Pixel Art)
-- **Resolução Base:** 1152 x 648 (`canvas_items`)
+- **Resolução Base:** **1920 x 1080 (Full HD)** (`window/stretch/mode="canvas_items"`)
+- **Plugins Ativos no Editor:**
+  - **PixelPen** (`res://addons/net.yarvis.pixel_pen/plugin.cfg`) — Editor de Pixel Art integrado à Godot
+  - **PixelMaker** (`res://addons/pixelmaker/plugin.cfg`) — Ferramenta de geração e animação de Pixel Art
 - **Repositório:** [MakerSpace-UNIFEI/Maker_Games](https://github.com/MakerSpace-UNIFEI/Maker_Games.git)
+
+---
+
+## 📝 Histórico de Modificações Recentes no Projeto
+
+1. **Configurações e Plugins (`project.godot` e `addons/`):**
+   - Resolução da janela/viewport configurada em **1920 x 1080 (Full HD)**.
+   - Adicionados e habilitados os plugins de criação de arte **PixelPen** e **PixelMaker** na pasta `addons/`.
+2. **Organização de Sprites (`assets/sprites/`):**
+   - `Floresta/cubo.png` (Tile 64x64 utilizado para construir o chão/plataformas do cenário).
+   - `Pierro/Personagem.png` (Sprite 64x64 utilizado para representar o personagem jogável).
+   - Estrutura de diretórios de cenários preparada em `Catedral/Corredor/` e `Catedral/SalaoP/`.
+3. **Cenário, Personagem e Câmera Seguidora (`scenes/main.tscn`):**
+   - Adicionado nó **`TileMap`** configurado com `TileSet` de `64x64` pixels (`Floresta/cubo.png`), camada de colisão física (`physics_layer_0`) e piso desenhado.
+   - Adicionado nó **`CharacterBody2D`** contendo o `Sprite2D` (`Pierro/Personagem.png`), `CollisionShape2D` (`64x64`) e o script de sistema de movimento **`PlayerMovement`** (`scripts/systems/player_movement.gd`).
+   - Configurado o **`CameraSystem`** para seguir continuamente o **`CharacterBody2D`** (`follow_target`) com suavização (`position_smoothing_enabled = true`) na resolução **1920x1080**.
 
 ---
 
@@ -25,24 +44,28 @@ Todo o código do projeto é separado em **Sistemas** independentes que se comun
    - **`SceneSystem`** (`scripts/systems/scene_system.gd`): Gerencia a transição e recarregamento seguro de cenas e fases.
    - **`AudioSystem`** (`scripts/systems/audio_system.gd`): Gerencia a reprodução de música de fundo (BGM) e pool de efeitos sonoros (SFX).
 
-2. **Sistemas Modulares de Cena / Entidade (`BaseSystem`):**
-   - **`BaseSystem`** (`scripts/systems/base_system.gd`): Classe base para todos os sistemas anexados a cenas ou entidades. Fornece controle padronizado de ativação (`is_active`), referência à entidade dona (`owner_entity`) e ciclo de vida.
-   - **`CameraSystem`** (`scripts/systems/camera_system.gd`): Sistema que define e controla a **Câmera Principal (`Camera2D`)** da Viewport (`enabled = true` e `make_current()`), gerenciando acompanhamento suave de alvo (`follow_target`) e zoom via `EventBus`.
+2. **Sistemas de Cena e Entidades (`scripts/systems/`):**
+   - **`BaseSystem`** (`scripts/systems/base_system.gd`): Classe base para sistemas anexados a cenas ou entidades. Fornece controle padronizado de ativação (`is_active`), referência à entidade dona (`owner_entity`) e ciclo de vida.
+   - **`CameraSystem`** (`scripts/systems/camera_system.gd`): Sistema que define e controla a **Câmera Principal (`Camera2D`)** da Viewport **1920x1080** (`enabled = true` e `make_current()`), seguindo automaticamente o personagem (`follow_target`) a cada frame de física com suporte a `target_offset` e suavização.
+   - **`PlayerMovement`** (`scripts/systems/player_movement.gd`): Sistema anexado ao `CharacterBody2D` que controla a movimentação física (Esquerda/Direita com `A`/`D` ou Setas, Pulo com `Espaço`/`W`/`Seta Cima`, gravidade, aceleração e atrito), registrando-se automaticamente como alvo da câmera via `EventBus.camera_target_changed`.
 
 ### Fluxo de Comunicação entre Sistemas
 
 ```mermaid
 flowchart LR
-    Main["Main / Entidades"] -->|"Chama métodos"| GM["GameManager"]
+    Main["Main (Cena Principal 1920x1080)"] -->|"Chama métodos"| GM["GameManager"]
     Main -->|"Ativa câmera"| CS["CameraSystem"]
-    Main -->|"Troca fase"| SS["SceneSystem"]
-    Main -->|"Toca som"| AS["AudioSystem"]
-    GM -->|"Emite sinais"| EB["EventBus"]
-    SS -->|"Emite sinais"| EB
+    Main -->|"Contém"| TM["TileMap (Cenário 64x64)"]
+    Main -->|"Contém"| PM["PlayerMovement (CharacterBody2D)"]
+    CS -->|"Segue posição (follow_target)"| PM
+    PM -->|"Colide com"| TM
+    PM -->|"Emite alvo/movimento/pulo"| EB["EventBus"]
+    GM -->|"Emite sinais"| EB
+    SS["SceneSystem"] -->|"Emite sinais"| EB
     Base["Sistemas Modulares (BaseSystem)"] -->|"Emite / Escuta"| EB
     EB -->|"Notifica alvo/zoom"| CS
+    EB -->|"Notifica SFX"| AS["AudioSystem"]
     EB -->|"Notifica eventos"| Main
-    EB -->|"Notifica eventos"| Base
 ```
 
 ---
@@ -50,7 +73,7 @@ flowchart LR
 ## 📊 Diagrama de Classes UML
 
 > [!IMPORTANT]
-> Este diagrama UML documenta todas as classes e sistemas do projeto. Sempre que um novo sistema ou classe for criado, atualize esta seção para manter a referência da equipe sincronizada.
+> Este diagrama UML documenta todas as classes, nós de cena e sistemas do projeto. Sempre que um novo sistema ou classe for criado, atualize esta seção para manter a referência da equipe sincronizada.
 
 ```mermaid
 classDiagram
@@ -62,6 +85,16 @@ classDiagram
 
     class Node2D {
         <<Godot>>
+    }
+
+    class CharacterBody2D {
+        <<Godot>>
+    }
+
+    class TileMap {
+        <<Godot Scene Node>>
+        +TileSet tile_set
+        +bool collision_animatable
     }
 
     class EventBus {
@@ -76,6 +109,8 @@ classDiagram
         +Signal entity_died(entity: Node)
         +Signal camera_target_changed(new_target: Node2D)
         +Signal camera_zoom_changed(new_zoom: Vector2)
+        +Signal player_moved(player: CharacterBody2D, velocity: Vector2)
+        +Signal player_jumped(player: CharacterBody2D)
     }
 
     class GameManager {
@@ -127,6 +162,7 @@ classDiagram
         <<Scene System>>
         +Camera2D camera
         +Node2D follow_target
+        +Vector2 target_offset
         +bool use_smoothing
         +float smoothing_speed
         +Vector2 default_zoom
@@ -135,7 +171,28 @@ classDiagram
         +make_main_camera(target_camera: Camera2D) void
         +set_follow_target(new_target: Node2D) void
         +set_camera_zoom(new_zoom: Vector2) void
+        -_get_target_focus_position(target_node: Node2D) Vector2
         -_find_camera_in_scene() Camera2D
+    }
+
+    class PlayerMovement {
+        <<CharacterBody2D System>>
+        +float speed
+        +float jump_velocity
+        +float acceleration
+        +float friction
+        +bool use_gravity
+        +float gravity_scale
+        +Sprite2D sprite
+        -float _default_gravity
+        +_ready() void
+        +_physics_process(delta: float) void
+        -_process_platformer_movement(delta: float) void
+        -_process_topdown_movement(delta: float) void
+        -_get_horizontal_input() float
+        -_get_vertical_input() float
+        -_wants_to_jump() bool
+        -_update_sprite_direction(direction_x: float) void
     }
 
     class Main {
@@ -156,11 +213,17 @@ classDiagram
     Node <|-- BaseSystem
     BaseSystem <|-- CameraSystem
     Node2D <|-- Main
+    CharacterBody2D <|-- PlayerMovement
 
+    Main *-- CameraSystem : contém
+    Main *-- TileMap : contém
+    Main *-- PlayerMovement : contém
+    CameraSystem --> PlayerMovement : segue (follow_target)
+    PlayerMovement ..> TileMap : colide com
+    PlayerMovement ..> EventBus : emite player_moved / camera_target_changed
     GameManager ..> EventBus : emite sinais
     SceneSystem ..> EventBus : emite sinais
     CameraSystem ..> EventBus : escuta alvo/zoom
-    Main --> CameraSystem : inicializa câmera principal
     Main ..> EventBus : escuta sinais
     Main ..> GameManager : controla fluxo
     BaseSystem ..> EventBus : comunica eventos
@@ -174,12 +237,13 @@ Todos os scripts do projeto possuem marcações `# [ONDE MODIFICAR]` nos pontos 
 
 | O que você precisa fazer? | Arquivo | Onde modificar no código |
 | :--- | :--- | :--- |
-| **Configurar a Câmera Principal** (alvo, zoom, suavização) | [`scripts/systems/camera_system.gd`](scripts/systems/camera_system.gd) | Ajuste `@export` no Inspector ou edite `make_main_camera()` / `physics_process_system()`. |
+| **Ajustar velocidade, pulo ou gravidade do Personagem** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) | Ajuste `@export` (`speed`, `jump_velocity`, `use_gravity`) no Inspector ou edite `_process_platformer_movement()`. |
+| **Configurar a Câmera Seguidora** (alvo, offset, zoom, suavização) | [`scripts/systems/camera_system.gd`](scripts/systems/camera_system.gd) | Ajuste `@export` (`follow_target`, `target_offset`, `smoothing_speed`) no Inspector ou edite `physics_process_system()`. |
 | **Criar um novo sinal global** (ex: item coletado, boss derrotado) | [`scripts/systems/event_bus.gd`](scripts/systems/event_bus.gd) | Adicione `signal nome_do_sinal` na seção correspondente ao sistema. |
 | **Adicionar estados do jogo** (ex: `SHOP`, `CUTSCENE`) ou dados globais | [`scripts/systems/game_manager.gd`](scripts/systems/game_manager.gd) | Edite o `enum GameState` ou a seção `VARIÁVEIS DE ESTADO E DADOS GLOBAIS`. |
 | **Cadastrar uma nova fase/cena** ou colocar efeito de transição (Fade) | [`scripts/systems/scene_system.gd`](scripts/systems/scene_system.gd) | Adicione a constante em `CAMINHOS DE CENAS REGISTRADAS` ou edite `_deferred_change_scene()`. |
 | **Tocar músicas/SFX ou alterar canais de áudio** | [`scripts/systems/audio_system.gd`](scripts/systems/audio_system.gd) | Ajuste `MAX_SFX_PLAYERS`, `MUSIC_BUS`/`SFX_BUS` ou chame `play_music()` / `play_sfx()`. |
-| **Criar um novo Sistema para Jogador/Inimigo** (ex: Vida, Movimento, Ataque) | [`scripts/systems/base_system.gd`](scripts/systems/base_system.gd) | Crie um novo script em `scripts/systems/` com `extends BaseSystem` e sobrescreva `_on_system_ready()` e `physics_process_system(delta)`. |
+| **Criar um novo Sistema Modular** (ex: Vida, Ataque, Inventário) | [`scripts/systems/base_system.gd`](scripts/systems/base_system.gd) | Crie um novo script em `scripts/systems/` com `extends BaseSystem` e sobrescreva `_on_system_ready()` e `physics_process_system(delta)`. |
 | **Alterar o comportamento inicial ou tecla de Pause** | [`scripts/main.gd`](scripts/main.gd) | Edite `_ready()` ou `_unhandled_input()` na cena principal. |
 
 ---
@@ -190,31 +254,41 @@ Todos os scripts do projeto possuem marcações `# [ONDE MODIFICAR]` nos pontos 
 Maker_Games/
 ├── .gitattributes              # Normalização de finais de linha e binários Git
 ├── .gitignore                  # Ignora .godot/, builds e arquivos temporários
-├── project.godot               # Configuração principal da Godot e Autoloads
+├── project.godot               # Configuração principal (1920x1080, Plugins e Autoloads)
 ├── icon.svg                    # Ícone padrão do projeto
 ├── README.md                   # Documentação de arquitetura e UML
+│
+├── addons/                     # Plugins do Editor Godot
+│   ├── net.yarvis.pixel_pen/   # Plugin PixelPen (Editor de Pixel Art)
+│   └── pixelmaker/             # Plugin PixelMaker (Gerador/Animador de Sprites)
 │
 ├── assets/                     # Recursos brutos de mídia
 │   ├── audio/
 │   │   ├── music/              # Trilhas sonoras (.ogg / .wav)
 │   │   └── sfx/                # Efeitos sonoros
 │   ├── fonts/                  # Tipografias (.ttf / .otf)
-│   └── sprites/                # Texturas, atlas e sprites 2D
+│   └── sprites/                # Texturas, atlas e sprites 2D organizados por tema
+│       ├── Catedral/           # Sprites do cenário da Catedral (Corredor/, SalaoP/)
+│       ├── Floresta/
+│       │   └── cubo.png        # Tile 64x64 usado no TileMap
+│       └── Pierro/
+│           └── Personagem.png  # Sprite 64x64 do CharacterBody2D
 │
 ├── scenes/                     # Cenas do jogo (.tscn)
 │   ├── entities/               # Personagens, inimigos, objetos interativos
 │   ├── levels/                 # Fases e mapas
 │   ├── ui/                     # Telas, menus e HUD
-│   └── main.tscn               # Cena raiz do jogo (com Camera2D e CameraSystem)
+│   └── main.tscn               # Cena principal (Camera2D, CameraSystem, TileMap, CharacterBody2D)
 │
 ├── scripts/                    # Código-fonte GDScript (.gd)
-│   ├── systems/                # Todos os Sistemas do jogo (Globais e Modulares)
+│   ├── systems/                # Todos os Sistemas do jogo (Globais, Cenas e Entidades)
 │   │   ├── event_bus.gd        # Sistema de comunicação por sinais (Autoload)
 │   │   ├── game_manager.gd     # Sistema de estado da partida (Autoload)
 │   │   ├── scene_system.gd     # Sistema de troca de cenas (Autoload)
 │   │   ├── audio_system.gd     # Sistema de música e SFX (Autoload)
-│   │   ├── base_system.gd      # Classe base para sistemas de entidades
-│   │   └── camera_system.gd    # Sistema controlador da Câmera Principal 2D
+│   │   ├── base_system.gd      # Classe base para sistemas modulares
+│   │   ├── camera_system.gd    # Sistema controlador da Câmera Principal 2D
+│   │   └── player_movement.gd  # Sistema de movimento físico do CharacterBody2D
 │   └── main.gd                 # Controlador da cena raiz
 │
 └── resources/                  # Recursos customizados (.tres)
@@ -231,4 +305,4 @@ Maker_Games/
 3. **Atualização do UML:**
    - Ao criar uma nova classe ou sistema em `scripts/systems/`, adicione-a ao diagrama UML neste `README.md`.
 4. **Tipagem Estática em GDScript:**
-   - Todas as variáveis, parâmetros e retornos de função devem declarar seus tipos (`var speed: float = 200.0`, `func take_damage(amount: int) -> void:`).
+   - Todas as variáveis, parâmetros e retornos de função devem declarar seus tipos (`var speed: float = 300.0`, `func take_damage(amount: int) -> void:`).

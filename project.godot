@@ -17,16 +17,24 @@ config/icon="res://icon.svg"
 
 [autoload]
 
-EventBus="*res://scripts/systems/event_bus.gd"
 GameManager="*res://scripts/systems/game_manager.gd"
+EventBus="*res://scripts/systems/event_bus.gd"
 SceneSystem="*res://scripts/systems/scene_system.gd"
 AudioSystem="*res://scripts/systems/audio_system.gd"
 
 [display]
 
-window/size/viewport_width=1152
-window/size/viewport_height=648
+window/size/viewport_width=1920
+window/size/viewport_height=1080
 window/stretch/mode="canvas_items"
+
+[dotnet]
+
+project/assembly_name="GameJam"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/net.yarvis.pixel_pen/plugin.cfg", "res://addons/pixelmaker/plugin.cfg")
 
 [rendering]
 

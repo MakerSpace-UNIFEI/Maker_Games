@@ -1,0 +1,13 @@
+MAGIAS
+	de voz
+	Pressetados
+		Stun no boss
+		
+	
+	de simbolo
+	Combo HELLDIVERS (deixa o tempo mais lento, mas se nao usar magias toma um stun e se errar toma um stun)
+		
+		Tempo mais lento
+		Espada magica
+		Levitação
+		
