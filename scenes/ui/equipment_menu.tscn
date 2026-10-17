@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://c6j20ax8k1p7w"]
 
-[ext_resource type="Script" uid="uid://b1m8k5y2q9p4x" path="res://scenes/ui/equipment_menu.gd" id="1_eqmenu"]
+[ext_resource type="Script" path="res://scenes/ui/equipment_menu.gd" id="1_eqmenu"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_window"]
 content_margin_left = 24.0
@@ -57,13 +57,13 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
-[node name="EquipmentMenu" type="CanvasLayer" unique_id=2081940172]
+[node name="EquipmentMenu" type="CanvasLayer"]
 process_mode = 3
 layer = 15
 visible = false
 script = ExtResource("1_eqmenu")
 
-[node name="Backdrop" type="ColorRect" parent="." unique_id=1498302104]
+[node name="Backdrop" type="ColorRect" parent="."]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -71,41 +71,41 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 0.45)
 
-[node name="WindowPanel" type="PanelContainer" parent="Backdrop" unique_id=1938502931]
+[node name="WindowPanel" type="PanelContainer" parent="Backdrop"]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -450.0
-offset_top = -320.0
-offset_right = 450.0
-offset_bottom = 320.0
+offset_left = -480.0
+offset_top = -330.0
+offset_right = 480.0
+offset_bottom = 330.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_window")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Backdrop/WindowPanel" unique_id=1629401827]
+[node name="VBoxContainer" type="VBoxContainer" parent="Backdrop/WindowPanel"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Header" type="HBoxContainer" parent="Backdrop/WindowPanel/VBoxContainer" unique_id=1184920384]
+[node name="Header" type="HBoxContainer" parent="Backdrop/WindowPanel/VBoxContainer"]
 layout_mode = 2
 
-[node name="TitleLabel" type="Label" parent="Backdrop/WindowPanel/VBoxContainer/Header" unique_id=1849201948]
+[node name="TitleLabel" type="Label" parent="Backdrop/WindowPanel/VBoxContainer/Header"]
 layout_mode = 2
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 24
-text = "EQUIPAMENTOS"
+text = "BARRACA DE EQUIPAMENTOS & UPGRADES"
 vertical_alignment = 1
 
-[node name="Spacer" type="Control" parent="Backdrop/WindowPanel/VBoxContainer/Header" unique_id=1395820491]
+[node name="Spacer" type="Control" parent="Backdrop/WindowPanel/VBoxContainer/Header"]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="BtnClose" type="Button" parent="Backdrop/WindowPanel/VBoxContainer/Header" unique_id=1582940291]
+[node name="BtnClose" type="Button" parent="Backdrop/WindowPanel/VBoxContainer/Header"]
 custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
 focus_mode = 0
@@ -115,28 +115,139 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_btn_close_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_close_pressed")
 text = "✕"
 
-[node name="HSeparator" type="HSeparator" parent="Backdrop/WindowPanel/VBoxContainer" unique_id=1748291038]
+[node name="HSeparator" type="HSeparator" parent="Backdrop/WindowPanel/VBoxContainer"]
 layout_mode = 2
 
-[node name="ContentArea" type="PanelContainer" parent="Backdrop/WindowPanel/VBoxContainer" unique_id=1294820194]
+[node name="ContentArea" type="PanelContainer" parent="Backdrop/WindowPanel/VBoxContainer"]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_styles/panel = SubResource("StyleBoxFlat_content")
 
-[node name="PlaceholderLabel" type="Label" parent="Backdrop/WindowPanel/VBoxContainer/ContentArea" unique_id=1948203910]
+[node name="Columns" type="HBoxContainer" parent="Backdrop/WindowPanel/VBoxContainer/ContentArea"]
 layout_mode = 2
-size_flags_horizontal = 4
-theme_override_colors/font_color = Color(0.6, 0.65, 0.75, 0.7)
-theme_override_font_sizes/font_size = 18
-text = "Menu de Equipamentos (Em breve)"
-horizontal_alignment = 1
-vertical_alignment = 1
+theme_override_constants/separation = 16
 
-[node name="Footer" type="HBoxContainer" parent="Backdrop/WindowPanel/VBoxContainer" unique_id=1384920184]
+[node name="ColArms" type="VBoxContainer" parent="Backdrop/WindowPanel/VBoxContainer/ContentArea/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="TitleArms" type="Label" parent="Backdrop/WindowPanel/VBoxContainer/ContentArea/Columns/ColArms"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.4, 1)
+theme_override_font_sizes/font_size = 18
+text = "⚔ BRAÇOS (Equipamentos)"
+
+[node name="SubArms" type="Label" parent="Backdrop/WindowPanel/VBoxContainer/ContentArea/Columns/ColArms"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.75, 0.85, 0.8)
+theme_override_font_sizes/font_size = 12
+text = "Escolha 1 equipamento para cada braço:"
+
+[node name="ArmLeftBox" type="VBoxContainer" parent="Backdrop/WindowPanel/VBoxContainer/ContentArea/Columns/ColArms"]
+layout_mode = 2
+
+[node name="LblArmLeft" type="Label" parent="Backdrop/WindowPanel/VBoxContainer/ContentArea/Columns/ColArms/ArmLeftBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Braço 1 (Esquerdo):"
+
+[node name="OptArmLeft" type="OptionButton" parent="Backdrop/WindowPanel/VBoxContainer/ContentArea/Columns/ColArms/ArmLeftBox"]
+layout_mode = 2
+
+[node name="ArmRightBox" type="VBoxContainer" parent="Backdrop/WindowPanel/VBoxContainer/ContentArea/Columns/ColArms"]
+layout_mode = 2
+
+[node name="LblArmRight" type="Label" parent="Backdrop/WindowPanel/VBoxContainer/ContentArea/Columns/ColArms/ArmRightBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Braço 2 (Direito):"
+
+[node name="OptArmRight" type="OptionButton" parent="Backdrop/WindowPanel/VBoxContainer/ContentArea/Columns/ColArms/ArmRightBox"]
+layout_mode = 2
+
+[node name="HSepArms" type="HSeparator" parent="Backdrop/WindowPanel/VBoxContainer/ContentArea/Columns/ColArms"]
+layout_mode = 2
+
+[node name="ArmsDescLabel" type="Label" parent="Backdrop/WindowPanel/VBoxContainer/ContentArea/Columns/ColArms"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.8, 0.85, 0.95, 0.9)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 2
+
+[node name="VSep1" type="VSeparator" parent="Backdrop/WindowPanel/VBoxContainer/ContentArea/Columns"]
+layout_mode = 2
+
+[node name="ColMind" type="VBoxContainer" parent="Backdrop/WindowPanel/VBoxContainer/ContentArea/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="TitleMind" type="Label" parent="Backdrop/WindowPanel/VBoxContainer/ContentArea/Columns/ColMind"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.85, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "🔮 MENTE (Magias)"
+
+[node name="CursesInfoLabel" type="Label" parent="Backdrop/WindowPanel/VBoxContainer/ContentArea/Columns/ColMind"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.8, 0.9, 0.8)
+theme_override_font_sizes/font_size = 12
+text = "Maldições Atuais: 1 (1 slot por maldição)"
+
+[node name="MindSlotsContainer" type="VBoxContainer" parent="Backdrop/WindowPanel/VBoxContainer/ContentArea/Columns/ColMind"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HSepMind" type="HSeparator" parent="Backdrop/WindowPanel/VBoxContainer/ContentArea/Columns/ColMind"]
+layout_mode = 2
+
+[node name="MindDescLabel" type="Label" parent="Backdrop/WindowPanel/VBoxContainer/ContentArea/Columns/ColMind"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.8, 0.85, 0.95, 0.9)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 2
+
+[node name="VSep2" type="VSeparator" parent="Backdrop/WindowPanel/VBoxContainer/ContentArea/Columns"]
+layout_mode = 2
+
+[node name="ColPerks" type="VBoxContainer" parent="Backdrop/WindowPanel/VBoxContainer/ContentArea/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="TitlePerks" type="Label" parent="Backdrop/WindowPanel/VBoxContainer/ContentArea/Columns/ColPerks"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 1, 0.6, 1)
+theme_override_font_sizes/font_size = 18
+text = "⭐ MELHORIAS"
+
+[node name="PointsInfoLabel" type="Label" parent="Backdrop/WindowPanel/VBoxContainer/ContentArea/Columns/ColPerks"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_font_sizes/font_size = 13
+text = "Pontos de Melhorias: 0"
+
+[node name="PerksListContainer" type="VBoxContainer" parent="Backdrop/WindowPanel/VBoxContainer/ContentArea/Columns/ColPerks"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SpacerPerks" type="Control" parent="Backdrop/WindowPanel/VBoxContainer/ContentArea/Columns/ColPerks"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="BtnAddPoint" type="Button" parent="Backdrop/WindowPanel/VBoxContainer/ContentArea/Columns/ColPerks"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "+1 Ponto de Teste"
+
+[node name="Footer" type="HBoxContainer" parent="Backdrop/WindowPanel/VBoxContainer"]
 layout_mode = 2
 alignment = 2
 
-[node name="HintLabel" type="Label" parent="Backdrop/WindowPanel/VBoxContainer/Footer" unique_id=1749201847]
+[node name="HintLabel" type="Label" parent="Backdrop/WindowPanel/VBoxContainer/Footer"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.55, 0.65, 0.8)
 theme_override_font_sizes/font_size = 14

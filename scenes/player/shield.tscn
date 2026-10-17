@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://d3m7p8v4x0a0n"]
+
+[ext_resource type="Script" path="res://scripts/player/shield.gd" id="1_shield"]
+[ext_resource type="Texture2D" path="res://assets/sprites/shield_purple.png" id="2_shield_tex"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_shield"]
+size = Vector2(32, 32)
+
+[node name="Shield" type="Node2D"]
+script = ExtResource("1_shield")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_shield_tex")
+
+[node name="Area2D" type="Area2D" parent="."]
+collision_layer = 4
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+shape = SubResource("RectangleShape2D_shield")

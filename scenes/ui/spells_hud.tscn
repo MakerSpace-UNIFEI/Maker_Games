@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://b8x7v1q5n4m2k"]
+
+[ext_resource type="Script" path="res://scripts/ui/spells_hud.gd" id="1_shud"]
+
+[node name="SpellsHUD" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_shud")
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = -120.0
+offset_right = 400.0
+offset_bottom = -20.0
+grow_vertical = 0
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="SlotsContainer" type="HBoxContainer" parent="MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 16
