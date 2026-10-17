@@ -26,7 +26,8 @@ AudioSystem="*res://scripts/systems/audio_system.gd"
 [dialogic]
 
 directories/dch_directory={
-"pierro": "res://resources/dialogues/pierro.dch"
+"pierro": "res://resources/dialogues/pierro.dch",
+"sylvia": "res://resources/dialogues/sylvia.dch"
 }
 directories/dtl_directory={
 "intro": "res://resources/dialogues/timelines/intro.dtl"
