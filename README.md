@@ -183,6 +183,8 @@ classDiagram
 		+float apex_velocity_threshold
 		+float apex_gravity_scale
 		+float jump_cut_multiplier
+		+float drop_through_duration
+		+float drop_through_velocity
 		+float acceleration
 		+float friction
 		+bool use_gravity
@@ -192,15 +194,18 @@ classDiagram
 		-float _jump_hold_time
 		-float _min_hold_threshold
 		-bool _has_cut_jump
+		-float _drop_through_timer
 		-float _default_gravity
 		+_ready() void
 		+_unhandled_input(event: InputEvent) void
 		+_physics_process(delta: float) void
 		-_process_platformer_movement(delta: float) void
+		-_start_drop_through() void
 		-_process_topdown_movement(delta: float) void
 		-_get_horizontal_input() float
 		-_get_vertical_input() float
 		-_wants_to_jump() bool
+		-_wants_to_drop_through() bool
 		-_is_jump_held() bool
 		-_update_sprite_direction(direction_x: float) void
 	}

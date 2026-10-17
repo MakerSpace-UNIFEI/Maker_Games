@@ -4,23 +4,27 @@
 ## RESPONSABILIDADE:
 ## Controla a movimentação física do personagem principal (`CharacterBody2D`),
 ## incluindo deslocamento horizontal (Esquerda/Direita), aceleração, atrito,
-## gravidade e pulo variável com transição suave para a queda (sem efeito de
-## bater a cabeça em teto invisível).
+## gravidade, pulo variável com transição suave para a queda e travessia de
+## plataformas One-Way (de baixo para cima pulando, e de cima para baixo ao
+## pressionar S / Seta para Baixo).
 ## Comunica seus eventos com os demais sistemas através do `EventBus`.
 ##
-## MECÂNICA DO PULO VARIÁVEL E TRANSIÇÃO SUAVE:
+## MECÂNICA DO PULO E PLATAFORMAS TRANSPONÍVEIS (ONE-WAY):
 ## - Clique simples (toque rápido): executa a parábola natural do pulo base (-450.0).
 ## - Pulo segurado (manter o botão): gravidade reduzida pela metade (`0.5`), permitindo
 ##   alcançar suavemente até o dobro da altura sem travas bruscas.
 ## - Suavização no ápice (Apex Smoothing): ao aproximar-se do ponto mais alto da curva,
 ##   a gravidade é amortecida para criar uma transição fluida entre subida e descida.
-## - Soltar o botão no ar: amortece a velocidade vertical suavemente (`jump_cut_multiplier`)
-##   para interromper a subida imediatamente com formato de arco, sem interrupção seca.
+## - Subir através do bloco: como o TileMap usa `one_way = true`, pular de baixo para
+##   cima atravessa o bloco automaticamente e pousa em cima dele.
+## - Descer através do bloco (Drop-Through): ao clicar para baixo (`S` ou `↓`) estando
+##   sobre um bloco, a colisão é desativada brevemente (`drop_through_duration`) para
+##   ultrapassá-lo para baixo.
 ##
 ## CONTROLES SUPORTADOS AUTOMATICAMENTE:
 ## - Movimento Horizontal: Setas (← / →) ou Teclas (A / D)
 ## - Pulo (Modo Plataforma): Espaço, Seta para Cima (↑) ou Tecla (W)
-## - Movimento Vertical (Modo Top-Down sem gravidade): Setas (↑ / ↓) ou (W / S)
+## - Descer da Plataforma (Drop-Through): Seta para Baixo (↓) ou Tecla (S)
 ##
 ## COMO USAR:
 ## - Anexe este script diretamente ao nó `CharacterBody2D` da cena.
@@ -32,8 +36,8 @@ extends CharacterBody2D
 
 # =============================================================================
 # PROPRIEDADES EXPORTADAS (Inspector da Godot)
-# [ONDE MODIFICAR]: Ajuste aqui os valores de velocidade, pulo, amortecimento e
-# suavização da transição entre subida e queda.
+# [ONDE MODIFICAR]: Ajuste aqui os valores de velocidade, pulo, amortecimento,
+# suavização da transição e tempo para atravessar plataformas para baixo.
 # =============================================================================
 
 ## Velocidade máxima de deslocamento horizontal do personagem (em pixels por segundo).
@@ -53,6 +57,12 @@ extends CharacterBody2D
 
 ## Fator de amortecimento da velocidade vertical ao soltar o botão durante o pulo segurado (0.3 = corta o pulo de forma suave e responsiva).
 @export var jump_cut_multiplier: float = 0.3
+
+## Tempo (em segundos) que a colisão com o piso fica desativada ao clicar para baixo para atravessar a plataforma.
+@export var drop_through_duration: float = 0.15
+
+## Velocidade vertical inicial aplicada ao atravessar uma plataforma para baixo.
+@export var drop_through_velocity: float = 120.0
 
 ## Taxa de aceleração ao pressionar uma tecla de direção.
 @export var acceleration: float = 1800.0
@@ -92,6 +102,12 @@ var _has_cut_jump: bool = false
 ## Armazena se a tecla de pulo foi pressionada no frame atual.
 var _jump_just_pressed: bool = false
 
+## Armazena se a tecla para baixo (descer da plataforma) foi pressionada no frame atual.
+var _down_just_pressed: bool = false
+
+## Cronômetro interno que controla o tempo restante atravessando uma plataforma para baixo.
+var _drop_through_timer: float = 0.0
+
 
 # =============================================================================
 # CICLO DE VIDA E FÍSICA (Godot)
@@ -106,9 +122,11 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		var key_event := event as InputEventKey
-		if key_event.physical_keycode in [KEY_W, KEY_SPACE, KEY_UP]:
-			if key_event.is_pressed() and not key_event.is_echo():
+		if key_event.is_pressed() and not key_event.is_echo():
+			if key_event.physical_keycode in [KEY_W, KEY_SPACE, KEY_UP]:
 				_jump_just_pressed = true
+			elif key_event.physical_keycode in [KEY_S, KEY_DOWN]:
+				_down_just_pressed = true
 
 
 func _physics_process(delta: float) -> void:
@@ -126,14 +144,26 @@ func _physics_process(delta: float) -> void:
 
 
 # =============================================================================
-# LÓGICA DE MOVIMENTO: PLATAFORMA 2D (Com Gravidade e Pulo com Transição Suave)
-# [ONDE MODIFICAR]: Altere regras de gravidade, pulo e movimento lateral aqui.
+# LÓGICA DE MOVIMENTO: PLATAFORMA 2D (Gravidade, Pulo Suave e Drop-Through)
+# [ONDE MODIFICAR]: Altere regras de gravidade, pulo, descida de plataforma e
+# movimento lateral aqui.
 # =============================================================================
 func _process_platformer_movement(delta: float) -> void:
 	var base_gravity: float = _default_gravity * gravity_scale
 	var current_gravity: float = base_gravity
 
-	# 1. Aplica gravidade e gerencia dinâmica do pulo
+	# 0. Atualiza o temporizador de travessia de plataforma para baixo (Drop-Through)
+	if _drop_through_timer > 0.0:
+		_drop_through_timer -= delta
+		if _drop_through_timer <= 0.0:
+			# Reativa a colisão com a camada 1 (TileMap) após atravessar a borda superior
+			set_collision_mask_value(1, true)
+
+	# 1. Verifica comando de atravessar plataforma para baixo (clicar S ou Seta Baixo no chão)
+	if _wants_to_drop_through() and is_on_floor():
+		_start_drop_through()
+
+	# 2. Aplica gravidade e gerencia dinâmica do pulo
 	if not is_on_floor():
 		if _is_jumping and velocity.y < 0.0:
 			if _is_jump_held():
@@ -161,7 +191,7 @@ func _process_platformer_movement(delta: float) -> void:
 		_jump_hold_time = 0.0
 		_has_cut_jump = false
 
-	# 2. Início do Pulo (apenas no chão)
+	# 3. Início do Pulo (apenas no chão)
 	if _wants_to_jump() and is_on_floor():
 		velocity.y = min_jump_velocity
 		_is_jumping = true
@@ -169,7 +199,7 @@ func _process_platformer_movement(delta: float) -> void:
 		_has_cut_jump = false
 		EventBus.player_jumped.emit(self)
 
-	# 3. Lê direção horizontal (-1.0 = esquerda, 1.0 = direita, 0.0 = parado)
+	# 4. Lê direção horizontal (-1.0 = esquerda, 1.0 = direita, 0.0 = parado)
 	var direction_x: float = _get_horizontal_input()
 
 	if direction_x != 0.0:
@@ -177,6 +207,14 @@ func _process_platformer_movement(delta: float) -> void:
 		_update_sprite_direction(direction_x)
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, friction * delta)
+
+
+## Inicia a travessia da plataforma atual de cima para baixo.
+func _start_drop_through() -> void:
+	_drop_through_timer = drop_through_duration
+	set_collision_mask_value(1, false)
+	position.y += 2.0
+	velocity.y = max(velocity.y, drop_through_velocity)
 
 
 # =============================================================================
@@ -230,6 +268,16 @@ func _wants_to_jump() -> bool:
 		or _jump_just_pressed
 	)
 	_jump_just_pressed = false
+	return wants
+
+
+## Verifica se o botão para baixo (atravessar plataforma) foi pressionado no frame atual.
+func _wants_to_drop_through() -> bool:
+	var wants: bool = (
+		Input.is_action_just_pressed("ui_down")
+		or _down_just_pressed
+	)
+	_down_just_pressed = false
 	return wants
 
 
