@@ -37,14 +37,21 @@ var current_scene_path: String = MAIN_SCENE_PATH
 # de carregamento, modifique o método `_deferred_change_scene` abaixo.
 # =============================================================================
 
-## Solicita a troca segura para uma nova cena a partir do caminho (`res://...`).
+## Solicita a troca segura para uma nova cena a partir do caminho (res://... ou uid://...).
 func change_scene(target_path: String) -> void:
-	if not ResourceLoader.exists(target_path):
+	var final_path: String = target_path
+	if target_path.begins_with("uid://"):
+		var uid_val: int = ResourceUID.text_to_id(target_path)
+		if ResourceUID.has_id(uid_val):
+			final_path = ResourceUID.get_id_path(uid_val)
+
+	if not ResourceLoader.exists(final_path) and not ResourceLoader.exists(target_path):
 		push_error("[SceneSystem] Cena não encontrada no caminho: " + target_path)
 		return
 
-	EventBus.scene_change_started.emit(target_path)
-	call_deferred("_deferred_change_scene", target_path)
+	EventBus.scene_change_started.emit(final_path)
+	call_deferred("_deferred_change_scene", final_path)
+
 
 
 ## Recarrega a cena atualmente ativa (útil ao reiniciar uma fase).
