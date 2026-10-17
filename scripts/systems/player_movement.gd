@@ -107,16 +107,27 @@ func _ready() -> void:
 	Dialogic.timeline_ended.connect(_on_dialogue_ended)
 
 
+## Indica se o jogador está com movimentação travada por diálogo.
+var is_dialogue_active: bool = false
+
+
 func _on_dialogue_started() -> void:
+	is_dialogue_active = true
 	velocity.x = 0.0
-	set_physics_process(false)
 
 
 func _on_dialogue_ended() -> void:
-	set_physics_process(true)
+	is_dialogue_active = false
+	# Libera o foco de qualquer botão de escolha da UI para o teclado voltar ao jogo
+	var focus_owner := get_viewport().gui_get_focus_owner()
+	if focus_owner != null:
+		focus_owner.release_focus()
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if is_dialogue_active or (Dialogic != null and Dialogic.current_timeline != null):
+		return
+
 	if event is InputEventKey:
 		var key_event := event as InputEventKey
 		if key_event.physical_keycode in [KEY_W, KEY_SPACE, KEY_UP]:
@@ -125,6 +136,14 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	# Durante diálogos, mantém a gravidade e o atrito ativos, mas ignora controles de movimento
+	if is_dialogue_active or (Dialogic != null and Dialogic.current_timeline != null):
+		velocity.x = move_toward(velocity.x, 0.0, friction * delta)
+		if use_gravity and not is_on_floor():
+			velocity.y += _default_gravity * gravity_scale * delta
+		move_and_slide()
+		return
+
 	if use_gravity:
 		_process_platformer_movement(delta)
 	else:
