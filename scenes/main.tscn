@@ -70,7 +70,7 @@ texture = ExtResource("4_jyhfs")
 position = Vector2(-24, 722)
 shape = SubResource("RectangleShape2D_player")
 
-[node name="sword" parent="CharacterBody2D" instance=ExtResource("11_sword")]
+[node name="sword" parent="CharacterBody2D" unique_id=1916344789 instance=ExtResource("11_sword")]
 position = Vector2(-24, 722)
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1837725128 node_paths=PackedStringArray("health_bar", "health_label", "player")]
