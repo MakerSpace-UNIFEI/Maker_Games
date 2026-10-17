@@ -19,6 +19,9 @@
 ##
 ## PLATAFORMAS ONE-WAY (Camada 2):
 ## - Subir por baixo: automático (TileMap com `one_way = true`).
+## - Assistência de subida (Platform Boost): se o jogador atingir uma certa altura
+##   dentro do bloco cubo (one-way), ele recebe um impulso vertical para alcançar
+##   seu topo sólido, mesmo que o pulo não fosse chegar lá por si só.
 ## - Descer: apertar para baixo sobre uma plataforma one-way desativa a colisão
 ##   com a Camada 2 por `drop_through_duration`. Sobre chão sólido (Camada 1)
 ##   não faz nada.
@@ -92,10 +95,27 @@ const ACTION_JUMP: StringName = &"jump"
 @export var jump_buffer_time: float = 0.1
 
 @export_group("Plataformas One-Way")
+## Referência opcional ao TileMap do cenário. Se nulo, busca automaticamente o nó TileMap na cena.
+@export var tilemap: TileMap = null
 ## Tempo (s) com a colisão da Camada 2 desativada ao descer da plataforma.
 @export var drop_through_duration: float = 0.15
 ## Velocidade vertical inicial ao atravessar a plataforma para baixo.
 @export var drop_through_velocity: float = 120.0
+## Habilita o impulso de assistência para subir no topo do bloco cubo (one-way).
+@export var enable_platform_boost: bool = true
+## ID da fonte no TileSet correspondente ao bloco cubo one-way (padrão: 1).
+@export var one_way_source_id: int = 1
+## Camada do TileMap onde as plataformas one-way estão desenhadas (padrão: 0).
+@export var one_way_tilemap_layer: int = 0
+## Distância máxima (em pixels) abaixo do topo da plataforma onde o impulso é ativado.
+## Se o pé do jogador entrar no bloco e atingir esta altura dentro dele, recebe o impulso.
+@export var platform_boost_threshold: float = 36.0
+## Velocidade vertical de impulso para impulsionar o jogador para cima da plataforma (valor negativo).
+@export var platform_boost_impulse: float = -320.0
+## Velocidade máxima de queda permitida para ativar o impulso (evita ativar em quedas de grande altitude).
+@export var platform_boost_max_fall_speed: float = 150.0
+## Tempo de recarga (s) para evitar disparos repetidos no mesmo salto.
+@export var platform_boost_cooldown: float = 0.3
 
 
 # =============================================================================
@@ -108,6 +128,9 @@ var _default_gravity: float = ProjectSettings.get_setting("physics/2d/default_gr
 ## Sprite2D filho opcional (espelhado conforme a direção).
 @onready var sprite: Sprite2D = get_node_or_null("Sprite2D")
 
+## CollisionShape2D filho opcional (usado para calcular a posição exata dos pés).
+@onready var collision_shape: CollisionShape2D = _find_collision_shape()
+
 ## true entre o início do pulo e o pouso.
 var _is_jumping: bool = false
 
@@ -119,6 +142,9 @@ var _jump_buffer_timer: float = 0.0
 
 ## Tempo restante atravessando uma plataforma para baixo.
 var _drop_through_timer: float = 0.0
+
+## Tempo restante de recarga do impulso de plataforma.
+var _platform_boost_timer: float = 0.0
 
 
 # =============================================================================
@@ -162,8 +188,11 @@ func _process_platformer_movement(delta: float) -> void:
 	if on_floor:
 		_coyote_timer = coyote_time
 		_is_jumping = false
+		_platform_boost_timer = 0.0
 	else:
 		_coyote_timer -= delta
+		if _platform_boost_timer > 0.0:
+			_platform_boost_timer -= delta
 
 	# Jump buffer: guarda o pulo apertado
 	if Input.is_action_just_pressed(ACTION_JUMP):
@@ -175,9 +204,10 @@ func _process_platformer_movement(delta: float) -> void:
 	if on_floor and Input.is_action_just_pressed(ACTION_DOWN):
 		_try_drop_through()
 
-	# Gravidade (só no ar)
+	# Gravidade e impulso de assistência para plataformas one-way (só no ar)
 	if not on_floor:
 		velocity.y = minf(velocity.y + _get_current_gravity() * delta, max_fall_speed)
+		_check_platform_boost()
 
 	# Pulo: precisa de pulo guardado E (chão OU coyote time)
 	if _jump_buffer_timer > 0.0 and _coyote_timer > 0.0:
@@ -219,6 +249,7 @@ func _start_jump() -> void:
 	_is_jumping = true
 	_jump_buffer_timer = 0.0
 	_coyote_timer = 0.0
+	_platform_boost_timer = 0.0
 	EventBus.player_jumped.emit(self)
 
 
@@ -245,6 +276,69 @@ func _try_drop_through() -> void:
 	velocity.y = maxf(velocity.y, drop_through_velocity)
 
 
+## Verifica se os pés do jogador estão dentro de um bloco cubo (one-way) e atingiram
+## a altura mínima necessária para serem impulsionados para cima do topo sólido.
+func _check_platform_boost() -> void:
+	if not enable_platform_boost:
+		return
+	if is_on_floor():
+		return
+	# Não impulsiona se o jogador estiver deliberadamente descendo pela plataforma
+	if _drop_through_timer > 0.0:
+		return
+	# Cooldown para evitar múltiplos impulsos no mesmo salto
+	if _platform_boost_timer > 0.0:
+		return
+	# Não ativa se estiver em queda livre em alta velocidade
+	if velocity.y > platform_boost_max_fall_speed:
+		return
+
+	var tm: TileMap = _get_tilemap()
+	if tm == null or tm.tile_set == null:
+		return
+
+	var feet_y: float = global_position.y
+	var half_w: float = 24.0
+
+	if collision_shape != null and collision_shape.shape is RectangleShape2D:
+		var rect: RectangleShape2D = collision_shape.shape as RectangleShape2D
+		feet_y = collision_shape.global_position.y + (rect.size.y * 0.5)
+		half_w = rect.size.x * 0.4
+	elif collision_shape != null:
+		feet_y = collision_shape.global_position.y
+
+	var center_x: float = collision_shape.global_position.x if collision_shape != null else global_position.x
+	var probe_points: Array[Vector2] = [
+		Vector2(center_x, feet_y),
+		Vector2(center_x - half_w, feet_y),
+		Vector2(center_x + half_w, feet_y)
+	]
+
+	var tile_size_y: float = float(tm.tile_set.tile_size.y)
+
+	for pt in probe_points:
+		var cell: Vector2i = tm.local_to_map(tm.to_local(pt))
+		var source_id: int = tm.get_cell_source_id(one_way_tilemap_layer, cell)
+		if source_id == one_way_source_id:
+			var cell_center_local: Vector2 = tm.map_to_local(cell)
+			var cell_center_world: Vector2 = tm.to_global(cell_center_local)
+			var tile_top_y: float = cell_center_world.y - (tile_size_y * 0.5)
+			var depth_below_top: float = pt.y - tile_top_y
+
+			# Se o pé está dentro da espessura do bloco e alcançou o limiar de assistência
+			if depth_below_top > 0.0 and depth_below_top <= platform_boost_threshold:
+				_apply_platform_boost()
+				return
+
+
+## Aplica o impulso vertical que garante que o jogador alcance o topo sólido do bloco cubo.
+func _apply_platform_boost() -> void:
+	velocity.y = minf(velocity.y, platform_boost_impulse)
+	_is_jumping = true
+	_platform_boost_timer = platform_boost_cooldown
+	EventBus.player_platform_boosted.emit(self)
+
+
 # =============================================================================
 # LÓGICA DE MOVIMENTO: TOP-DOWN 2D (8 direções)
 # =============================================================================
@@ -263,6 +357,30 @@ func _process_topdown_movement(delta: float) -> void:
 # =============================================================================
 # UTILIDADES
 # =============================================================================
+
+## Obtém a referência ao TileMap do cenário, com busca automática de fallback.
+func _get_tilemap() -> TileMap:
+	if tilemap != null and is_instance_valid(tilemap):
+		return tilemap
+	if get_parent() != null:
+		var tm: TileMap = get_parent().get_node_or_null("TileMap") as TileMap
+		if tm != null:
+			tilemap = tm
+			return tilemap
+		for child in get_parent().get_children():
+			if child is TileMap:
+				tilemap = child
+				return tilemap
+	return null
+
+
+## Encontra automaticamente o CollisionShape2D filho do personagem.
+func _find_collision_shape() -> CollisionShape2D:
+	for child in get_children():
+		if child is CollisionShape2D:
+			return child
+	return null
+
 
 ## Espelha horizontalmente o Sprite2D conforme a direção do movimento.
 func _update_sprite_direction(direction_x: float) -> void:

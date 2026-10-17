@@ -80,4 +80,7 @@ signal player_moved(player: CharacterBody2D, velocity: Vector2)
 ## Emitido no instante em que o jogador realiza um pulo (útil para SFX no AudioSystem).
 signal player_jumped(player: CharacterBody2D)
 
+## Emitido quando o jogador recebe o impulso de assistência ao subir no bloco cubo (one-way).
+signal player_platform_boosted(player: CharacterBody2D)
+
 

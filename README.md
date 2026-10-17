@@ -32,6 +32,9 @@ Projeto de desenvolvimento de jogos em **Godot Engine 4 (GDScript)** utilizando 
    - Adicionado nó **`TileMap`** configurado com `TileSet` de `64x64` pixels contendo dois blocos: `cuboSolido.png` (`physics_layer_0` / Camada 1 = Sólido Normal) e `cubo.png` (`physics_layer_1` / Camada 2 = Plataforma Transponível *One-Way*).
    - Adicionado nó **`CharacterBody2D`** (`collision_mask = 3`) contendo o `Sprite2D` (`Pierro/Personagem.png`), `CollisionShape2D` (`64x64`) e o script **`PlayerMovement`** (`scripts/systems/player_movement.gd`) com **pulo variável suave** e travessia de plataformas *One-Way* (ao pressionar `S` ou `↓`, desativa temporariamente apenas a Camada 2, sem atravessar blocos sólidos da Camada 1).
    - Configurado o **`CameraSystem`** para seguir continuamente o **`CharacterBody2D`** (`follow_target`) com suavização (`position_smoothing_enabled = true`) na resolução **1920x1080**.
+4. **Assistência de Subida em Plataformas One-Way (`cubo.png`):**
+   - Implementado o sistema de assistência de subida (*Platform Boost*) no script **`PlayerMovement`**: caso os pés do personagem entrem no bloco `cubo` por baixo e atinjam uma altura configurável dentro dele (`platform_boost_threshold`, padrão 36px abaixo do topo), o personagem recebe um impulso vertical ascendente (`platform_boost_impulse`, -320.0 px/s) para alcançar e pousar com segurança sobre o topo sólido da plataforma, mesmo que o pulo original não tivesse altura suficiente para chegar lá por si só.
+   - Adicionada detecção multi-ponto nos pés (centro, esquerda e direita) garantindo a ativação inclusive nas bordas do bloco, proteção contra disparos repetidos (`platform_boost_cooldown`) e emissão de sinal global `EventBus.player_platform_boosted`.
 
 ---
 
@@ -48,7 +51,7 @@ Todo o código do projeto é separado em **Sistemas** independentes que se comun
 2. **Sistemas de Cena e Entidades (`scripts/systems/`):**
    - **`BaseSystem`** (`scripts/systems/base_system.gd`): Classe base para sistemas anexados a cenas ou entidades. Fornece controle padronizado de ativação (`is_active`), referência à entidade dona (`owner_entity`) e ciclo de vida.
    - **`CameraSystem`** (`scripts/systems/camera_system.gd`): Sistema que define e controla a **Câmera Principal (`Camera2D`)** da Viewport **1920x1080** (`enabled = true` e `make_current()`), seguindo automaticamente o personagem (`follow_target`) a cada frame de física com suporte a `target_offset` e suavização.
-   - **`PlayerMovement`** (`scripts/systems/player_movement.gd`): Sistema anexado ao `CharacterBody2D` que controla a movimentação física (Esquerda/Direita com `A`/`D` ou Setas, pulo variável com clique simples de -450 e sustentação até 2x a altura ao segurar, gravidade, aceleração e atrito), registrando-se automaticamente como alvo da câmera via `EventBus.camera_target_changed`.
+   - **`PlayerMovement`** (`scripts/systems/player_movement.gd`): Sistema anexado ao `CharacterBody2D` que controla a movimentação física (Esquerda/Direita com `A`/`D` ou Setas, pulo variável com clique simples de -450 e sustentação até 2x a altura ao segurar, gravidade, aceleração, atrito, travessia e assistência de subida em plataformas *One-Way*), registrando-se automaticamente como alvo da câmera via `EventBus.camera_target_changed`.
 
 ### Fluxo de Comunicação entre Sistemas
 
@@ -112,6 +115,7 @@ classDiagram
 		+Signal camera_zoom_changed(new_zoom: Vector2)
 		+Signal player_moved(player: CharacterBody2D, velocity: Vector2)
 		+Signal player_jumped(player: CharacterBody2D)
+		+Signal player_platform_boosted(player: CharacterBody2D)
 	}
 
 	class GameManager {
@@ -178,6 +182,7 @@ classDiagram
 
 	class PlayerMovement {
 		<<CharacterBody2D System>>
+		+TileMap tilemap
 		+float speed
 		+float acceleration
 		+float friction
@@ -194,11 +199,20 @@ classDiagram
 		+float jump_buffer_time
 		+float drop_through_duration
 		+float drop_through_velocity
+		+bool enable_platform_boost
+		+int one_way_source_id
+		+int one_way_tilemap_layer
+		+float platform_boost_threshold
+		+float platform_boost_impulse
+		+float platform_boost_max_fall_speed
+		+float platform_boost_cooldown
 		+Sprite2D sprite
+		+CollisionShape2D collision_shape
 		-bool _is_jumping
 		-float _coyote_timer
 		-float _jump_buffer_timer
 		-float _drop_through_timer
+		-float _platform_boost_timer
 		-float _default_gravity
 		+_ready() void
 		+_physics_process(delta: float) void
@@ -207,6 +221,10 @@ classDiagram
 		-_start_jump() void
 		-_update_drop_through_timer(delta: float) void
 		-_try_drop_through() void
+		-_check_platform_boost() void
+		-_apply_platform_boost() void
+		-_get_tilemap() TileMap
+		-_find_collision_shape() CollisionShape2D
 		-_process_topdown_movement(delta: float) void
 		-_update_sprite_direction(direction_x: float) void
 		-_setup_input_actions() void
@@ -255,6 +273,7 @@ Todos os scripts do projeto possuem marcações `# [ONDE MODIFICAR]` nos pontos 
 | O que você precisa fazer? | Arquivo | Onde modificar no código |
 | :--- | :--- | :--- |
 | **Ajustar velocidade, pulo, coyote time ou gravidade do Personagem** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) | Ajuste `@export` (`speed`, `min_jump_velocity`, `jump_hold_gravity_scale`, `coyote_time`, `jump_buffer_time`, `fall_gravity_scale`, `max_fall_speed`) no Inspector. |
+| **Ajustar assistência/impulso ao subir na plataforma cubo (One-Way)** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) | Ajuste `@export` (`platform_boost_threshold`, `platform_boost_impulse`, `enable_platform_boost`, `one_way_source_id`) no Inspector. |
 | **Configurar a Câmera Seguidora** (alvo, offset, zoom, suavização) | [`scripts/systems/camera_system.gd`](scripts/systems/camera_system.gd) | Ajuste `@export` (`follow_target`, `target_offset`, `smoothing_speed`) no Inspector ou edite `physics_process_system()`. |
 | **Criar um novo sinal global** (ex: item coletado, boss derrotado) | [`scripts/systems/event_bus.gd`](scripts/systems/event_bus.gd) | Adicione `signal nome_do_sinal` na seção correspondente ao sistema. |
 | **Adicionar estados do jogo** (ex: `SHOP`, `CUTSCENE`) ou dados globais | [`scripts/systems/game_manager.gd`](scripts/systems/game_manager.gd) | Edite o `enum GameState` ou a seção `VARIÁVEIS DE ESTADO E DADOS GLOBAIS`. |
