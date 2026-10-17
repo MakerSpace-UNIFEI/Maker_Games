@@ -12,6 +12,7 @@ Projeto de desenvolvimento de jogos em **Godot Engine 4 (GDScript)** utilizando 
 - **Renderizador:** GL Compatibility (2D / Pixel Art)
 - **Resolução Base:** **1920 x 1080 (Full HD)** (`window/stretch/mode="canvas_items"`)
 - **Plugins Ativos no Editor:**
+  - **Dialogic 2** (`res://addons/dialogic/plugin.cfg`) — Sistema de caixas de diálogo, personagens, timelines e escolhas
   - **PixelPen** (`res://addons/net.yarvis.pixel_pen/plugin.cfg`) — Editor de Pixel Art integrado à Godot
   - **PixelMaker** (`res://addons/pixelmaker/plugin.cfg`) — Ferramenta de geração e animação de Pixel Art
 - **Repositório:** [MakerSpace-UNIFEI/Maker_Games](https://github.com/MakerSpace-UNIFEI/Maker_Games.git)
@@ -39,6 +40,7 @@ Projeto de desenvolvimento de jogos em **Godot Engine 4 (GDScript)** utilizando 
 Todo o código do projeto é separado em **Sistemas** independentes que se comunicam de forma limpa e previsível:
 
 1. **Sistemas Globais (Singletons / Autoload):**
+   - **`Dialogic`** (`addons/dialogic/Core/DialogicGameHandler.gd`): Gerenciador do sistema de diálogos, timelines, variáveis narrativas e caixas de texto.
    - **`EventBus`** (`scripts/systems/event_bus.gd`): Barramento central de sinais (*Signals*). Permite que qualquer sistema avise os demais sobre eventos do jogo sem acoplamento direto.
    - **`GameManager`** (`scripts/systems/game_manager.gd`): Controla o estado macro do jogo (`MENU`, `PLAYING`, `PAUSED`, `GAME_OVER`) e os dados globais da sessão (como pontuação).
    - **`SceneSystem`** (`scripts/systems/scene_system.gd`): Gerencia a transição e recarregamento seguro de cenas e fases.

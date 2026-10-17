@@ -17,6 +17,7 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+Dialogic="*res://addons/dialogic/Core/DialogicGameHandler.gd"
 GameManager="*res://scripts/systems/game_manager.gd"
 EventBus="*res://scripts/systems/event_bus.gd"
 SceneSystem="*res://scripts/systems/scene_system.gd"
@@ -34,7 +35,7 @@ project/assembly_name="GameJam"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/net.yarvis.pixel_pen/plugin.cfg", "res://addons/pixelmaker/plugin.cfg")
+enabled=PackedStringArray("res://addons/dialogic/plugin.cfg", "res://addons/net.yarvis.pixel_pen/plugin.cfg", "res://addons/pixelmaker/plugin.cfg")
 
 [rendering]
 
