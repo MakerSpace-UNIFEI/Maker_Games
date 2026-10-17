@@ -50,6 +50,5 @@ texture = ExtResource("4_jyhfs")
 position = Vector2(-24, 722)
 shape = SubResource("RectangleShape2D_player")
 
-[node name="Sylvia" parent="." instance=ExtResource("6_sylvia")]
-position = Vector2(250, 722)
-
+[node name="Sylvia" parent="." unique_id=638744928 instance=ExtResource("6_sylvia")]
+position = Vector2(215, 658)

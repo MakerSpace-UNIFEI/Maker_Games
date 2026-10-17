@@ -10,37 +10,52 @@ class_name DialogicUtil
 ## it will run perfectly fine from the editor, but crash when the game is exported.
 static func get_editor_scale() -> float:
 	if Engine.is_editor_hint():
-		return get_dialogic_plugin().get_editor_interface().get_editor_scale()
+		var plugin := get_dialogic_plugin()
+		# FIX: antes crashava se o plugin não fosse encontrado (null).
+		if plugin:
+			return plugin.get_editor_interface().get_editor_scale()
 	return 1.0
 
 
 ## Although this does in fact always return a EditorPlugin node,
 ##  that class is apparently not present in export and referencing it here creates a crash.
 static func get_dialogic_plugin() -> Node:
-	for child in Engine.get_main_loop().get_root().get_children():
+	for child in _get_tree().root.get_children():
 		if child.get_class() == "EditorNode":
-			return child.get_node("DialogicPlugin")
+			# FIX: get_node_or_null evita erro caso o nó não exista.
+			return child.get_node_or_null("DialogicPlugin")
 	return null
 
 #endregion
+
+
+## FIX: helper único para acessar a SceneTree com tipo correto.
+## `Engine.get_main_loop()` retorna MainLoop, que não tem `.root` (só SceneTree tem).
+static func _get_tree() -> SceneTree:
+	return Engine.get_main_loop() as SceneTree
 
 
 ## Returns the autoload when in-game.
 static func autoload() -> DialogicGameHandler:
 	if Engine.is_editor_hint():
 		return null
-	if not Engine.get_main_loop().root.has_node("Dialogic"):
+	var root := _get_tree().root
+	if not root.has_node("Dialogic"):
 		return null
-	return Engine.get_main_loop().root.get_node("Dialogic")
+	return root.get_node("Dialogic") as DialogicGameHandler
 
 
 #region FILE SYSTEM
 ################################################################################
 static func listdir(path: String, files_only:= true, _throw_error:= true, full_file_path:= false, include_imports := false) -> Array:
 	var files: Array = []
-	if path.is_empty(): path = "res://"
+	if path.is_empty():
+		path = "res://"
 	if DirAccess.dir_exists_absolute(path):
 		var dir := DirAccess.open(path)
+		# FIX: DirAccess.open pode retornar null.
+		if dir == null:
+			return files
 		dir.list_dir_begin()
 		var file_name := dir.get_next()
 		while file_name != "":
@@ -120,7 +135,6 @@ static func get_indexers(include_custom := true, force_reload := false) -> Array
 	return indexers
 
 
-
 ## Turns a [param file_path] from `some_file.png` to `Some File`.
 static func pretty_name(file_path: String) -> String:
 	var _name := file_path.get_file().trim_suffix("." + file_path.get_extension())
@@ -155,7 +169,7 @@ static func get_editor_setting(setting:String, default:Variant=null) -> Variant:
 	if not FileAccess.file_exists("user://dialogic/editor_settings.cfg"):
 		return default
 
-	if not cfg.load("user://dialogic/editor_settings.cfg") == OK:
+	if cfg.load("user://dialogic/editor_settings.cfg") != OK:
 		return default
 
 	return cfg.get_value("DES", setting, default)
@@ -180,7 +194,10 @@ static func get_color_palette(default:bool = false) -> Dictionary:
 
 static func get_color(value:String) -> Color:
 	var colors := get_color_palette()
-	return colors[value]
+	# FIX: antes dava erro de chave inexistente se a paleta salva não tivesse a cor.
+	if colors.has(value):
+		return colors[value]
+	return get_color_palette(true).get(value, Color.WHITE)
 
 #endregion
 
@@ -224,8 +241,9 @@ static func multitween(tweened_value:Variant, item:Node, property:String, part:S
 ################################################################################
 
 static func get_next_translation_id() -> String:
-	ProjectSettings.set_setting('dialogic/translation/id_counter', ProjectSettings.get_setting('dialogic/translation/id_counter', 16)+1)
-	return '%x' % ProjectSettings.get_setting('dialogic/translation/id_counter', 16)
+	var counter: int = ProjectSettings.get_setting('dialogic/translation/id_counter', 16) + 1
+	ProjectSettings.set_setting('dialogic/translation/id_counter', counter)
+	return '%x' % counter
 
 #endregion
 
@@ -273,7 +291,7 @@ static func get_variable_type(path:String, dict:Dictionary={}) -> VarTypes:
 
 ## This will set a value in a dictionary (or a sub-dictionary based on the path)
 ## e.g. it could set "Something.Something.Something" in {'Something':{'Something':{'Someting':"value"}}}
-static func _set_value_in_dictionary(path:String, dictionary:Dictionary, value):
+static func _set_value_in_dictionary(path:String, dictionary:Dictionary, value:Variant) -> Dictionary:
 	if '.' in path:
 		var from := path.split('.')[0]
 		if from in dictionary.keys():
@@ -286,10 +304,13 @@ static func _set_value_in_dictionary(path:String, dictionary:Dictionary, value):
 
 ## This will get a value in a dictionary (or a sub-dictionary based on the path)
 ## e.g. it could get "Something.Something.Something" in {'Something':{'Something':{'Someting':"value"}}}
-static func _get_value_in_dictionary(path:String, dictionary:Dictionary, default= null) -> Variant:
+static func _get_value_in_dictionary(path:String, dictionary:Dictionary, default:Variant = null) -> Variant:
 	if '.' in path:
 		var from := path.split('.')[0]
 		if from in dictionary.keys():
+			# FIX: se o valor intermediário não for Dictionary, antes crashava.
+			if typeof(dictionary[from]) != TYPE_DICTIONARY:
+				return default
 			return _get_value_in_dictionary(path.trim_prefix(from+"."), dictionary[from], default)
 	else:
 		if path in dictionary.keys():
@@ -303,17 +324,25 @@ static func _get_value_in_dictionary(path:String, dictionary:Dictionary, default
 ################################################################################
 
 static func apply_scene_export_overrides(node:Node, export_overrides:Dictionary, apply := true) -> void:
-	var default_info := get_scene_export_defaults(node)
+	# FIX: checagem do script movida para antes de calcular os defaults.
 	if !node.script:
 		return
+	var default_info := get_scene_export_defaults(node)
 	var property_info: Array[Dictionary] = node.script.get_script_property_list()
 	for i in property_info:
 		if i['usage'] & PROPERTY_USAGE_EDITOR == PROPERTY_USAGE_EDITOR:
 			if i['name'] in export_overrides:
-				if str_to_var(export_overrides[i['name']]) == null and typeof(node.get(i['name'])) == TYPE_STRING:
-					node.set(i['name'], export_overrides[i['name']])
+				var override: Variant = export_overrides[i['name']]
+				# FIX: str_to_var() só aceita String. Valores já "nativos" (bool, int, float,
+				# Color...) são aplicados direto, em vez de crashar com "Cannot convert from bool to String".
+				if typeof(override) == TYPE_STRING:
+					var parsed: Variant = str_to_var(override)
+					if parsed == null and typeof(node.get(i['name'])) == TYPE_STRING:
+						node.set(i['name'], override)
+					else:
+						node.set(i['name'], parsed)
 				else:
-					node.set(i['name'], str_to_var(export_overrides[i['name']]))
+					node.set(i['name'], override)
 			elif i['name'] in default_info:
 				node.set(i['name'], default_info.get(i['name']))
 	if apply:
@@ -325,6 +354,7 @@ static func get_scene_export_defaults(node:Node) -> Dictionary:
 	if !node.script:
 		return {}
 
+	# FIX: havia uma "\" solta numa linha sozinha aqui, quebrando o parse/indentação.
 	if Engine.get_main_loop().has_meta('dialogic_scene_export_defaults') and \
 			node.scene_file_path in Engine.get_main_loop().get_meta('dialogic_scene_export_defaults'):
 		return Engine.get_main_loop().get_meta('dialogic_scene_export_defaults')[node.scene_file_path]
@@ -350,59 +380,80 @@ static func make_file_custom(original_file:String, target_folder:String, new_fil
 
 	if new_folder_name:
 		target_folder = target_folder.path_join(new_folder_name)
-		DirAccess.make_dir_absolute(target_folder)
+		# FIX: recursive, para funcionar mesmo se pastas intermediárias não existirem.
+		DirAccess.make_dir_recursive_absolute(target_folder)
 
 	if new_file_name.is_empty():
 		new_file_name = "custom_" + original_file.get_file()
 
-	if not new_file_name.ends_with(original_file.get_extension()):
+	# FIX: antes comparava só com "gd"/"tscn", então "meu_gd" era considerado com extensão.
+	if not new_file_name.ends_with("." + original_file.get_extension()):
 		new_file_name += "." + original_file.get_extension()
 
 	var target_file := target_folder.path_join(new_file_name)
 
 	customize_file(original_file, target_file)
 
-	get_dialogic_plugin().get_editor_interface().get_resource_filesystem().scan_sources()
+	var plugin := get_dialogic_plugin()
+	if plugin:
+		plugin.get_editor_interface().get_resource_filesystem().scan_sources()
 
 	return target_file
 
 
-static func customize_file(original_file:String, target_file:String) -> String:
-	#print("\nCUSTOMIZE FILE")
-	#printt(original_file, "->", target_file)
+static func customize_file(original_file:String, target_file:String, _visited:Dictionary = {}) -> String:
+	# FIX: evita recursão infinita quando recursos se referenciam em ciclo.
+	if _visited.has(original_file):
+		return target_file
+	_visited[original_file] = true
 
-	DirAccess.copy_absolute(original_file, target_file)
+	var copy_error := DirAccess.copy_absolute(original_file, target_file)
+	if copy_error != OK:
+		push_error("[Dialogic] Failed to copy '%s' to '%s' (error %d)." % [original_file, target_file, copy_error])
+		return ""
 
 	var file := FileAccess.open(target_file, FileAccess.READ)
+	if file == null:
+		push_error("[Dialogic] Unable to open '%s'." % target_file)
+		return ""
 	var file_text := file.get_as_text()
 	file.close()
 
+	# FIX: arquivos que não são cenas/recursos de texto (png, ogg, .gd...) ficam como cópia
+	# pura. Antes eram reescritos com store_string, o que CORROMPIA arquivos binários.
+	if not file_text.begins_with('[gd_'):
+		return target_file
+
 	# If we are customizing a scene, we check for any resources used in that scene that are in the same folder.
 	# Those will be copied as well and the scene will be modified to point to them.
-	if file_text.begins_with('[gd_'):
-		var base_path: String = original_file.get_base_dir()
+	var base_path: String = original_file.get_base_dir()
 
-		var remove_uuid_regex := r'\[gd_.* (?<uid>uid="uid:[^"]*")'
-		var result := RegEx.create_from_string(remove_uuid_regex).search(file_text)
-		if result:
-			file_text = file_text.replace(result.get_string("uid"), "")
+	var remove_uuid_regex := r'\[gd_.* (?<uid>uid="uid:[^"]*")'
+	var uid_result := RegEx.create_from_string(remove_uuid_regex).search(file_text)
+	if uid_result:
+		file_text = file_text.replace(uid_result.get_string("uid"), "")
 
-		# This regex also removes the UID referencing the original resource
-		var file_regex := r'(uid="[^"]*" )?\Qpath="'+base_path+r'\E(?<file>[^"]*)"'
-		result = RegEx.create_from_string(file_regex).search(file_text)
-		while result:
-			var found_file_name := result.get_string('file')
-			var found_file_path := base_path.path_join(found_file_name)
-			var target_file_path := target_file.get_base_dir().path_join(found_file_name)
+	# This regex also matches the UID referencing the original resource, so it gets removed too.
+	var file_regex := RegEx.create_from_string(r'(uid="[^"]*" )?\Qpath="'+base_path+r'\E(?<file>[^"]*)"')
 
-			# Files found in this file will ALSO be customized.
-			customize_file(found_file_path, target_file_path)
+	# FIX: antes era um "while search()" que podia rodar para sempre se a pasta de destino
+	# ficasse dentro da pasta original. Agora iteramos uma única vez sobre os matches.
+	for result in file_regex.search_all(file_text):
+		var found_file_name := result.get_string('file')
+		var found_file_path := base_path.path_join(found_file_name)
+		var target_file_path := target_file.get_base_dir().path_join(found_file_name)
 
-			file_text = file_text.replace(found_file_path, target_file_path)
+		# Files found in this file will ALSO be customized.
+		customize_file(found_file_path, target_file_path, _visited)
 
-			result = RegEx.create_from_string(file_regex).search(file_text)
+		# FIX: substitui o match inteiro (incluindo o uid), não só o caminho. Antes o uid
+		# antigo permanecia e o Godot continuava carregando o recurso original.
+		file_text = file_text.replace(result.get_string(), 'path="' + target_file_path + '"')
 
 	file = FileAccess.open(target_file, FileAccess.WRITE)
+	if file == null:
+		push_error("[Dialogic] Unable to write '%s'." % target_file)
+		return ""
 	file.store_string(file_text)
 	file.close()
 
@@ -415,6 +466,9 @@ static func customize_file(original_file:String, target_file:String) -> String:
 
 static func setup_script_property_edit_node(property_info: Dictionary, value:Variant, property_changed:Callable) -> Control:
 	var input: Control = null
+	# FIX: "hint" é um valor de enum, NÃO um conjunto de flags. O teste `hint & X == X`
+	# dava falso positivo para outros hints (ex.: 15 & 13 == 13). Agora comparamos direto.
+	var hint: int = property_info['hint']
 	match property_info['type']:
 		TYPE_BOOL:
 			input = CheckBox.new()
@@ -428,7 +482,7 @@ static func setup_script_property_edit_node(property_info: Dictionary, value:Var
 			input.color_changed.connect(DialogicUtil._on_export_color_submitted.bind(property_info.name, property_changed))
 			input.custom_minimum_size.x = get_editor_scale() * 50
 		TYPE_INT:
-			if property_info["hint"] & PROPERTY_HINT_ENUM == PROPERTY_HINT_ENUM:
+			if hint == PROPERTY_HINT_ENUM:
 				input = OptionButton.new()
 				var idx := 0
 				for x in property_info["hint_string"].split(","):
@@ -457,7 +511,8 @@ static func setup_script_property_edit_node(property_info: Dictionary, value:Var
 
 				if value != null:
 					input.set_value(value)
-				input.value_changed.connect(DialogicUtil._on_export_number_submitted.bind(property_changed))
+				# FIX: handler próprio para int; antes salvava "5.0" (float) em propriedade int.
+				input.value_changed.connect(DialogicUtil._on_export_int_submitted.bind(property_changed))
 		TYPE_FLOAT:
 			input = load("res://addons/dialogic/Editor/Events/Fields/field_number.tscn").instantiate()
 			input.property_name = property_info['name']
@@ -472,33 +527,36 @@ static func setup_script_property_edit_node(property_info: Dictionary, value:Var
 				input.set_value(value)
 			input.value_changed.connect(DialogicUtil._on_export_number_submitted.bind(property_changed))
 		TYPE_VECTOR2, TYPE_VECTOR3, TYPE_VECTOR4:
-			var vectorSize: String = type_string(typeof(value))[-1]
-			input = load("res://addons/dialogic/Editor/Events/Fields/field_vector" + vectorSize + ".tscn").instantiate()
+			# FIX: usa o tipo da propriedade (e não typeof(value), que é NIL quando value é null).
+			var vector_size: String = type_string(property_info['type'])[-1]
+			input = load("res://addons/dialogic/Editor/Events/Fields/field_vector" + vector_size + ".tscn").instantiate()
 			input.property_name = property_info['name']
-			input.set_value(value)
+			if value != null:
+				input.set_value(value)
 			input.value_changed.connect(DialogicUtil._on_export_vector_submitted.bind(property_changed))
 		TYPE_VECTOR2I, TYPE_VECTOR3I, TYPE_VECTOR4I:
-			var vectorSize: String = type_string(typeof(value))[-2]
-			input = load("res://addons/dialogic/Editor/Events/Fields/field_vector" + vectorSize + ".tscn").instantiate()
+			var vector_size: String = type_string(property_info['type'])[-2]
+			input = load("res://addons/dialogic/Editor/Events/Fields/field_vector" + vector_size + ".tscn").instantiate()
 			input.step = 1
 			input.property_name = property_info['name']
-			input.set_value(value)
+			if value != null:
+				input.set_value(value)
 			input.value_changed.connect(DialogicUtil._on_export_vectori_submitted.bind(property_changed))
 		TYPE_STRING:
-			if property_info['hint'] & PROPERTY_HINT_FILE== PROPERTY_HINT_FILE  or property_info['hint'] & PROPERTY_HINT_DIR == PROPERTY_HINT_DIR:
+			var is_file := hint in [PROPERTY_HINT_FILE, PROPERTY_HINT_GLOBAL_FILE]
+			var is_dir := hint in [PROPERTY_HINT_DIR, PROPERTY_HINT_GLOBAL_DIR]
+			if is_file or is_dir:
 				input = load("res://addons/dialogic/Editor/Events/Fields/field_file.tscn").instantiate()
 				input.show_editing_button = true
 				input.file_filter = property_info['hint_string']
-				input.file_mode = FileDialog.FILE_MODE_OPEN_FILE
-				if property_info['hint'] == PROPERTY_HINT_DIR:
-					input.file_mode = FileDialog.FILE_MODE_OPEN_DIR
+				input.file_mode = FileDialog.FILE_MODE_OPEN_DIR if is_dir else FileDialog.FILE_MODE_OPEN_FILE
 				input.property_name = property_info['name']
 				input.placeholder = "Default"
 				input.hide_reset = true
 				if value != null:
 					input.set_value(value)
 				input.value_changed.connect(DialogicUtil._on_export_file_submitted.bind(property_changed))
-			elif property_info['hint'] & PROPERTY_HINT_ENUM == PROPERTY_HINT_ENUM:
+			elif hint == PROPERTY_HINT_ENUM:
 				input = OptionButton.new()
 				var options: PackedStringArray = []
 				for x in property_info['hint_string'].split(','):
@@ -549,10 +607,13 @@ static func _on_export_int_enum_submitted(item:int, property_name:String, callab
 static func _on_export_number_submitted(property_name:String, value:float, callable: Callable) -> void:
 	callable.call(property_name, var_to_str(value))
 
+static func _on_export_int_submitted(property_name:String, value:float, callable: Callable) -> void:
+	callable.call(property_name, var_to_str(int(value)))
+
 static func _on_export_file_submitted(property_name:String, value:String, callable: Callable) -> void:
 	callable.call(property_name, var_to_str(value))
 
-static func _on_export_string_enum_submitted(value:int, property_name:String, list:PackedStringArray, callable: Callable):
+static func _on_export_string_enum_submitted(value:int, property_name:String, list:PackedStringArray, callable: Callable) -> void:
 	callable.call(property_name, var_to_str(list[value]))
 
 static func _on_export_vector_submitted(property_name:String, value:Variant, callable: Callable) -> void:
@@ -584,6 +645,7 @@ static func set_property_edit_node_value(node:Control, value:Variant) -> void:
 		for i in range(node.item_count):
 			if node.get_item_metadata(i) == value:
 				node.select(i)
+				break
 	elif node is SpinBox:
 		node.value = value
 
@@ -609,7 +671,7 @@ static func get_custom_event_defaults(event_name:String) -> Dictionary:
 ################################################################################
 
 static func str_to_bool(boolstring:String) -> bool:
-	return true if boolstring == "true" else false
+	return boolstring == "true"
 
 
 static func logical_convert(value:Variant) -> Variant:
@@ -653,11 +715,13 @@ static func get_character_suggestions(_search_text:String, current_value:Dialogi
 	if editor_node:
 		var recent_characters := []
 		var timeline_node := editor_node.get_parent().find_parent("Timeline") as DialogicEditor
-		for event_node in timeline_node.find_child("Timeline").get_children():
-			if event_node == editor_node:
-				break
-			if event_node.resource is DialogicCharacterEvent or event_node.resource is DialogicTextEvent:
-				recent_characters.append(event_node.resource.character)
+		# FIX: antes crashava se o nó "Timeline" não fosse encontrado.
+		if timeline_node:
+			for event_node in timeline_node.find_child("Timeline").get_children():
+				if event_node == editor_node:
+					break
+				if event_node.resource is DialogicCharacterEvent or event_node.resource is DialogicTextEvent:
+					recent_characters.append(event_node.resource.character)
 
 		recent_characters.reverse()
 		for character in recent_characters:
@@ -728,10 +792,13 @@ static func get_autoload_script_resource(autoload_name:String) -> Script:
 
 		if loaded_autoload is PackedScene:
 			var packed_scene: PackedScene = loaded_autoload
-			script = packed_scene.instantiate().get_script()
+			# FIX: a instância era criada e nunca liberada (vazamento de memória).
+			var instance: Node = packed_scene.instantiate()
+			script = instance.get_script()
+			instance.free()
 
 		else:
-			script = loaded_autoload
+			script = loaded_autoload as Script
 	return script
 
 
@@ -776,7 +843,8 @@ static func get_audio_bus_suggestions(_filter:= "") -> Dictionary:
 static func get_audio_channel_suggestions(_search_text:String) -> Dictionary:
 	var suggestions := {}
 	var channel_defaults := DialogicUtil.get_audio_channel_defaults()
-	var cached_names := DialogicResourceUtil.get_channel_list()
+	# FIX: duplicate() — antes o append abaixo alterava a lista em cache do DialogicResourceUtil.
+	var cached_names: Array = DialogicResourceUtil.get_channel_list().duplicate()
 
 	for i in channel_defaults.keys():
 		if not cached_names.has(i):
@@ -819,21 +887,21 @@ static func get_audio_channel_defaults() -> Dictionary:
 
 static func validate_audio_channel_name(text: String) -> Dictionary:
 	var result := {}
-	var channel_name_regex := RegEx.create_from_string(r'(?<dash_only>^-$)|(?<invalid>[^\w-]{1})')
+	var channel_name_regex := RegEx.create_from_string(r'(?<dash_only>^-$)|(?<invalid>[^\w-])')
 	var matches := channel_name_regex.search_all(text)
-	var invalid_chars := []
+	var invalid_chars: Array[String] = []
 
 	for regex_match in matches:
 		if regex_match.get_string('dash_only'):
 			result['error_tooltip'] = "Channel name cannot be '-'."
 			result['valid_text'] = ''
 		else:
-			var invalid_char = regex_match.get_string('invalid')
+			var invalid_char := regex_match.get_string('invalid')
 			if not invalid_char in invalid_chars:
 				invalid_chars.append(invalid_char)
 
 	if invalid_chars:
 		result['valid_text'] = channel_name_regex.sub(text, '', true)
-		result['error_tooltip'] = "Channel names cannot contain the following characters: " + "".join(invalid_chars)
+		result['error_tooltip'] = "Channel names cannot contain the following characters: " + "".join(PackedStringArray(invalid_chars))
 
 	return result
