@@ -83,7 +83,7 @@ position = Vector2(357, 1143)
 [node name="Caytil" parent="." unique_id=604534109 instance=ExtResource("4_x584v")]
 position = Vector2(-1305, 1147)
 script = ExtResource("9_caytil")
-auto_intro_timeline = "intfirstrun"
+auto_intro_timeline = "startrun"
 interactive_timeline = "firstcaytil"
 
 [node name="Sprite2D" parent="Caytil" index="0" unique_id=39990079]
