@@ -179,17 +179,19 @@ classDiagram
 		<<CharacterBody2D System>>
 		+float speed
 		+float min_jump_velocity
-		+float max_jump_height_multiplier
-		+float jump_hold_force
+		+float jump_hold_gravity_scale
+		+float apex_velocity_threshold
+		+float apex_gravity_scale
+		+float jump_cut_multiplier
 		+float acceleration
 		+float friction
 		+bool use_gravity
 		+float gravity_scale
 		+Sprite2D sprite
 		-bool _is_jumping
-		-float _jump_start_y
-		-float _base_jump_height
-		-float _max_jump_height
+		-float _jump_hold_time
+		-float _min_hold_threshold
+		-bool _has_cut_jump
 		-float _default_gravity
 		+_ready() void
 		+_unhandled_input(event: InputEvent) void
@@ -200,7 +202,6 @@ classDiagram
 		-_get_vertical_input() float
 		-_wants_to_jump() bool
 		-_is_jump_held() bool
-		-_calculate_jump_height_limits() void
 		-_update_sprite_direction(direction_x: float) void
 	}
 
@@ -246,7 +247,7 @@ Todos os scripts do projeto possuem marcações `# [ONDE MODIFICAR]` nos pontos 
 
 | O que você precisa fazer? | Arquivo | Onde modificar no código |
 | :--- | :--- | :--- |
-| **Ajustar velocidade, pulo variável ou gravidade do Personagem** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) | Ajuste `@export` (`speed`, `min_jump_velocity`, `max_jump_height_multiplier`, `jump_hold_force`, `use_gravity`) no Inspector ou edite `_process_platformer_movement()`. |
+| **Ajustar velocidade, pulo suave ou gravidade do Personagem** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) | Ajuste `@export` (`speed`, `min_jump_velocity`, `jump_hold_gravity_scale`, `apex_velocity_threshold`, `apex_gravity_scale`, `jump_cut_multiplier`, `use_gravity`) no Inspector. |
 | **Configurar a Câmera Seguidora** (alvo, offset, zoom, suavização) | [`scripts/systems/camera_system.gd`](scripts/systems/camera_system.gd) | Ajuste `@export` (`follow_target`, `target_offset`, `smoothing_speed`) no Inspector ou edite `physics_process_system()`. |
 | **Criar um novo sinal global** (ex: item coletado, boss derrotado) | [`scripts/systems/event_bus.gd`](scripts/systems/event_bus.gd) | Adicione `signal nome_do_sinal` na seção correspondente ao sistema. |
 | **Adicionar estados do jogo** (ex: `SHOP`, `CUTSCENE`) ou dados globais | [`scripts/systems/game_manager.gd`](scripts/systems/game_manager.gd) | Edite o `enum GameState` ou a seção `VARIÁVEIS DE ESTADO E DADOS GLOBAIS`. |
