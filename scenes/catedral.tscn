@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://c31vk1vppnb01" path="res://assets/sprites/Floresta/cubo.png" id="2_8ylnk"]
 [ext_resource type="Texture2D" uid="uid://cbqhu7dxlrwb" path="res://assets/sprites/Floresta/cuboSolido.png" id="3_1u2h4"]
 [ext_resource type="PackedScene" uid="uid://d1g0g7k5y2syl" path="res://scenes/entities/sylvia.tscn" id="4_x584v"]
+[ext_resource type="Texture2D" uid="uid://ccr4avpbnr5lw" path="res://assets/sprites/Caityl.png" id="5_1u2h4"]
 [ext_resource type="Script" uid="uid://dqosbcgm3s88x" path="res://scripts/systems/player_movement.gd" id="5_l0tt6"]
 [ext_resource type="Texture2D" uid="uid://cwihnvalroc4h" path="res://assets/sprites/Pierro/Personagem.png" id="6_jxno4"]
 [ext_resource type="Script" uid="uid://208lijh5ltu5" path="res://scripts/systems/health_bar_ui.gd" id="7_pykg7"]
@@ -78,6 +79,13 @@ layer_0/tile_data = PackedInt32Array(1310704, 2, 0, 1310705, 2, 0, 1310706, 2, 0
 [node name="Sylvia" parent="." unique_id=2133848790 instance=ExtResource("4_x584v")]
 position = Vector2(357, 1143)
 
+[node name="Caityl" parent="." unique_id=604534109 instance=ExtResource("4_x584v")]
+position = Vector2(-1305, 1147)
+script = null
+
+[node name="Sprite2D" parent="Caityl" index="0" unique_id=39990079]
+texture = ExtResource("5_1u2h4")
+
 [node name="CharacterBody2D" type="CharacterBody2D" parent="." unique_id=1512968659]
 z_index = 1
 collision_mask = 3
@@ -132,4 +140,5 @@ shape = SubResource("RectangleShape2D_8ylnk")
 offset_top = -142.5
 offset_bottom = 115.5
 
+[editable path="Caityl"]
 [editable path="TeleportBlock"]

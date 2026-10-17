@@ -109,9 +109,9 @@ func _start_cathedral_gameplay() -> void:
 	_is_transitioning = true
 	cutscene_player.stop()
 
-	# Utiliza o SceneSystem global do projeto ou fallback nativo
+	# Transiciona para a Catedral com fade suave: escurece em 0.4s e revela em 1.2s
 	if SceneSystem != null:
-		SceneSystem.change_scene(cathedral_scene)
+		SceneSystem.change_scene(cathedral_scene, 0.4, 1.2)
 	else:
 		get_tree().change_scene_to_file(cathedral_scene)
 
