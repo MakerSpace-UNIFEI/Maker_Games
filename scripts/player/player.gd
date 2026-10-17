@@ -21,6 +21,11 @@ var jump_buffer := 0.0
 var jump_gravity: float
 var jump_velocity: float
 
+const ARROW_SCENE := preload("res://scenes/player/arrow.tscn")   # ajuste o caminho
+
+@export var arrow_cooldown := 0.4
+var arrow_timer := 0.0
+
 func _ready() -> void:
 	jump_gravity = (2.0 * jump_height) / pow(time_to_apex, 2)
 	jump_velocity = -jump_gravity * time_to_apex
@@ -63,4 +68,16 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_pressed("attack"):
 		sword.attack(facing, attack_speed)
 
+	arrow_timer -= delta
+	if Input.is_action_just_pressed("arrow") and arrow_timer <= 0.0:
+		shoot_arrow()
+		arrow_timer = arrow_cooldown
+
 	move_and_slide()
+
+func shoot_arrow() -> void:
+	var arrow := ARROW_SCENE.instantiate()
+	arrow.direction = Vector2(facing, 0)
+	arrow.owner_body = self
+	arrow.global_position = global_position + Vector2(20 * facing, 0)
+	get_parent().add_child(arrow)   # na cena principal, não como filho do player
