@@ -24,12 +24,13 @@ Projeto de desenvolvimento de jogos em **Godot Engine 4 (GDScript)** utilizando 
    - Resolução da janela/viewport configurada em **1920 x 1080 (Full HD)**.
    - Adicionados e habilitados os plugins de criação de arte **PixelPen** e **PixelMaker** na pasta `addons/`.
 2. **Organização de Sprites (`assets/sprites/`):**
-   - `Floresta/cubo.png` (Tile 64x64 utilizado para construir o chão/plataformas do cenário).
+   - `Floresta/cubo.png` (Tile 64x64 de plataforma transponível *One-Way* — Camada de Colisão 2).
+   - `Floresta/cuboSolido.png` (Tile 64x64 de bloco sólido normal intransponível — Camada de Colisão 1).
    - `Pierro/Personagem.png` (Sprite 64x64 utilizado para representar o personagem jogável).
    - Estrutura de diretórios de cenários preparada em `Catedral/Corredor/` e `Catedral/SalaoP/`.
 3. **Cenário, Personagem e Câmera Seguidora (`scenes/main.tscn`):**
-   - Adicionado nó **`TileMap`** configurado com `TileSet` de `64x64` pixels (`Floresta/cubo.png`), camada de colisão física (`physics_layer_0`) e piso desenhado.
-   - Adicionado nó **`CharacterBody2D`** contendo o `Sprite2D` (`Pierro/Personagem.png`), `CollisionShape2D` (`64x64`) e o script de sistema de movimento **`PlayerMovement`** (`scripts/systems/player_movement.gd`) com mecânica de **pulo variável** (clique simples = pulo base -450, segurado = até o dobro da altura, soltar = para de subir imediatamente).
+   - Adicionado nó **`TileMap`** configurado com `TileSet` de `64x64` pixels contendo dois blocos: `cuboSolido.png` (`physics_layer_0` / Camada 1 = Sólido Normal) e `cubo.png` (`physics_layer_1` / Camada 2 = Plataforma Transponível *One-Way*).
+   - Adicionado nó **`CharacterBody2D`** (`collision_mask = 3`) contendo o `Sprite2D` (`Pierro/Personagem.png`), `CollisionShape2D` (`64x64`) e o script **`PlayerMovement`** (`scripts/systems/player_movement.gd`) com **pulo variável suave** e travessia de plataformas *One-Way* (ao pressionar `S` ou `↓`, desativa temporariamente apenas a Camada 2, sem atravessar blocos sólidos da Camada 1).
    - Configurado o **`CameraSystem`** para seguir continuamente o **`CharacterBody2D`** (`follow_target`) com suavização (`position_smoothing_enabled = true`) na resolução **1920x1080**.
 
 ---
@@ -285,7 +286,8 @@ Maker_Games/
 │   └── sprites/                # Texturas, atlas e sprites 2D organizados por tema
 │       ├── Catedral/           # Sprites do cenário da Catedral (Corredor/, SalaoP/)
 │       ├── Floresta/
-│       │   └── cubo.png        # Tile 64x64 usado no TileMap
+│       │   ├── cubo.png        # Tile 64x64 (Plataforma One-Way - Camada 2)
+│       │   └── cuboSolido.png  # Tile 64x64 (Bloco Sólido Normal - Camada 1)
 │       └── Pierro/
 │           └── Personagem.png  # Sprite 64x64 do CharacterBody2D
 │

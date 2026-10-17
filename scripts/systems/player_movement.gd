@@ -115,6 +115,9 @@ var _drop_through_timer: float = 0.0
 # dentro de `_physics_process()`.
 # =============================================================================
 func _ready() -> void:
+	# Garante que o personagem colida com Camada 1 (cuboSolido) e Camada 2 (cubo One-Way)
+	set_collision_mask_value(1, true)
+	set_collision_mask_value(2, true)
 	# Notifica o CameraSystem via EventBus para que a câmera siga este personagem
 	EventBus.camera_target_changed.emit(self)
 
@@ -156,8 +159,8 @@ func _process_platformer_movement(delta: float) -> void:
 	if _drop_through_timer > 0.0:
 		_drop_through_timer -= delta
 		if _drop_through_timer <= 0.0:
-			# Reativa a colisão com a camada 1 (TileMap) após atravessar a borda superior
-			set_collision_mask_value(1, true)
+			# Reativa a colisão com a Camada 2 (Plataformas One-Way) após atravessar a borda
+			set_collision_mask_value(2, true)
 
 	# 1. Verifica comando de atravessar plataforma para baixo (clicar S ou Seta Baixo no chão)
 	if _wants_to_drop_through() and is_on_floor():
@@ -209,10 +212,10 @@ func _process_platformer_movement(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0.0, friction * delta)
 
 
-## Inicia a travessia da plataforma atual de cima para baixo.
+## Inicia a travessia da plataforma One-Way (Camada 2) de cima para baixo, mantendo blocos sólidos (Camada 1) ativos.
 func _start_drop_through() -> void:
 	_drop_through_timer = drop_through_duration
-	set_collision_mask_value(1, false)
+	set_collision_mask_value(2, false)
 	position.y += 2.0
 	velocity.y = max(velocity.y, drop_through_velocity)
 
