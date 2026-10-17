@@ -9,7 +9,7 @@
 [ext_resource type="Script" uid="uid://208lijh5ltu5" path="res://scripts/systems/health_bar_ui.gd" id="7_health_bar_ui"]
 [ext_resource type="PackedScene" uid="uid://d1g0g7k5y2syl" path="res://scenes/entities/sylvia.tscn" id="8_sylvia"]
 [ext_resource type="Texture2D" uid="uid://d2vgy2hcskxgr" path="res://assets/sprites/Pierro/barra de vida_under.png" id="9_barra_under"]
-[ext_resource type="Texture2D" uid="uid://bomge6bxjedx3" path="res://assets/sprites/Pierro/barra de vida_fill.png" id="10_barra_fill"]
+[ext_resource type="Texture2D" uid="uid://cewqtgocc3uhb" path="res://assets/sprites/Pierro/vidaProgress.png" id="10_choun"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_jyhfs"]
 texture = ExtResource("3_sugp2")
@@ -88,11 +88,10 @@ layout_mode = 0
 offset_right = 33.0
 offset_bottom = 10.0
 scale = Vector2(10, 10)
-max_value = 100.0
 value = 100.0
 texture_under = ExtResource("9_barra_under")
-texture_progress = ExtResource("10_barra_fill")
-texture_progress_offset = Vector2(12, 4)
+texture_progress = ExtResource("10_choun")
+texture_progress_offset = Vector2(9, 4)
 
 [node name="HealthLabel" type="Label" parent="CanvasLayer/HealthContainer" unique_id=1948273615]
 layout_mode = 0
