@@ -1,0 +1,8 @@
+join sylvia left
+sylvia: Olá! Bem-vindo à Catedral!
+- Quem é você?
+	sylvia: Eu sou a Sylvia!
+- O que eu estou fazendo aqui?
+	sylvia: Não sei ao certo... mas você tem uma longa jornada pela frente.
+sylvia: Pressione as teclas para se mover e explorar!
+leave sylvia

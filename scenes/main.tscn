@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://c31vk1vppnb01" path="res://assets/sprites/Floresta/cubo.png" id="3_sugp2"]
 [ext_resource type="Texture2D" uid="uid://cwihnvalroc4h" path="res://assets/sprites/Pierro/Personagem.png" id="4_jyhfs"]
 [ext_resource type="Script" uid="uid://dqosbcgm3s88x" path="res://scripts/systems/player_movement.gd" id="5_player_movement"]
+[ext_resource type="PackedScene" uid="uid://d1g0g7k5y2syl" path="res://scenes/entities/sylvia.tscn" id="6_sylvia"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_jyhfs"]
 texture = ExtResource("3_sugp2")
@@ -48,3 +49,7 @@ texture = ExtResource("4_jyhfs")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D" unique_id=934763692]
 position = Vector2(-24, 722)
 shape = SubResource("RectangleShape2D_player")
+
+[node name="Sylvia" parent="." instance=ExtResource("6_sylvia")]
+position = Vector2(250, 722)
+

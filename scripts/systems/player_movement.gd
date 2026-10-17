@@ -102,6 +102,19 @@ func _ready() -> void:
 	# Notifica o CameraSystem via EventBus para que a câmera siga este personagem
 	EventBus.camera_target_changed.emit(self)
 
+	# Congela a movimentação do jogador durante diálogos e restaura ao finalizar
+	Dialogic.timeline_started.connect(_on_dialogue_started)
+	Dialogic.timeline_ended.connect(_on_dialogue_ended)
+
+
+func _on_dialogue_started() -> void:
+	velocity.x = 0.0
+	set_physics_process(false)
+
+
+func _on_dialogue_ended() -> void:
+	set_physics_process(true)
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey:

@@ -17,11 +17,27 @@ config/icon="res://icon.svg"
 
 [autoload]
 
-Dialogic="*res://addons/dialogic/Core/DialogicGameHandler.gd"
+Dialogic="*uid://ds2q0uclmolvu"
 GameManager="*res://scripts/systems/game_manager.gd"
 EventBus="*res://scripts/systems/event_bus.gd"
 SceneSystem="*res://scripts/systems/scene_system.gd"
 AudioSystem="*res://scripts/systems/audio_system.gd"
+
+[dialogic]
+
+directories/dch_directory={
+"pierro": "res://resources/dialogues/pierro.dch"
+}
+directories/dtl_directory={
+"intro": "res://resources/dialogues/timelines/intro.dtl"
+}
+layout/style_directory={
+"": "res://resources/dialogues/styles/style_default.tres",
+"style_default": "res://resources/dialogues/styles/style_default.tres"
+}
+layout/style_list=["res://resources/dialogues/styles/style_default.tres"]
+layout/default_style="res://resources/dialogues/styles/style_default.tres"
+glossary/default_case_sensitive=true
 
 [display]
 
