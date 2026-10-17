@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://cwihnvalroc4h" path="res://assets/sprites/Pierro/Personagem.png" id="6_jxno4"]
 [ext_resource type="Script" uid="uid://208lijh5ltu5" path="res://scripts/systems/health_bar_ui.gd" id="7_pykg7"]
 [ext_resource type="PackedScene" uid="uid://df7w0qptx1c8b" path="res://scenes/objects/teleport_block.tscn" id="8_8ylnk"]
+[ext_resource type="Script" path="res://scenes/caityl.gd" id="9_caityl"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_pmjc4"]
 texture = ExtResource("2_8ylnk")
@@ -81,7 +82,8 @@ position = Vector2(357, 1143)
 
 [node name="Caityl" parent="." unique_id=604534109 instance=ExtResource("4_x584v")]
 position = Vector2(-1305, 1147)
-script = null
+script = ExtResource("9_caityl")
+timeline_name = "intfirstrun"
 
 [node name="Sprite2D" parent="Caityl" index="0" unique_id=39990079]
 texture = ExtResource("5_1u2h4")

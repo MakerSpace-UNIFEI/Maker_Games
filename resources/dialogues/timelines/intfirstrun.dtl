@@ -1,0 +1,14 @@
+join caityl right
+caityl: Pierro! Você finalmente despertou...
+join pierro left
+pierro: Caityl? O que aconteceu com a Catedral?
+caityl: Uma força sombria tomou conta dos salões sagrados. Não podemos ficar parados.
+- O que devemos fazer?
+	pierro: O que nós devemos fazer agora?
+	caityl: Precisamos avançar pelos corredores e encontrar o segredo selado nesta catedral.
+- Você está bem?
+	pierro: Você está ferida? Consegue continuar?
+	caityl: Não se preocupe comigo. Minha magia ainda sustenta minhas forças por enquanto.
+caityl: Tome muito cuidado com as armadilhas no caminho.
+pierro: Certo, vou tomar cuidado. Vamos em frente!
+leave --All--
