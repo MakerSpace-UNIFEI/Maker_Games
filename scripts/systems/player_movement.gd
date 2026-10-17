@@ -229,6 +229,8 @@ func _ready() -> void:
 	# Colide com Camada 1 (sólido) e Camada 2 (one-way)
 	set_collision_mask_value(1, true)
 	set_collision_mask_value(2, true)
+	# Garante que o protagonista seja desenhado à frente dos NPCs (z=0) e do cenário
+	z_index = 1
 	# Avisa o CameraSystem e sincroniza status iniciais no EventBus
 	EventBus.camera_target_changed.emit(self)
 	EventBus.entity_health_changed.emit(self, current_health, max_health)

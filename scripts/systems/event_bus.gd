@@ -91,5 +91,3 @@ signal player_healed(player: CharacterBody2D, amount: int, current_health: int)
 
 ## Emitido quando os status do protagonista (vida máxima, velocidade ou altura do pulo) mudam.
 signal player_stats_changed(player: CharacterBody2D)
-
-

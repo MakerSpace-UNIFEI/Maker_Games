@@ -417,7 +417,7 @@ Maker_Games/
 │   └── main.gd                 # Controlador da cena raiz
 │
 └── resources/                  # Recursos customizados (.tres / .dch / .dtl)
-    └── dialogues/              # Personagens (pierro.dch, sylvia.dch), timelines (intro.dtl) e estilos do Dialogic
+	└── dialogues/              # Personagens (pierro.dch, sylvia.dch), timelines (intro.dtl) e estilos do Dialogic
 ```
 
 

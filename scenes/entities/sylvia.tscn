@@ -10,6 +10,8 @@ size = Vector2(64, 64)
 radius = 120.0
 
 [node name="Sylvia" type="CharacterBody2D"]
+collision_layer = 0
+collision_mask = 3
 script = ExtResource("1_sylvia")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
@@ -25,6 +27,7 @@ shape = SubResource("CircleShape2D_interaction")
 
 [node name="Label_Dica" type="Label" parent="."]
 visible = false
+z_index = 2
 offset_left = -75.0
 offset_top = -60.0
 offset_right = 75.0
