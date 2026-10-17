@@ -4,7 +4,7 @@
 ## RESPONSABILIDADE:
 ## Ponto de entrada visual do jogo. Inicializa a cena principal, conecta-se
 ## aos sinais globais do EventBus e coordena o início da sessão junto ao
-## GameManager.
+## GameManager e ao CameraSystem.
 ##
 ## [ONDE MODIFICAR]:
 ## - No método `_ready()`: adicione a inicialização de menus ou da primeira fase.
@@ -15,9 +15,25 @@ extends Node2D
 
 
 # =============================================================================
+# REFERÊNCIAS AOS NÓS E SISTEMAS DA CENA
+# [ONDE MODIFICAR]: Adicione referências `@onready` para novos sistemas da cena.
+# =============================================================================
+
+## Referência para a câmera principal 2D da cena.
+@onready var main_camera: Camera2D = $Camera2D
+
+## Referência para o sistema controlador da câmera principal.
+@onready var camera_system: CameraSystem = $CameraSystem
+
+
+# =============================================================================
 # CICLO DE VIDA (Godot)
 # =============================================================================
 func _ready() -> void:
+	# Garante que a Camera2D da cena principal seja definida como a ativa (Current)
+	if main_camera != null:
+		camera_system.make_main_camera(main_camera)
+
 	# Conecta aos sinais do EventBus para reagir a mudanças de estado do jogo
 	EventBus.game_started.connect(_on_game_started)
 	EventBus.game_paused.connect(_on_game_paused)

@@ -1,6 +1,15 @@
-[gd_scene load_steps=2 format=3 uid="uid://b6x8q4j2n5k1p"]
+[gd_scene load_steps=3 format=3 uid="uid://b6x8q4j2n5k1p"]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/systems/camera_system.gd" id="2_camera_system"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_main")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(576, 324)
+position_smoothing_enabled = true
+
+[node name="CameraSystem" type="Node" parent="." node_paths=PackedStringArray("camera")]
+script = ExtResource("2_camera_system")
+camera = NodePath("../Camera2D")

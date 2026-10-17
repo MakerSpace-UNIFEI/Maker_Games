@@ -55,3 +55,16 @@ signal entity_health_changed(entity: Node, current_health: int, max_health: int)
 
 ## Emitido quando uma entidade morre.
 signal entity_died(entity: Node)
+
+
+# =============================================================================
+# SINAIS DO SISTEMA DE CÂMERA (CameraSystem)
+# [ONDE MODIFICAR]: Adicione sinais de efeitos de câmera (shake, zoom, alvo) aqui.
+# =============================================================================
+
+## Emitido para solicitar que a câmera principal passe a seguir um novo alvo 2D.
+signal camera_target_changed(new_target: Node2D)
+
+## Emitido para alterar o nível de zoom da câmera principal.
+signal camera_zoom_changed(new_zoom: Vector2)
+

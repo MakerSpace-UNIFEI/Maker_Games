@@ -26,20 +26,23 @@ Todo o código do projeto é separado em **Sistemas** independentes que se comun
    - **`AudioSystem`** (`scripts/systems/audio_system.gd`): Gerencia a reprodução de música de fundo (BGM) e pool de efeitos sonoros (SFX).
 
 2. **Sistemas Modulares de Cena / Entidade (`BaseSystem`):**
-   - **`BaseSystem`** (`scripts/systems/base_system.gd`): Classe base para todos os sistemas anexados a entidades (ex: `MovementSystem`, `HealthSystem`, `CombatSystem`). Fornece controle padronizado de ativação (`is_active`), referência à entidade dona (`owner_entity`) e ciclo de vida.
+   - **`BaseSystem`** (`scripts/systems/base_system.gd`): Classe base para todos os sistemas anexados a cenas ou entidades. Fornece controle padronizado de ativação (`is_active`), referência à entidade dona (`owner_entity`) e ciclo de vida.
+   - **`CameraSystem`** (`scripts/systems/camera_system.gd`): Sistema que define e controla a **Câmera Principal (`Camera2D`)** da Viewport (`enabled = true` e `make_current()`), gerenciando acompanhamento suave de alvo (`follow_target`) e zoom via `EventBus`.
 
 ### Fluxo de Comunicação entre Sistemas
 
 ```mermaid
 flowchart LR
-	Main["Main / Entidades"] -->|"Chama métodos"| GM["GameManager"]
-	Main -->|"Troca fase"| SS["SceneSystem"]
-	Main -->|"Toca som"| AS["AudioSystem"]
-	GM -->|"Emite sinais"| EB["EventBus"]
-	SS -->|"Emite sinais"| EB
-	Base["Sistemas de Entidade (BaseSystem)"] -->|"Emite / Escuta"| EB
-	EB -->|"Notifica eventos"| Main
-	EB -->|"Notifica eventos"| Base
+    Main["Main / Entidades"] -->|"Chama métodos"| GM["GameManager"]
+    Main -->|"Ativa câmera"| CS["CameraSystem"]
+    Main -->|"Troca fase"| SS["SceneSystem"]
+    Main -->|"Toca som"| AS["AudioSystem"]
+    GM -->|"Emite sinais"| EB["EventBus"]
+    SS -->|"Emite sinais"| EB
+    Base["Sistemas Modulares (BaseSystem)"] -->|"Emite / Escuta"| EB
+    EB -->|"Notifica alvo/zoom"| CS
+    EB -->|"Notifica eventos"| Main
+    EB -->|"Notifica eventos"| Base
 ```
 
 ---
@@ -51,94 +54,116 @@ flowchart LR
 
 ```mermaid
 classDiagram
-	direction TB
+    direction TB
 
-	class Node {
-		<<Godot>>
-	}
+    class Node {
+        <<Godot>>
+    }
 
-	class Node2D {
-		<<Godot>>
-	}
+    class Node2D {
+        <<Godot>>
+    }
 
-	class EventBus {
-		<<Autoload Singleton>>
-		+Signal game_started
-		+Signal game_paused(is_paused: bool)
-		+Signal game_over(is_victory: bool)
-		+Signal score_changed(new_score: int)
-		+Signal scene_change_started(target_scene_path: String)
-		+Signal scene_change_completed(current_scene_path: String)
-		+Signal entity_health_changed(entity: Node, current_health: int, max_health: int)
-		+Signal entity_died(entity: Node)
-	}
+    class EventBus {
+        <<Autoload Singleton>>
+        +Signal game_started
+        +Signal game_paused(is_paused: bool)
+        +Signal game_over(is_victory: bool)
+        +Signal score_changed(new_score: int)
+        +Signal scene_change_started(target_scene_path: String)
+        +Signal scene_change_completed(current_scene_path: String)
+        +Signal entity_health_changed(entity: Node, current_health: int, max_health: int)
+        +Signal entity_died(entity: Node)
+        +Signal camera_target_changed(new_target: Node2D)
+        +Signal camera_zoom_changed(new_zoom: Vector2)
+    }
 
-	class GameManager {
-		<<Autoload Singleton>>
-		+GameState current_state
-		+bool is_paused
-		+int current_score
-		+start_game() void
-		+set_paused(value: bool) void
-		+end_game(is_victory: bool) void
-		+add_score(points: int) void
-	}
+    class GameManager {
+        <<Autoload Singleton>>
+        +GameState current_state
+        +bool is_paused
+        +int current_score
+        +start_game() void
+        +set_paused(value: bool) void
+        +end_game(is_victory: bool) void
+        +add_score(points: int) void
+    }
 
-	class SceneSystem {
-		<<Autoload Singleton>>
-		+String MAIN_SCENE_PATH
-		+String current_scene_path
-		+change_scene(target_path: String) void
-		+reload_current_scene() void
-		-_deferred_change_scene(target_path: String) void
-	}
+    class SceneSystem {
+        <<Autoload Singleton>>
+        +String MAIN_SCENE_PATH
+        +String current_scene_path
+        +change_scene(target_path: String) void
+        +reload_current_scene() void
+        -_deferred_change_scene(target_path: String) void
+    }
 
-	class AudioSystem {
-		<<Autoload Singleton>>
-		+int MAX_SFX_PLAYERS
-		+StringName MUSIC_BUS
-		+StringName SFX_BUS
-		+float music_volume
-		+float sfx_volume
-		-AudioStreamPlayer _music_player
-		-Array~AudioStreamPlayer~ _sfx_players
-		+play_music(stream: AudioStream, volume_db: float) void
-		+stop_music() void
-		+play_sfx(stream: AudioStream, pitch_scale: float, volume_db: float) void
-		-_setup_audio_players() void
-	}
+    class AudioSystem {
+        <<Autoload Singleton>>
+        +int MAX_SFX_PLAYERS
+        +StringName MUSIC_BUS
+        +StringName SFX_BUS
+        +float music_volume
+        +float sfx_volume
+        -AudioStreamPlayer _music_player
+        -Array~AudioStreamPlayer~ _sfx_players
+        +play_music(stream: AudioStream, volume_db: float) void
+        +stop_music() void
+        +play_sfx(stream: AudioStream, pitch_scale: float, volume_db: float) void
+        -_setup_audio_players() void
+    }
 
-	class BaseSystem {
-		<<Abstract System>>
-		+Signal system_active_changed(is_active: bool)
-		+bool is_active
-		+Node owner_entity
-		#_on_system_ready() void
-		+process_system(delta: float) void
-		+physics_process_system(delta: float) void
-	}
+    class BaseSystem {
+        <<Abstract System>>
+        +Signal system_active_changed(is_active: bool)
+        +bool is_active
+        +Node owner_entity
+        #_on_system_ready() void
+        +process_system(delta: float) void
+        +physics_process_system(delta: float) void
+    }
 
-	class Main {
-		<<Scene Root>>
-		+_ready() void
-		+_unhandled_input(event: InputEvent) void
-		-_on_game_started() void
-		-_on_game_paused(is_paused: bool) void
-		-_on_game_over(is_victory: bool) void
-	}
+    class CameraSystem {
+        <<Scene System>>
+        +Camera2D camera
+        +Node2D follow_target
+        +bool use_smoothing
+        +float smoothing_speed
+        +Vector2 default_zoom
+        #_on_system_ready() void
+        +physics_process_system(delta: float) void
+        +make_main_camera(target_camera: Camera2D) void
+        +set_follow_target(new_target: Node2D) void
+        +set_camera_zoom(new_zoom: Vector2) void
+        -_find_camera_in_scene() Camera2D
+    }
 
-	Node <|-- EventBus
-	Node <|-- GameManager
-	Node <|-- SceneSystem
-	Node <|-- AudioSystem
-	Node <|-- BaseSystem
-	Node2D <|-- Main
+    class Main {
+        <<Scene Root>>
+        +Camera2D main_camera
+        +CameraSystem camera_system
+        +_ready() void
+        +_unhandled_input(event: InputEvent) void
+        -_on_game_started() void
+        -_on_game_paused(is_paused: bool) void
+        -_on_game_over(is_victory: bool) void
+    }
 
-	GameManager ..> EventBus : emite sinais
-	SceneSystem ..> EventBus : emite sinais
-	Main ..> EventBus : escuta sinais
-	Main ..> GameManager : controla fluxo
-	BaseSystem ..> EventBus : comunica eventos
+    Node <|-- EventBus
+    Node <|-- GameManager
+    Node <|-- SceneSystem
+    Node <|-- AudioSystem
+    Node <|-- BaseSystem
+    BaseSystem <|-- CameraSystem
+    Node2D <|-- Main
+
+    GameManager ..> EventBus : emite sinais
+    SceneSystem ..> EventBus : emite sinais
+    CameraSystem ..> EventBus : escuta alvo/zoom
+    Main --> CameraSystem : inicializa câmera principal
+    Main ..> EventBus : escuta sinais
+    Main ..> GameManager : controla fluxo
+    BaseSystem ..> EventBus : comunica eventos
 ```
 
 ---
@@ -149,6 +174,7 @@ Todos os scripts do projeto possuem marcações `# [ONDE MODIFICAR]` nos pontos 
 
 | O que você precisa fazer? | Arquivo | Onde modificar no código |
 | :--- | :--- | :--- |
+| **Configurar a Câmera Principal** (alvo, zoom, suavização) | [`scripts/systems/camera_system.gd`](scripts/systems/camera_system.gd) | Ajuste `@export` no Inspector ou edite `make_main_camera()` / `physics_process_system()`. |
 | **Criar um novo sinal global** (ex: item coletado, boss derrotado) | [`scripts/systems/event_bus.gd`](scripts/systems/event_bus.gd) | Adicione `signal nome_do_sinal` na seção correspondente ao sistema. |
 | **Adicionar estados do jogo** (ex: `SHOP`, `CUTSCENE`) ou dados globais | [`scripts/systems/game_manager.gd`](scripts/systems/game_manager.gd) | Edite o `enum GameState` ou a seção `VARIÁVEIS DE ESTADO E DADOS GLOBAIS`. |
 | **Cadastrar uma nova fase/cena** ou colocar efeito de transição (Fade) | [`scripts/systems/scene_system.gd`](scripts/systems/scene_system.gd) | Adicione a constante em `CAMINHOS DE CENAS REGISTRADAS` ou edite `_deferred_change_scene()`. |
@@ -179,7 +205,7 @@ Maker_Games/
 │   ├── entities/               # Personagens, inimigos, objetos interativos
 │   ├── levels/                 # Fases e mapas
 │   ├── ui/                     # Telas, menus e HUD
-│   └── main.tscn               # Cena raiz do jogo
+│   └── main.tscn               # Cena raiz do jogo (com Camera2D e CameraSystem)
 │
 ├── scripts/                    # Código-fonte GDScript (.gd)
 │   ├── systems/                # Todos os Sistemas do jogo (Globais e Modulares)
@@ -187,7 +213,8 @@ Maker_Games/
 │   │   ├── game_manager.gd     # Sistema de estado da partida (Autoload)
 │   │   ├── scene_system.gd     # Sistema de troca de cenas (Autoload)
 │   │   ├── audio_system.gd     # Sistema de música e SFX (Autoload)
-│   │   └── base_system.gd      # Classe base para sistemas de entidades
+│   │   ├── base_system.gd      # Classe base para sistemas de entidades
+│   │   └── camera_system.gd    # Sistema controlador da Câmera Principal 2D
 │   └── main.gd                 # Controlador da cena raiz
 │
 └── resources/                  # Recursos customizados (.tres)
