@@ -36,9 +36,9 @@
 ## As ações abaixo são criadas automaticamente em `_ready()` caso ainda não
 ## existam no InputMap (teclado + controle). Se você já criou ações com esses
 ## nomes no projeto, as suas são respeitadas.
-## - move_left / move_right : A / D / Setas / D-Pad / Analógico
-## - move_up / move_down    : W / S / Setas / D-Pad / Analógico
-## - jump                   : Espaço / W / Seta Cima / Botão A
+## - move_left / move_right : Setas / D-Pad / Analógico (WASD liberado para outras ações)
+## - move_up / move_down    : Setas / D-Pad / Analógico (WASD liberado para outras ações)
+## - jump                   : Espaço / Seta Cima / Botão A
 ## - move_down (no chão)    : atravessa plataforma one-way
 ##
 ## COMO USAR:
@@ -570,11 +570,29 @@ func _update_sprite_direction(direction_x: float) -> void:
 # constantes acima e este bloco será ignorado para elas.
 # =============================================================================
 func _setup_input_actions() -> void:
-	_register_action(ACTION_LEFT, [KEY_A, KEY_LEFT], [JOY_BUTTON_DPAD_LEFT], JOY_AXIS_LEFT_X, -1.0)
-	_register_action(ACTION_RIGHT, [KEY_D, KEY_RIGHT], [JOY_BUTTON_DPAD_RIGHT], JOY_AXIS_LEFT_X, 1.0)
-	_register_action(ACTION_UP, [KEY_W, KEY_UP], [JOY_BUTTON_DPAD_UP], JOY_AXIS_LEFT_Y, -1.0)
-	_register_action(ACTION_DOWN, [KEY_S, KEY_DOWN], [JOY_BUTTON_DPAD_DOWN], JOY_AXIS_LEFT_Y, 1.0)
-	_register_action(ACTION_JUMP, [KEY_SPACE, KEY_W, KEY_UP], [JOY_BUTTON_A])
+	# Remove teclas W, A, S, D de ações de movimento caso já tenham sido registradas antes
+	_clean_keys_from_action(ACTION_LEFT, [KEY_A])
+	_clean_keys_from_action(ACTION_RIGHT, [KEY_D])
+	_clean_keys_from_action(ACTION_UP, [KEY_W])
+	_clean_keys_from_action(ACTION_DOWN, [KEY_S])
+	_clean_keys_from_action(ACTION_JUMP, [KEY_W])
+
+	# Movimento exclusivo por Setas do teclado, D-Pad e Analógico do controle
+	_register_action(ACTION_LEFT, [KEY_LEFT], [JOY_BUTTON_DPAD_LEFT], JOY_AXIS_LEFT_X, -1.0)
+	_register_action(ACTION_RIGHT, [KEY_RIGHT], [JOY_BUTTON_DPAD_RIGHT], JOY_AXIS_LEFT_X, 1.0)
+	_register_action(ACTION_UP, [KEY_UP], [JOY_BUTTON_DPAD_UP], JOY_AXIS_LEFT_Y, -1.0)
+	_register_action(ACTION_DOWN, [KEY_DOWN], [JOY_BUTTON_DPAD_DOWN], JOY_AXIS_LEFT_Y, 1.0)
+	_register_action(ACTION_JUMP, [KEY_SPACE, KEY_UP], [JOY_BUTTON_A])
+
+
+## Remove teclas específicas de uma ação no InputMap para mantê-las livres para outras mecânicas.
+func _clean_keys_from_action(action: StringName, keys_to_remove: Array) -> void:
+	if not InputMap.has_action(action):
+		return
+	for event in InputMap.action_get_events(action):
+		if event is InputEventKey:
+			if event.physical_keycode in keys_to_remove or event.keycode in keys_to_remove:
+				InputMap.action_erase_event(action, event)
 
 
 func _register_action(

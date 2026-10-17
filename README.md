@@ -39,7 +39,7 @@ Projeto de desenvolvimento de jogos em **Godot Engine 4 (GDScript)** utilizando 
 5. **Status do Protagonista e HUD de Barra de Vida (`PlayerMovement`, `HealthBarUI` e `EventBus`):**
    - Criado o grupo prioritário **`Status do Protagonista`** no topo do script **`PlayerMovement`** (`scripts/systems/player_movement.gd`) e do Inspector para fácil modificação de **Vida** (`max_health`, `current_health`), **Velocidade de Movimento** (`speed`) e **Altura do Pulo** (`jump_height`, valor positivo sincronizado automaticamente com `min_jump_velocity`), além de tempo de invencibilidade (`invulnerability_duration`).
    - Adicionados métodos públicos de manipulação de status em tempo de execução: `take_damage()`, `heal()`, `set_max_health()`, `set_move_speed()`, `set_jump_height()`, `reset_stats()` e `is_alive()`, integrados aos sinais globais `entity_health_changed`, `entity_died`, `player_damaged`, `player_healed` e `player_stats_changed` no **`EventBus`**.
-   - Configurados o **`CanvasLayer`** e a **`ProgressBar`** em `scenes/main.tscn` com o sistema **`HealthBarUI`** (`scripts/systems/health_bar_ui.gd`), mantendo a barra fixa na tela acompanhando a câmera, com preenchimento vermelho (`StyleBoxFlat`), sem símbolo de `%` (`show_percentage = false`) e exibindo o texto centralizado no formato `Atual/Máxima` (ex: `100/100`).
+   - Configurados o **`CanvasLayer`** e o **`TextureProgressBar`** em `scenes/main.tscn` com o sistema **`HealthBarUI`** (`scripts/systems/health_bar_ui.gd`), utilizando sprites de pixel art (`barra de vida_under.png` como fundo com coração vermelho vivo, `barra de vida_fill.png` com preenchimento diminuindo dinamicamente da direita para a esquerda e transição para `health_bar_under.png` com coração cinza zerado ao morrer). O número de vida é exibido centralizado sobre a barra no formato `Atual/Máxima` (ex: `100/100`) via `HealthLabel`. Teclas de teste adicionadas em `main.gd` (`K` para causar 10 de dano e `L` para curar/reviver).
 6. **Sistema de Diálogos Dialogic 2 e NPC Interativa Sylvia (`scenes/sylvia.gd` e `resources/dialogues/`):**
    - Integrado o plugin **Dialogic 2** (`addons/dialogic/`) com personagens `pierro.dch` e `sylvia.dch`, timeline `intro.dtl` e estilo `style_default.tres`.
    - Adicionada a NPC **`Sylvia`** (`scenes/entities/sylvia.tscn` e `scenes/sylvia.gd`) na cena principal, com detecção de proximidade via `Area2D`, dica visual flutuante `"[E] Conversar"`, início de diálogo pela tecla **`E`** e bloqueio/desbloqueio automático da movimentação do jogador durante as falas.
@@ -205,9 +205,14 @@ classDiagram
 
 	class HealthBarUI {
 		<<HUD CanvasLayer System>>
-		+ProgressBar health_bar
+		+Range health_bar
 		+Label health_label
+		+TextureRect heart_icon
 		+PlayerMovement player
+		+Texture2D bar_texture_alive
+		+Texture2D bar_texture_dead
+		+Texture2D bar_texture_progress
+		+Vector2 bar_progress_offset
 		+Color fill_color
 		+Color background_color
 		+_ready() void
@@ -215,6 +220,7 @@ classDiagram
 		-_on_entity_health_changed(entity: Node, current_hp: int, max_hp: int) void
 		-_on_player_stats_changed(target_player: CharacterBody2D) void
 		-_resolve_nodes() void
+		-_setup_texture_progress_bar() void
 		-_apply_bar_styles() void
 		-_sync_initial_player_health() void
 	}

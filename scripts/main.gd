@@ -43,6 +43,9 @@ func _ready() -> void:
 	# descomente a linha abaixo:
 	# GameManager.start_game()
 
+	if OS.has_environment("TEST_HEALTH"):
+		call_deferred(&"_run_health_test")
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	# [ONDE MODIFICAR]: Atalho padrão (ESC / Cancel) para pausar ou despausar o jogo
@@ -51,6 +54,20 @@ func _unhandled_input(event: InputEvent) -> void:
 			GameManager.set_paused(true)
 		elif GameManager.current_state == GameManager.GameState.PAUSED:
 			GameManager.set_paused(false)
+
+	# [TESTE DE BARRA DE VIDA]: Pressione 'K' para perder vida (-10) e 'L' para curar (+10)
+	if event is InputEventKey and event.is_pressed() and not event.is_echo():
+		if event.physical_keycode == KEY_K or event.keycode == KEY_K:
+			var player_body: CharacterBody2D = get_node_or_null("CharacterBody2D") as CharacterBody2D
+			if player_body != null and player_body.has_method("take_damage"):
+				player_body.take_damage(10)
+		elif event.physical_keycode == KEY_L or event.keycode == KEY_L:
+			var player_body: CharacterBody2D = get_node_or_null("CharacterBody2D") as CharacterBody2D
+			if player_body != null:
+				if player_body.has_method("is_alive") and not player_body.is_alive():
+					player_body.reset_stats()
+				elif player_body.has_method("heal"):
+					player_body.heal(10)
 
 
 # =============================================================================
@@ -69,3 +86,55 @@ func _on_game_paused(_is_paused: bool) -> void:
 
 func _on_game_over(_is_victory: bool) -> void:
 	pass
+
+
+# =============================================================================
+# TESTE AUTOMATIZADO
+# =============================================================================
+
+func _run_health_test() -> void:
+	print("--- TESTE AUTOMATIZADO DA BARRA DE VIDA ---")
+	var bar: TextureProgressBar = get_node_or_null("CanvasLayer/HealthContainer/TextureProgressBar") as TextureProgressBar
+	var label: Label = get_node_or_null("CanvasLayer/HealthContainer/HealthLabel") as Label
+	var player: PlayerMovement = get_node_or_null("CharacterBody2D") as PlayerMovement
+
+	assert(bar != null, "TextureProgressBar não encontrado!")
+	assert(label != null, "HealthLabel não encontrado!")
+	assert(player != null, "PlayerMovement não encontrado!")
+
+	print("[1] Estado inicial:")
+	print("    Bar value: ", bar.value, " | Label text: ", label.text)
+	assert(bar.value == 100.0, "Barra inicial deveria ser 100")
+	assert(label.text == "100/100", "Label inicial deveria ser 100/100")
+
+	print("[2] Dano de 30:")
+	player.take_damage(30)
+	print("    Bar value: ", bar.value, " | Label text: ", label.text)
+	assert(bar.value == 70.0, "Barra deveria ser 70")
+	assert(label.text == "70/100", "Label deveria ser 70/100")
+
+	print("[3] Cura de 20:")
+	player.heal(20)
+	print("    Bar value: ", bar.value, " | Label text: ", label.text)
+	assert(bar.value == 90.0, "Barra deveria ser 90")
+	assert(label.text == "90/100", "Label deveria ser 90/100")
+
+	print("[4] Dano de 90 (vida zera / morte):")
+	player._invulnerability_timer = 0.0
+	player.take_damage(90)
+	print("    Bar value: ", bar.value, " | Label text: ", label.text)
+	print("    Texture under: ", bar.texture_under.resource_path)
+	assert(bar.value == 0.0, "Barra deveria ser 0")
+	assert(label.text == "0/100", "Label deveria ser 0/100")
+	assert(bar.texture_under.resource_path.ends_with("health_bar_under.png"), "Deveria mudar para textura cinza")
+
+	print("[5] Renascimento (reset_stats):")
+	player.reset_stats()
+	print("    Bar value: ", bar.value, " | Label text: ", label.text)
+	print("    Texture under: ", bar.texture_under.resource_path)
+	assert(bar.value == 100.0, "Barra deveria ser 100")
+	assert(label.text == "100/100", "Label deveria ser 100/100")
+	assert(bar.texture_under.resource_path.ends_with("barra de vida_under.png"), "Deveria voltar para textura vermelha")
+
+	print("=== TODOS OS TESTES PASSARAM COM SUCESSO! ===")
+	get_tree().quit()
