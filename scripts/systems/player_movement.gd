@@ -4,8 +4,13 @@
 ## RESPONSABILIDADE:
 ## Controla a movimentação física do personagem principal (`CharacterBody2D`),
 ## incluindo deslocamento horizontal (Esquerda/Direita), aceleração, atrito,
-## gravidade e pulo (ou movimentação livre 2D caso `use_gravity` seja desativado).
+## gravidade e pulo variável (ou movimentação livre 2D caso `use_gravity` seja falso).
 ## Comunica seus eventos com os demais sistemas através do `EventBus`.
+##
+## MECÂNICA DO PULO VARIÁVEL:
+## - Clique simples (toque rápido): executa o pulo base configurado em `min_jump_velocity` (-450.0).
+## - Pulo segurado (manter o botão): sobe suavemente até o dobro da altura (`max_jump_height_multiplier = 2.0`).
+## - Soltar o botão: para de subir imediatamente no ar assim que o jogador solta a tecla.
 ##
 ## CONTROLES SUPORTADOS AUTOMATICAMENTE:
 ## - Movimento Horizontal: Setas (← / →) ou Teclas (A / D)
@@ -26,11 +31,17 @@ extends CharacterBody2D
 # se o personagem usa gravidade (Plataforma 2D) ou movimento livre (Top-Down).
 # =============================================================================
 
-## Velocidade máxima de deslocamento do personagem (em pixels por segundo).
+## Velocidade máxima de deslocamento horizontal do personagem (em pixels por segundo).
 @export var speed: float = 300.0
 
-## Velocidade vertical aplicada ao pular (valores negativos sobem no eixo Y da Godot).
-@export var jump_velocity: float = -450.0
+## Velocidade vertical do pulo base ao dar um clique simples (valores negativos sobem na Godot).
+@export var min_jump_velocity: float = -450.0
+
+## Multiplicador máximo de altura quando o botão de pulo é mantido pressionado (2.0 = dobro da altura).
+@export var max_jump_height_multiplier: float = 2.0
+
+## Força de sustentação vertical aplicada enquanto o botão de pulo estiver sendo segurado.
+@export var jump_hold_force: float = 1400.0
 
 ## Taxa de aceleração ao pressionar uma tecla de direção.
 @export var acceleration: float = 1800.0
@@ -55,6 +66,21 @@ var _default_gravity: float = ProjectSettings.get_setting("physics/2d/default_gr
 ## Referência opcional para o Sprite2D filho (usada para espelhar o personagem ao virar).
 @onready var sprite: Sprite2D = get_node_or_null("Sprite2D")
 
+## Indica se o personagem está atualmente na fase ascendente de um pulo.
+var _is_jumping: bool = false
+
+## Posição Y inicial em que o pulo começou (usada para calcular a altura atingida).
+var _jump_start_y: float = 0.0
+
+## Altura máxima calculada do pulo base (clique simples com `min_jump_velocity`).
+var _base_jump_height: float = 0.0
+
+## Altura máxima permitida quando o pulo é segurado até o limite.
+var _max_jump_height: float = 0.0
+
+## Armazena se a tecla de pulo foi pressionada no frame atual.
+var _jump_just_pressed: bool = false
+
 
 # =============================================================================
 # CICLO DE VIDA E FÍSICA (Godot)
@@ -64,6 +90,15 @@ var _default_gravity: float = ProjectSettings.get_setting("physics/2d/default_gr
 func _ready() -> void:
 	# Notifica o CameraSystem via EventBus para que a câmera siga este personagem
 	EventBus.camera_target_changed.emit(self)
+	_calculate_jump_height_limits()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey:
+		var key_event := event as InputEventKey
+		if key_event.physical_keycode in [KEY_W, KEY_SPACE, KEY_UP]:
+			if key_event.is_pressed() and not key_event.is_echo():
+				_jump_just_pressed = true
 
 
 func _physics_process(delta: float) -> void:
@@ -81,20 +116,47 @@ func _physics_process(delta: float) -> void:
 
 
 # =============================================================================
-# LÓGICA DE MOVIMENTO: PLATAFORMA 2D (Com Gravidade e Pulo)
+# LÓGICA DE MOVIMENTO: PLATAFORMA 2D (Com Gravidade e Pulo Variável)
 # [ONDE MODIFICAR]: Altere regras de gravidade, pulo e movimento lateral aqui.
 # =============================================================================
 func _process_platformer_movement(delta: float) -> void:
+	var effective_gravity: float = _default_gravity * gravity_scale
+
 	# 1. Aplica gravidade quando o personagem não está tocando o chão
 	if not is_on_floor():
-		velocity.y += _default_gravity * gravity_scale * delta
+		velocity.y += effective_gravity * delta
+	else:
+		_is_jumping = false
 
-	# 2. Verifica comando de pulo (apenas quando está no chão)
+	# 2. Início do Pulo (apenas quando está no chão)
 	if _wants_to_jump() and is_on_floor():
-		velocity.y = jump_velocity
+		velocity.y = min_jump_velocity
+		_is_jumping = true
+		_jump_start_y = global_position.y
+		_calculate_jump_height_limits()
 		EventBus.player_jumped.emit(self)
 
-	# 3. Lê direção horizontal (-1.0 = esquerda, 1.0 = direita, 0.0 = parado)
+	# 3. Controle dinâmico da subida do pulo (Segurado vs Solto)
+	if _is_jumping:
+		var current_height: float = _jump_start_y - global_position.y
+
+		if _is_jump_held():
+			# Enquanto o botão estiver segurado, impulsiona para alcançar até o dobro da altura
+			if current_height < _max_jump_height and velocity.y < 0.0:
+				velocity.y -= jump_hold_force * delta
+			elif current_height >= _max_jump_height:
+				velocity.y = max(velocity.y, 0.0)
+				_is_jumping = false
+		else:
+			# Quando o botão for solto:
+			# - Se já atingiu ou ultrapassou a altura do pulo base, para de subir imediatamente
+			if current_height >= _base_jump_height and velocity.y < 0.0:
+				velocity.y = 0.0
+				_is_jumping = false
+			elif velocity.y >= 0.0:
+				_is_jumping = false
+
+	# 4. Lê direção horizontal (-1.0 = esquerda, 1.0 = direita, 0.0 = parado)
 	var direction_x: float = _get_horizontal_input()
 
 	if direction_x != 0.0:
@@ -147,14 +209,34 @@ func _get_vertical_input() -> float:
 	return down - up
 
 
-## Verifica se o botão de pulo foi pressionado (Espaço, Seta para Cima ou W).
+## Verifica se o botão de pulo foi pressionado no frame atual.
 func _wants_to_jump() -> bool:
-	return (
+	var wants: bool = (
 		Input.is_action_just_pressed("ui_accept")
 		or Input.is_action_just_pressed("ui_up")
+		or _jump_just_pressed
+	)
+	_jump_just_pressed = false
+	return wants
+
+
+## Verifica se o botão de pulo continua sendo segurado pelo jogador.
+func _is_jump_held() -> bool:
+	return (
+		Input.is_action_pressed("ui_accept")
+		or Input.is_action_pressed("ui_up")
 		or Input.is_physical_key_pressed(KEY_W)
 		or Input.is_physical_key_pressed(KEY_SPACE)
+		or Input.is_physical_key_pressed(KEY_UP)
 	)
+
+
+## Calcula os limites de altura do pulo base e do pulo segurado.
+func _calculate_jump_height_limits() -> void:
+	var effective_gravity: float = _default_gravity * gravity_scale
+	if effective_gravity > 0.0:
+		_base_jump_height = (min_jump_velocity * min_jump_velocity) / (2.0 * effective_gravity)
+		_max_jump_height = _base_jump_height * max_jump_height_multiplier
 
 
 ## Espelha horizontalmente o Sprite2D conforme a direção do movimento.

@@ -29,7 +29,7 @@ Projeto de desenvolvimento de jogos em **Godot Engine 4 (GDScript)** utilizando 
    - Estrutura de diretórios de cenários preparada em `Catedral/Corredor/` e `Catedral/SalaoP/`.
 3. **Cenário, Personagem e Câmera Seguidora (`scenes/main.tscn`):**
    - Adicionado nó **`TileMap`** configurado com `TileSet` de `64x64` pixels (`Floresta/cubo.png`), camada de colisão física (`physics_layer_0`) e piso desenhado.
-   - Adicionado nó **`CharacterBody2D`** contendo o `Sprite2D` (`Pierro/Personagem.png`), `CollisionShape2D` (`64x64`) e o script de sistema de movimento **`PlayerMovement`** (`scripts/systems/player_movement.gd`).
+   - Adicionado nó **`CharacterBody2D`** contendo o `Sprite2D` (`Pierro/Personagem.png`), `CollisionShape2D` (`64x64`) e o script de sistema de movimento **`PlayerMovement`** (`scripts/systems/player_movement.gd`) com mecânica de **pulo variável** (clique simples = pulo base -450, segurado = até o dobro da altura, soltar = para de subir imediatamente).
    - Configurado o **`CameraSystem`** para seguir continuamente o **`CharacterBody2D`** (`follow_target`) com suavização (`position_smoothing_enabled = true`) na resolução **1920x1080**.
 
 ---
@@ -47,25 +47,25 @@ Todo o código do projeto é separado em **Sistemas** independentes que se comun
 2. **Sistemas de Cena e Entidades (`scripts/systems/`):**
    - **`BaseSystem`** (`scripts/systems/base_system.gd`): Classe base para sistemas anexados a cenas ou entidades. Fornece controle padronizado de ativação (`is_active`), referência à entidade dona (`owner_entity`) e ciclo de vida.
    - **`CameraSystem`** (`scripts/systems/camera_system.gd`): Sistema que define e controla a **Câmera Principal (`Camera2D`)** da Viewport **1920x1080** (`enabled = true` e `make_current()`), seguindo automaticamente o personagem (`follow_target`) a cada frame de física com suporte a `target_offset` e suavização.
-   - **`PlayerMovement`** (`scripts/systems/player_movement.gd`): Sistema anexado ao `CharacterBody2D` que controla a movimentação física (Esquerda/Direita com `A`/`D` ou Setas, Pulo com `Espaço`/`W`/`Seta Cima`, gravidade, aceleração e atrito), registrando-se automaticamente como alvo da câmera via `EventBus.camera_target_changed`.
+   - **`PlayerMovement`** (`scripts/systems/player_movement.gd`): Sistema anexado ao `CharacterBody2D` que controla a movimentação física (Esquerda/Direita com `A`/`D` ou Setas, pulo variável com clique simples de -450 e sustentação até 2x a altura ao segurar, gravidade, aceleração e atrito), registrando-se automaticamente como alvo da câmera via `EventBus.camera_target_changed`.
 
 ### Fluxo de Comunicação entre Sistemas
 
 ```mermaid
 flowchart LR
-    Main["Main (Cena Principal 1920x1080)"] -->|"Chama métodos"| GM["GameManager"]
-    Main -->|"Ativa câmera"| CS["CameraSystem"]
-    Main -->|"Contém"| TM["TileMap (Cenário 64x64)"]
-    Main -->|"Contém"| PM["PlayerMovement (CharacterBody2D)"]
-    CS -->|"Segue posição (follow_target)"| PM
-    PM -->|"Colide com"| TM
-    PM -->|"Emite alvo/movimento/pulo"| EB["EventBus"]
-    GM -->|"Emite sinais"| EB
-    SS["SceneSystem"] -->|"Emite sinais"| EB
-    Base["Sistemas Modulares (BaseSystem)"] -->|"Emite / Escuta"| EB
-    EB -->|"Notifica alvo/zoom"| CS
-    EB -->|"Notifica SFX"| AS["AudioSystem"]
-    EB -->|"Notifica eventos"| Main
+	Main["Main (Cena Principal 1920x1080)"] -->|"Chama métodos"| GM["GameManager"]
+	Main -->|"Ativa câmera"| CS["CameraSystem"]
+	Main -->|"Contém"| TM["TileMap (Cenário 64x64)"]
+	Main -->|"Contém"| PM["PlayerMovement (CharacterBody2D)"]
+	CS -->|"Segue posição (follow_target)"| PM
+	PM -->|"Colide com"| TM
+	PM -->|"Emite alvo/movimento/pulo"| EB["EventBus"]
+	GM -->|"Emite sinais"| EB
+	SS["SceneSystem"] -->|"Emite sinais"| EB
+	Base["Sistemas Modulares (BaseSystem)"] -->|"Emite / Escuta"| EB
+	EB -->|"Notifica alvo/zoom"| CS
+	EB -->|"Notifica SFX"| AS["AudioSystem"]
+	EB -->|"Notifica eventos"| Main
 ```
 
 ---
@@ -77,156 +77,165 @@ flowchart LR
 
 ```mermaid
 classDiagram
-    direction TB
+	direction TB
 
-    class Node {
-        <<Godot>>
-    }
+	class Node {
+		<<Godot>>
+	}
 
-    class Node2D {
-        <<Godot>>
-    }
+	class Node2D {
+		<<Godot>>
+	}
 
-    class CharacterBody2D {
-        <<Godot>>
-    }
+	class CharacterBody2D {
+		<<Godot>>
+	}
 
-    class TileMap {
-        <<Godot Scene Node>>
-        +TileSet tile_set
-        +bool collision_animatable
-    }
+	class TileMap {
+		<<Godot Scene Node>>
+		+TileSet tile_set
+		+bool collision_animatable
+	}
 
-    class EventBus {
-        <<Autoload Singleton>>
-        +Signal game_started
-        +Signal game_paused(is_paused: bool)
-        +Signal game_over(is_victory: bool)
-        +Signal score_changed(new_score: int)
-        +Signal scene_change_started(target_scene_path: String)
-        +Signal scene_change_completed(current_scene_path: String)
-        +Signal entity_health_changed(entity: Node, current_health: int, max_health: int)
-        +Signal entity_died(entity: Node)
-        +Signal camera_target_changed(new_target: Node2D)
-        +Signal camera_zoom_changed(new_zoom: Vector2)
-        +Signal player_moved(player: CharacterBody2D, velocity: Vector2)
-        +Signal player_jumped(player: CharacterBody2D)
-    }
+	class EventBus {
+		<<Autoload Singleton>>
+		+Signal game_started
+		+Signal game_paused(is_paused: bool)
+		+Signal game_over(is_victory: bool)
+		+Signal score_changed(new_score: int)
+		+Signal scene_change_started(target_scene_path: String)
+		+Signal scene_change_completed(current_scene_path: String)
+		+Signal entity_health_changed(entity: Node, current_health: int, max_health: int)
+		+Signal entity_died(entity: Node)
+		+Signal camera_target_changed(new_target: Node2D)
+		+Signal camera_zoom_changed(new_zoom: Vector2)
+		+Signal player_moved(player: CharacterBody2D, velocity: Vector2)
+		+Signal player_jumped(player: CharacterBody2D)
+	}
 
-    class GameManager {
-        <<Autoload Singleton>>
-        +GameState current_state
-        +bool is_paused
-        +int current_score
-        +start_game() void
-        +set_paused(value: bool) void
-        +end_game(is_victory: bool) void
-        +add_score(points: int) void
-    }
+	class GameManager {
+		<<Autoload Singleton>>
+		+GameState current_state
+		+bool is_paused
+		+int current_score
+		+start_game() void
+		+set_paused(value: bool) void
+		+end_game(is_victory: bool) void
+		+add_score(points: int) void
+	}
 
-    class SceneSystem {
-        <<Autoload Singleton>>
-        +String MAIN_SCENE_PATH
-        +String current_scene_path
-        +change_scene(target_path: String) void
-        +reload_current_scene() void
-        -_deferred_change_scene(target_path: String) void
-    }
+	class SceneSystem {
+		<<Autoload Singleton>>
+		+String MAIN_SCENE_PATH
+		+String current_scene_path
+		+change_scene(target_path: String) void
+		+reload_current_scene() void
+		-_deferred_change_scene(target_path: String) void
+	}
 
-    class AudioSystem {
-        <<Autoload Singleton>>
-        +int MAX_SFX_PLAYERS
-        +StringName MUSIC_BUS
-        +StringName SFX_BUS
-        +float music_volume
-        +float sfx_volume
-        -AudioStreamPlayer _music_player
-        -Array~AudioStreamPlayer~ _sfx_players
-        +play_music(stream: AudioStream, volume_db: float) void
-        +stop_music() void
-        +play_sfx(stream: AudioStream, pitch_scale: float, volume_db: float) void
-        -_setup_audio_players() void
-    }
+	class AudioSystem {
+		<<Autoload Singleton>>
+		+int MAX_SFX_PLAYERS
+		+StringName MUSIC_BUS
+		+StringName SFX_BUS
+		+float music_volume
+		+float sfx_volume
+		-AudioStreamPlayer _music_player
+		-Array~AudioStreamPlayer~ _sfx_players
+		+play_music(stream: AudioStream, volume_db: float) void
+		+stop_music() void
+		+play_sfx(stream: AudioStream, pitch_scale: float, volume_db: float) void
+		-_setup_audio_players() void
+	}
 
-    class BaseSystem {
-        <<Abstract System>>
-        +Signal system_active_changed(is_active: bool)
-        +bool is_active
-        +Node owner_entity
-        #_on_system_ready() void
-        +process_system(delta: float) void
-        +physics_process_system(delta: float) void
-    }
+	class BaseSystem {
+		<<Abstract System>>
+		+Signal system_active_changed(is_active: bool)
+		+bool is_active
+		+Node owner_entity
+		#_on_system_ready() void
+		+process_system(delta: float) void
+		+physics_process_system(delta: float) void
+	}
 
-    class CameraSystem {
-        <<Scene System>>
-        +Camera2D camera
-        +Node2D follow_target
-        +Vector2 target_offset
-        +bool use_smoothing
-        +float smoothing_speed
-        +Vector2 default_zoom
-        #_on_system_ready() void
-        +physics_process_system(delta: float) void
-        +make_main_camera(target_camera: Camera2D) void
-        +set_follow_target(new_target: Node2D) void
-        +set_camera_zoom(new_zoom: Vector2) void
-        -_get_target_focus_position(target_node: Node2D) Vector2
-        -_find_camera_in_scene() Camera2D
-    }
+	class CameraSystem {
+		<<Scene System>>
+		+Camera2D camera
+		+Node2D follow_target
+		+Vector2 target_offset
+		+bool use_smoothing
+		+float smoothing_speed
+		+Vector2 default_zoom
+		#_on_system_ready() void
+		+physics_process_system(delta: float) void
+		+make_main_camera(target_camera: Camera2D) void
+		+set_follow_target(new_target: Node2D) void
+		+set_camera_zoom(new_zoom: Vector2) void
+		-_get_target_focus_position(target_node: Node2D) Vector2
+		-_find_camera_in_scene() Camera2D
+	}
 
-    class PlayerMovement {
-        <<CharacterBody2D System>>
-        +float speed
-        +float jump_velocity
-        +float acceleration
-        +float friction
-        +bool use_gravity
-        +float gravity_scale
-        +Sprite2D sprite
-        -float _default_gravity
-        +_ready() void
-        +_physics_process(delta: float) void
-        -_process_platformer_movement(delta: float) void
-        -_process_topdown_movement(delta: float) void
-        -_get_horizontal_input() float
-        -_get_vertical_input() float
-        -_wants_to_jump() bool
-        -_update_sprite_direction(direction_x: float) void
-    }
+	class PlayerMovement {
+		<<CharacterBody2D System>>
+		+float speed
+		+float min_jump_velocity
+		+float max_jump_height_multiplier
+		+float jump_hold_force
+		+float acceleration
+		+float friction
+		+bool use_gravity
+		+float gravity_scale
+		+Sprite2D sprite
+		-bool _is_jumping
+		-float _jump_start_y
+		-float _base_jump_height
+		-float _max_jump_height
+		-float _default_gravity
+		+_ready() void
+		+_unhandled_input(event: InputEvent) void
+		+_physics_process(delta: float) void
+		-_process_platformer_movement(delta: float) void
+		-_process_topdown_movement(delta: float) void
+		-_get_horizontal_input() float
+		-_get_vertical_input() float
+		-_wants_to_jump() bool
+		-_is_jump_held() bool
+		-_calculate_jump_height_limits() void
+		-_update_sprite_direction(direction_x: float) void
+	}
 
-    class Main {
-        <<Scene Root>>
-        +Camera2D main_camera
-        +CameraSystem camera_system
-        +_ready() void
-        +_unhandled_input(event: InputEvent) void
-        -_on_game_started() void
-        -_on_game_paused(is_paused: bool) void
-        -_on_game_over(is_victory: bool) void
-    }
+	class Main {
+		<<Scene Root>>
+		+Camera2D main_camera
+		+CameraSystem camera_system
+		+_ready() void
+		+_unhandled_input(event: InputEvent) void
+		-_on_game_started() void
+		-_on_game_paused(is_paused: bool) void
+		-_on_game_over(is_victory: bool) void
+	}
 
-    Node <|-- EventBus
-    Node <|-- GameManager
-    Node <|-- SceneSystem
-    Node <|-- AudioSystem
-    Node <|-- BaseSystem
-    BaseSystem <|-- CameraSystem
-    Node2D <|-- Main
-    CharacterBody2D <|-- PlayerMovement
+	Node <|-- EventBus
+	Node <|-- GameManager
+	Node <|-- SceneSystem
+	Node <|-- AudioSystem
+	Node <|-- BaseSystem
+	BaseSystem <|-- CameraSystem
+	Node2D <|-- Main
+	CharacterBody2D <|-- PlayerMovement
 
-    Main *-- CameraSystem : contém
-    Main *-- TileMap : contém
-    Main *-- PlayerMovement : contém
-    CameraSystem --> PlayerMovement : segue (follow_target)
-    PlayerMovement ..> TileMap : colide com
-    PlayerMovement ..> EventBus : emite player_moved / camera_target_changed
-    GameManager ..> EventBus : emite sinais
-    SceneSystem ..> EventBus : emite sinais
-    CameraSystem ..> EventBus : escuta alvo/zoom
-    Main ..> EventBus : escuta sinais
-    Main ..> GameManager : controla fluxo
-    BaseSystem ..> EventBus : comunica eventos
+	Main *-- CameraSystem : contém
+	Main *-- TileMap : contém
+	Main *-- PlayerMovement : contém
+	CameraSystem --> PlayerMovement : segue (follow_target)
+	PlayerMovement ..> TileMap : colide com
+	PlayerMovement ..> EventBus : emite player_moved / camera_target_changed
+	GameManager ..> EventBus : emite sinais
+	SceneSystem ..> EventBus : emite sinais
+	CameraSystem ..> EventBus : escuta alvo/zoom
+	Main ..> EventBus : escuta sinais
+	Main ..> GameManager : controla fluxo
+	BaseSystem ..> EventBus : comunica eventos
 ```
 
 ---
@@ -237,7 +246,7 @@ Todos os scripts do projeto possuem marcações `# [ONDE MODIFICAR]` nos pontos 
 
 | O que você precisa fazer? | Arquivo | Onde modificar no código |
 | :--- | :--- | :--- |
-| **Ajustar velocidade, pulo ou gravidade do Personagem** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) | Ajuste `@export` (`speed`, `jump_velocity`, `use_gravity`) no Inspector ou edite `_process_platformer_movement()`. |
+| **Ajustar velocidade, pulo variável ou gravidade do Personagem** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) | Ajuste `@export` (`speed`, `min_jump_velocity`, `max_jump_height_multiplier`, `jump_hold_force`, `use_gravity`) no Inspector ou edite `_process_platformer_movement()`. |
 | **Configurar a Câmera Seguidora** (alvo, offset, zoom, suavização) | [`scripts/systems/camera_system.gd`](scripts/systems/camera_system.gd) | Ajuste `@export` (`follow_target`, `target_offset`, `smoothing_speed`) no Inspector ou edite `physics_process_system()`. |
 | **Criar um novo sinal global** (ex: item coletado, boss derrotado) | [`scripts/systems/event_bus.gd`](scripts/systems/event_bus.gd) | Adicione `signal nome_do_sinal` na seção correspondente ao sistema. |
 | **Adicionar estados do jogo** (ex: `SHOP`, `CUTSCENE`) ou dados globais | [`scripts/systems/game_manager.gd`](scripts/systems/game_manager.gd) | Edite o `enum GameState` ou a seção `VARIÁVEIS DE ESTADO E DADOS GLOBAIS`. |
