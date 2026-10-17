@@ -1,10 +1,11 @@
-join caytil right
-caytil: Ainda tem alguma dúvida, Pierro?
-join pierro left
-- Preciso de instruções.
-	pierro: Pode me lembrar o que eu preciso fazer aqui?
-	caytil: Explore as salas em busca de pistas e chaves. Evite os perigos nos andares inferiores.
-- Estou bem, obrigado.
-	pierro: Só passei para ver se você continuava bem.
-	caytil: Estou me recuperando aos poucos. Siga com coragem!
+join pierro right
+pierro: [i][color=#808080]*pensando*[/color][/i]\
+[i]... Uma palavrinha não vai doer, né? ...[/i]
+pierro: ... Caytil, obrigado ...
+pierro: ... Por ter cuidado de mim quando Tharagon destruiu a vila e matou meus pais ...
+pierro: ... mesmo tendo seu... jeito de lidar com o mundo ...
+join caytil left
+caytil: Pierro Pierroo, [i]burp[/i], me busca o rum que eu deixei na mala ...
+pierro: [i][color=#808080]*pensando*[/color][/i]\
+[i]... Devia ter ficado é quieto ...[/i]
 leave --All--

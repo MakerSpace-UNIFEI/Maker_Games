@@ -30,7 +30,7 @@ Maker_Games/
 │       ├── styles/
 │       │   └── style_default.tres     <-- Estilo da caixa de texto
 │       └── timelines/
-│           └── intro.dtl              <-- Timeline de diálogo da Sylvia ("intro")
+│           └── firstsylvia.dtl        <-- Timeline de diálogo da Sylvia ("firstsylvia")
 ├── scenes/
 │   ├── main.tscn                      <-- Cena principal do jogo
 │   └── sylvia.gd                      <-- Script do NPC Sylvia
@@ -95,7 +95,7 @@ A. Recurso de Personagem (resources/dialogues/sylvia.dch):
    - Retrato (Portrait): res://assets/sprites/Sylvia.png
    - Cor do Nome: Rosa / Violeta suave (Color(0.9, 0.4, 0.7, 1))
 
-B. Timeline de Diálogo (resources/dialogues/timelines/intro.dtl):
+B. Timeline de Diálogo (resources/dialogues/timelines/firstsylvia.dtl):
    Conteúdo do diálogo:
 
    join sylvia left

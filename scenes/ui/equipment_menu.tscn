@@ -1,0 +1,143 @@
+[gd_scene format=3 uid="uid://c6j20ax8k1p7w"]
+
+[ext_resource type="Script" uid="uid://b1m8k5y2q9p4x" path="res://scenes/ui/equipment_menu.gd" id="1_eqmenu"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_window"]
+content_margin_left = 24.0
+content_margin_top = 20.0
+content_margin_right = 24.0
+content_margin_bottom = 20.0
+bg_color = Color(0.105882, 0.12549, 0.164706, 0.960784)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.65098, 0.721569, 0.823529, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.6)
+shadow_size = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_close_normal"]
+bg_color = Color(0.2, 0.223529, 0.282353, 0.8)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_close_hover"]
+bg_color = Color(0.85098, 0.2, 0.2, 0.95)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_close_pressed"]
+bg_color = Color(0.65098, 0.15, 0.15, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_content"]
+content_margin_left = 16.0
+content_margin_top = 16.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+bg_color = Color(0.0627451, 0.0745098, 0.101961, 0.85)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.25098, 0.282353, 0.352941, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="EquipmentMenu" type="CanvasLayer" unique_id=2081940172]
+process_mode = 3
+layer = 15
+visible = false
+script = ExtResource("1_eqmenu")
+
+[node name="Backdrop" type="ColorRect" parent="." unique_id=1498302104]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.45)
+
+[node name="WindowPanel" type="PanelContainer" parent="Backdrop" unique_id=1938502931]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -450.0
+offset_top = -320.0
+offset_right = 450.0
+offset_bottom = 320.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_window")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Backdrop/WindowPanel" unique_id=1629401827]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Backdrop/WindowPanel/VBoxContainer" unique_id=1184920384]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="Backdrop/WindowPanel/VBoxContainer/Header" unique_id=1849201948]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 24
+text = "EQUIPAMENTOS"
+vertical_alignment = 1
+
+[node name="Spacer" type="Control" parent="Backdrop/WindowPanel/VBoxContainer/Header" unique_id=1395820491]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="BtnClose" type="Button" parent="Backdrop/WindowPanel/VBoxContainer/Header" unique_id=1582940291]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_close_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_close_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_close_pressed")
+text = "✕"
+
+[node name="HSeparator" type="HSeparator" parent="Backdrop/WindowPanel/VBoxContainer" unique_id=1748291038]
+layout_mode = 2
+
+[node name="ContentArea" type="PanelContainer" parent="Backdrop/WindowPanel/VBoxContainer" unique_id=1294820194]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_content")
+
+[node name="PlaceholderLabel" type="Label" parent="Backdrop/WindowPanel/VBoxContainer/ContentArea" unique_id=1948203910]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.6, 0.65, 0.75, 0.7)
+theme_override_font_sizes/font_size = 18
+text = "Menu de Equipamentos (Em breve)"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Footer" type="HBoxContainer" parent="Backdrop/WindowPanel/VBoxContainer" unique_id=1384920184]
+layout_mode = 2
+alignment = 2
+
+[node name="HintLabel" type="Label" parent="Backdrop/WindowPanel/VBoxContainer/Footer" unique_id=1749201847]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.55, 0.65, 0.8)
+theme_override_font_sizes/font_size = 14
+text = "[ESC] ou [X] para fechar"

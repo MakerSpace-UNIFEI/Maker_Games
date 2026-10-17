@@ -18,7 +18,7 @@ extends CharacterBody2D
 
 @export_group("Timelines do Dialogic")
 ## Timeline que toca automaticamente ao entrar na Catedral (após o Fade-In).
-@export var auto_intro_timeline: String = "intfirstrun"
+@export var auto_intro_timeline: String = "startrun"
 
 ## Timeline que toca quando o jogador interage com a tecla 'E' após a introdução.
 @export var interactive_timeline: String = "firstcaytil"

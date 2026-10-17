@@ -244,6 +244,7 @@ var _arrow_timer: float = 0.0
 # `_process_platformer_movement()`.
 # =============================================================================
 func _ready() -> void:
+	add_to_group("player")
 	_setup_input_actions()
 	min_jump_velocity = -absf(jump_height)
 	current_health = clampi(current_health, 0, max_health)

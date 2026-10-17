@@ -41,19 +41,22 @@ Projeto de desenvolvimento de jogos em **Godot Engine 4 (GDScript)** utilizando 
    - Adicionados métodos públicos de manipulação de status em tempo de execução: `take_damage()`, `heal()`, `set_max_health()`, `set_move_speed()`, `set_jump_height()`, `reset_stats()` e `is_alive()`, integrados aos sinais globais `entity_health_changed`, `entity_died`, `player_damaged`, `player_healed` e `player_stats_changed` no **`EventBus`**.
    - Configurados o **`CanvasLayer`** e o **`TextureProgressBar`** em `scenes/main.tscn` com o sistema **`HealthBarUI`** (`scripts/systems/health_bar_ui.gd`), utilizando sprites de pixel art (`barra de vida_under.png` como fundo com coração vermelho vivo, `barra de vida_fill.png` com preenchimento diminuindo dinamicamente da direita para a esquerda e transição para `health_bar_under.png` com coração cinza zerado ao morrer). O número de vida é exibido centralizado sobre a barra no formato `Atual/Máxima` (ex: `100/100`) via `HealthLabel`. Teclas de teste adicionadas em `main.gd` (`K` para causar 10 de dano e `L` para curar/reviver).
 6. **Sistema de Diálogos Dialogic 2 e NPC Interativa Sylvia (`scenes/sylvia.gd` e `resources/dialogues/`):**
-   - Integrado o plugin **Dialogic 2** (`addons/dialogic/`) com personagens `pierro.dch` e `sylvia.dch`, timeline `intro.dtl` e estilo `style_default.tres`.
+   - Integrado o plugin **Dialogic 2** (`addons/dialogic/`) com personagens `pierro.dch` e `sylvia.dch`, timeline `firstsylvia.dtl` e estilo `style_default.tres`.
    - Adicionada a NPC **`Sylvia`** (`scenes/entities/sylvia.tscn` e `scenes/sylvia.gd`) na cena principal, com detecção de proximidade via `Area2D`, dica visual flutuante `"[E] Conversar"`, início de diálogo pela tecla **`E`** e bloqueio/desbloqueio automático da movimentação do jogador durante as falas.
 7. **Unificação dos Branches Danilo e Guilherme na `main` (Menu, Cutscene, Catedral e Combate):**
    - **Menu Principal e Cutscene (`scenes/mainmenu.tscn`, `scenes/mainmenu.gd` e `assets/cutscene.ogv`):**
-     - Criado menu inicial com opções de iniciar jogo e configurações, além de reprodução da cutscene inicial via `VideoStreamPlayer` antes da transição de fase.
-     - Definido como ponto de partida oficial do jogo (`run/main_scene="res://scenes/mainmenu.tscn"`).
+	 - Criado menu inicial com opções de iniciar jogo e configurações, além de reprodução da cutscene inicial via `VideoStreamPlayer` antes da transição de fase.
+	 - Definido como ponto de partida oficial do jogo (`run/main_scene="res://scenes/mainmenu.tscn"`).
    - **Cenário da Catedral e Progressão de Fases (`scenes/catedral.tscn`, `scenes/caytil.gd`, `scenes/objects/teleport_block.tscn`):**
-     - Integrada a fase da Catedral (`catedral.tscn`) com blocos de colisão, iluminação e o NPC **`Caytil`** (`scenes/caytil.gd`) com detecção de proximidade e timeline `firstcaytil.dtl` e `intfirstrun.dtl` via Dialogic 2.
-     - Implementado o **`TeleportBlock`** (`scripts/teleport_block.gd`), permitindo transições suaves entre fases (Catedral ↔ Floresta/Main) com efeito fade-in / fade-out automático no **`SceneSystem`** (`scripts/systems/scene_system.gd`).
+	 - Integrada a fase da Catedral (`catedral.tscn`) com blocos de colisão, iluminação e o NPC **`Caytil`** (`scenes/caytil.gd`) com detecção de proximidade e timelines `firstcaytil.dtl` e `startrun.dtl` via Dialogic 2.
+	 - Implementado o **`TeleportBlock`** (`scripts/teleport_block.gd`), permitindo transições suaves entre fases (Catedral ↔ Floresta/Main) com efeito fade-in / fade-out automático no **`SceneSystem`** (`scripts/systems/scene_system.gd`).
+   - **Barraca Interativa e Menu de Equipamentos (`scenes/barraca.gd`, `scenes/ui/equipment_menu.tscn`):**
+	 - Adicionada a **Barraca** na Catedral com detecção de proximidade e dica `[E] Equipamentos`.
+	 - Criado o **Menu de Equipamentos** sobrepondo a tela (`CanvasLayer`), com painel retangular centralizado, bordas transparentes com visualização do fundo, pausa durante a abertura e fechamento via botão **X** ou tecla **ESC**.
    - **Sistema de Combate Integrado ao Protagonista (`PlayerMovement`, `Sword` e `Arrow`):**
-     - **Espada Corpo a Corpo:** Nó filho `sword` (`scenes/player/sword.tscn`, `scripts/player/sword.gd`) com hitbox dinâmica e ataque disparado pelo Botão Esquerdo do Mouse (LMB) ou Botão X do controle.
-     - **Arco e Flecha à Distância:** Disparo de projéteis (`scenes/player/arrow.tscn`, `scripts/player/arrow.gd`) com cooldown configurável (`arrow_cooldown`), detecção de colisão e disparo no Botão Direito do Mouse (RMB) ou Botão B do controle.
-     - **Compatibilidade de Dano:** Método `take_damage(amount, hit_position)` no protagonista e entidades agora suporta chamadas flexíveis com 1 ou 2 parâmetros.
+	 - **Espada Corpo a Corpo:** Nó filho `sword` (`scenes/player/sword.tscn`, `scripts/player/sword.gd`) com hitbox dinâmica e ataque disparado pelo Botão Esquerdo do Mouse (LMB) ou Botão X do controle.
+	 - **Arco e Flecha à Distância:** Disparo de projéteis (`scenes/player/arrow.tscn`, `scripts/player/arrow.gd`) com cooldown configurável (`arrow_cooldown`), detecção de colisão e disparo no Botão Direito do Mouse (RMB) ou Botão B do controle.
+	 - **Compatibilidade de Dano:** Método `take_damage(amount, hit_position)` no protagonista e entidades agora suporta chamadas flexíveis com 1 ou 2 parâmetros.
 
 ---
 
@@ -76,6 +79,8 @@ Todo o código do projeto é separado em **Sistemas** independentes que se comun
    - **`Arrow`** (`scripts/player/arrow.gd`): Entidade projétil disparada pelo arco do jogador (`shoot_arrow()`) que viaja em linha reta e causa dano via `take_damage()` ao atingir alvos.
    - **`HealthBarUI`** (`scripts/systems/health_bar_ui.gd`): Sistema anexado ao `CanvasLayer` que mantém a HUD acompanhando a câmera e sincroniza a `ProgressBar` vermelha e o `HealthLabel` (`100/100`) com a vida atual e máxima do protagonista via `EventBus.entity_health_changed`.
    - **`TeleportBlock`** (`scripts/teleport_block.gd`): Objeto de gatilho (`Area2D`) que detecta o jogador e aciona a troca de cena suave via `SceneSystem.change_scene()`.
+   - **`Barraca`** (`scenes/barraca.gd`): Ponto de interação na Catedral que detecta o jogador e permite abrir o menu de equipamentos pressionando a tecla `E`.
+   - **`EquipmentMenu`** (`scenes/ui/equipment_menu.gd`): Janela de interface sobreposta para equipamentos, com fundo translúcido e fechamento por tecla ESC ou botão X.
    - **`Sylvia`** (`scenes/sylvia.gd`) / **`Caytil`** (`scenes/caytil.gd`): Entidades NPC interativas (`CharacterBody2D`) que detectam a aproximação do jogador (`Area2D`), exibem dica `[E]` e disparam suas respectivas timelines do `Dialogic`.
    - **`MainMenu`** (`scenes/mainmenu.gd`): Interface inicial de controle do jogo e exibição da cutscene de introdução em vídeo.
 
@@ -447,7 +452,8 @@ Todos os scripts do projeto possuem marcações `# [ONDE MODIFICAR]` nos pontos 
 | **Modificar os Status do Protagonista (Vida, Velocidade, Altura do Pulo)** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) | No grupo `@export_group("Status do Protagonista")` logo no topo do arquivo (`max_health`, `current_health`, `speed`, `jump_height`) ou no Inspector do `CharacterBody2D`. |
 | **Configurar o Combate (Velocidade do Golpe de Espada, Recarga e Dano de Flecha)** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) / [`scripts/player/sword.gd`](scripts/player/sword.gd) / [`scripts/player/arrow.gd`](scripts/player/arrow.gd) | No grupo `@export_group("Combate")` em `player_movement.gd` (`attack_speed`, `arrow_cooldown`) e nas variáveis `@export var damage` em `sword.gd` e `arrow.gd`. |
 | **Customizar a Barra de Vida (Cor, Formato do Texto `100/100`, Posição)** | [`scripts/systems/health_bar_ui.gd`](scripts/systems/health_bar_ui.gd) | Ajuste `@export` (`fill_color`, `background_color`) no Inspector do `CanvasLayer` ou edite `update_health_bar()`. |
-| **Alterar diálogos de NPCs (Sylvia ou Caytil) e timelines do Dialogic** | [`scenes/sylvia.gd`](scenes/sylvia.gd) / [`scenes/caytil.gd`](scenes/caytil.gd) / [`resources/dialogues/timelines/`](resources/dialogues/timelines/) | Edite `timeline_name` nas NPCs ou modifique os diálogos em `intro.dtl`, `firstcaytil.dtl` e `intfirstrun.dtl`. |
+| **Alterar diálogos de NPCs (Sylvia ou Caytil) e timelines do Dialogic** | [`scenes/sylvia.gd`](scenes/sylvia.gd) / [`scenes/caytil.gd`](scenes/caytil.gd) / [`resources/dialogues/timelines/`](resources/dialogues/timelines/) | Edite `timeline_name` nas NPCs ou modifique os diálogos em `firstsylvia.dtl`, `firstcaytil.dtl` e `startrun.dtl`. |
+| **Configurar a Barraca e o Menu de Equipamentos** | [`scenes/barraca.gd`](scenes/barraca.gd) / [`scenes/ui/equipment_menu.gd`](scenes/ui/equipment_menu.gd) | Ajuste `@export var greeting_text` ou `prompt_hint` na Barraca ou customize o layout de slots em `equipment_menu.tscn`. |
 | **Configurar Portais de Teletransporte entre Fases** | [`scripts/teleport_block.gd`](scripts/teleport_block.gd) / [`scenes/objects/teleport_block.tscn`](scenes/objects/teleport_block.tscn) | Altere `@export var target_scene` e `target_position` no Inspector da instância do bloco de teletransporte. |
 | **Ajustar física de movimento, coyote time ou gravidade do Personagem** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) | Ajuste `@export` (`acceleration`, `friction`, `jump_hold_gravity_scale`, `coyote_time`, `jump_buffer_time`, `fall_gravity_scale`, `max_fall_speed`) no Inspector. |
 | **Ajustar assistência/impulso ao subir na plataforma cubo (One-Way)** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) | Ajuste `@export` (`platform_boost_threshold`, `platform_boost_impulse`, `enable_platform_boost`, `one_way_source_id`) no Inspector. |
@@ -490,6 +496,7 @@ Maker_Games/
 │       ├── Sprite-0001.png     # Sprite de animação do ataque da espada
 │       ├── Catedral/           # Sprites do cenário da Catedral (Corredor/, SalaoP/)
 │       ├── Floresta/
+│       │   ├── barracaT.png    # Sprite da barraca de equipamentos
 │       │   ├── cubo.png        # Tile 64x64 (Plataforma One-Way - Camada 2)
 │       │   └── cuboSolido.png  # Tile 64x64 (Bloco Sólido Normal - Camada 1)
 │       ├── Pierro/
@@ -509,7 +516,10 @@ Maker_Games/
 │   │   ├── arrow.tscn          # Cena da flecha (projétil)
 │   │   └── sword.tscn          # Cena da espada do protagonista
 │   ├── ui/                     # Telas, menus e HUD
-│   ├── catedral.tscn           # Fase da Catedral (com Caytil e portais)
+│   │   ├── equipment_menu.gd   # Controlador da janela sobreposta de equipamentos
+│   │   └── equipment_menu.tscn # Interface do menu de equipamentos
+│   ├── barraca.gd              # Script de interação e abertura da barraca
+│   ├── catedral.tscn           # Fase da Catedral (com Caytil, Barraca e portais)
 │   ├── caytil.gd               # Script de diálogo do NPC Caytil
 │   ├── mainmenu.gd             # Script controlador do Menu Principal e Cutscene
 │   ├── mainmenu.tscn           # Cena do Menu Principal (ponto de partida do jogo)
@@ -533,7 +543,7 @@ Maker_Games/
 │   └── main.gd                 # Controlador da cena raiz
 │
 └── resources/                  # Recursos customizados (.tres / .dch / .dtl)
-    └── dialogues/              # Personagens (pierro, sylvia, caytil) e timelines (intro, firstcaytil, intfirstrun)
+	└── dialogues/              # Personagens (pierro, sylvia, caytil) e timelines (firstsylvia, firstcaytil, startrun)
 ```
 
 
