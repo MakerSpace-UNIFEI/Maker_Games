@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://da601m0i7v0c3"]
+
+[ext_resource type="Script" uid="uid://blexkdgomj30g" path="res://scripts/player/player.gd" id="1_1ie0h"]
+[ext_resource type="Texture2D" uid="uid://n3b5tkdvnp1o" path="res://icon.svg" id="2_hqtel"]
+[ext_resource type="PackedScene" uid="uid://t2tkpvrxuy0n" path="res://scenes/player/sword.tscn" id="3_sweqy"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1mct8"]
+size = Vector2(67, 125)
+
+[node name="CharacterBody2D" type="CharacterBody2D" unique_id=1566750965]
+script = ExtResource("1_1ie0h")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=237019777]
+position = Vector2(0.5, 0.5)
+shape = SubResource("RectangleShape2D_1mct8")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=89529488]
+scale = Vector2(0.53125, 1)
+texture = ExtResource("2_hqtel")
+
+[node name="sword" parent="." unique_id=582666528 instance=ExtResource("3_sweqy")]
