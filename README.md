@@ -41,7 +41,7 @@ Projeto de desenvolvimento de jogos em **Godot Engine 4 (GDScript)** utilizando 
    - Adicionados métodos públicos de manipulação de status em tempo de execução: `take_damage()`, `heal()`, `set_max_health()`, `set_move_speed()`, `set_jump_height()`, `reset_stats()` e `is_alive()`, integrados aos sinais globais `entity_health_changed`, `entity_died`, `player_damaged`, `player_healed` e `player_stats_changed` no **`EventBus`**.
    - Configurados o **`CanvasLayer`** e a **`ProgressBar`** em `scenes/main.tscn` com o sistema **`HealthBarUI`** (`scripts/systems/health_bar_ui.gd`), mantendo a barra fixa na tela acompanhando a câmera, com preenchimento vermelho (`StyleBoxFlat`), sem símbolo de `%` (`show_percentage = false`) e exibindo o texto centralizado no formato `Atual/Máxima` (ex: `100/100`).
 6. **Sistema de Diálogos Dialogic 2 e NPC Interativa Sylvia (`scenes/sylvia.gd` e `resources/dialogues/`):**
-   - Integrado o plugin **Dialogic 2** (`addons/dialogic/`) com personagens `pierro.dch` e `sylvia.dch`, timeline `intro.dtl` e estilo `style_default.tres`.
+   - Integrado o plugin **Dialogic 2** (`addons/dialogic/`) com personagens `pierro.dch` e `sylvia.dch`, timeline `firstsylvia.dtl` e estilo `style_default.tres`.
    - Adicionada a NPC **`Sylvia`** (`scenes/entities/sylvia.tscn` e `scenes/sylvia.gd`) na cena principal, com detecção de proximidade via `Area2D`, dica visual flutuante `"[E] Conversar"`, início de diálogo pela tecla **`E`** e bloqueio/desbloqueio automático da movimentação do jogador durante as falas.
 
 ---
@@ -353,7 +353,7 @@ Todos os scripts do projeto possuem marcações `# [ONDE MODIFICAR]` nos pontos 
 | :--- | :--- | :--- |
 | **Modificar os Status do Protagonista (Vida, Velocidade, Altura do Pulo)** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) | No grupo `@export_group("Status do Protagonista")` logo no topo do arquivo (`max_health`, `current_health`, `speed`, `jump_height`) ou no Inspector do `CharacterBody2D`. |
 | **Customizar a Barra de Vida (Cor, Formato do Texto `100/100`, Posição)** | [`scripts/systems/health_bar_ui.gd`](scripts/systems/health_bar_ui.gd) | Ajuste `@export` (`fill_color`, `background_color`) no Inspector do `CanvasLayer` ou edite `update_health_bar()`. |
-| **Alterar o diálogo da NPC Sylvia ou a timeline do Dialogic** | [`scenes/sylvia.gd`](scenes/sylvia.gd) / [`resources/dialogues/timelines/intro.dtl`](resources/dialogues/timelines/intro.dtl) | Altere `@export var timeline_name` em `sylvia.gd` ou edite as falas em `intro.dtl`. |
+| **Alterar o diálogo da NPC Sylvia ou a timeline do Dialogic** | [`scenes/sylvia.gd`](scenes/sylvia.gd) / [`resources/dialogues/timelines/firstsylvia.dtl`](resources/dialogues/timelines/firstsylvia.dtl) | Altere `@export var timeline_name` em `sylvia.gd` ou edite as falas em `firstsylvia.dtl`. |
 | **Ajustar física de movimento, coyote time ou gravidade do Personagem** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) | Ajuste `@export` (`acceleration`, `friction`, `jump_hold_gravity_scale`, `coyote_time`, `jump_buffer_time`, `fall_gravity_scale`, `max_fall_speed`) no Inspector. |
 | **Ajustar assistência/impulso ao subir na plataforma cubo (One-Way)** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) | Ajuste `@export` (`platform_boost_threshold`, `platform_boost_impulse`, `enable_platform_boost`, `one_way_source_id`) no Inspector. |
 | **Configurar a Câmera Seguidora** (alvo, offset, zoom, suavização) | [`scripts/systems/camera_system.gd`](scripts/systems/camera_system.gd) | Ajuste `@export` (`follow_target`, `target_offset`, `smoothing_speed`) no Inspector ou edite `physics_process_system()`. |
@@ -417,7 +417,7 @@ Maker_Games/
 │   └── main.gd                 # Controlador da cena raiz
 │
 └── resources/                  # Recursos customizados (.tres / .dch / .dtl)
-	└── dialogues/              # Personagens (pierro.dch, sylvia.dch), timelines (intro.dtl) e estilos do Dialogic
+	└── dialogues/              # Personagens (pierro.dch, sylvia.dch), timelines (firstsylvia.dtl) e estilos do Dialogic
 ```
 
 

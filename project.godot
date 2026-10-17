@@ -32,8 +32,8 @@ directories/dch_directory={
 }
 directories/dtl_directory={
 "firstcaytil": "res://resources/dialogues/timelines/firstcaytil.dtl",
-"intfirstrun": "res://resources/dialogues/timelines/intfirstrun.dtl",
-"intro": "res://resources/dialogues/timelines/intro.dtl"
+"firstsylvia": "res://resources/dialogues/timelines/firstsylvia.dtl",
+"intfirstrun": "res://resources/dialogues/timelines/intfirstrun.dtl"
 }
 layout/style_directory={
 "": "res://resources/dialogues/styles/style_default.tres",

@@ -24,7 +24,7 @@ extends CharacterBody2D
 # =============================================================================
 
 ## [ONDE MODIFICAR]: Nome exato da Timeline do Dialogic que a Sylvia vai abrir.
-@export var timeline_name: String = "intro"
+@export var timeline_name: String = "firstsylvia"
 
 ## [ONDE MODIFICAR]: Se verdadeiro, o jogador pode atravessar a Sylvia livremente.
 ## Se falso, o corpo da Sylvia é sólido e bloqueia a passagem do jogador.
