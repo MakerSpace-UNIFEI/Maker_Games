@@ -361,7 +361,7 @@ func _process_platformer_movement(delta: float) -> void:
 	# Combate: Disparo de Arco e Flecha
 	if _arrow_timer > 0.0:
 		_arrow_timer -= delta
-	if Input.is_action_just_pressed(ACTION_ARROW) and _arrow_timer <= 0.0:
+	if (Input.is_action_just_pressed(ACTION_ARROW) or Input.is_action_pressed(ACTION_ARROW)) and _arrow_timer <= 0.0:
 		shoot_arrow()
 		_arrow_timer = arrow_cooldown
 
@@ -509,7 +509,16 @@ func shoot_arrow() -> void:
 		arrow_inst.direction = Vector2(facing, 0)
 	if "owner_body" in arrow_inst:
 		arrow_inst.owner_body = self
-	arrow_inst.global_position = global_position + Vector2(20 * facing, 0)
+
+	# Determina a posição visual real do personagem (considerando se os nós filhos têm offset relativo à raiz)
+	var origin_pos: Vector2 = global_position
+	if sprite != null:
+		origin_pos = sprite.global_position
+	elif collision_shape != null:
+		origin_pos = collision_shape.global_position
+
+	arrow_inst.global_position = origin_pos + Vector2(40 * facing, 0)
+	arrow_inst.z_index = 2
 	get_parent().add_child(arrow_inst)
 
 
