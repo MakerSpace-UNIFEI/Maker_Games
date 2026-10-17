@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://dqosbcgm3s88x" path="res://scripts/systems/player_movement.gd" id="5_player_movement"]
 [ext_resource type="Texture2D" uid="uid://cbqhu7dxlrwb" path="res://assets/sprites/Floresta/cuboSolido.png" id="6_cubo_solido"]
 [ext_resource type="Script" uid="uid://208lijh5ltu5" path="res://scripts/systems/health_bar_ui.gd" id="7_health_bar_ui"]
+[ext_resource type="PackedScene" uid="uid://d1g0g7k5y2syl" path="res://scenes/entities/sylvia.tscn" id="8_sylvia"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_jyhfs"]
 texture = ExtResource("3_sugp2")
@@ -86,6 +87,9 @@ texture = ExtResource("4_jyhfs")
 position = Vector2(-24, 722)
 shape = SubResource("RectangleShape2D_player")
 
+[node name="Sylvia" parent="." unique_id=638744928 instance=ExtResource("8_sylvia")]
+position = Vector2(215, 658)
+
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1837725128 node_paths=PackedStringArray("health_bar", "health_label", "player")]
 script = ExtResource("7_health_bar_ui")
 health_bar = NodePath("ProgressBar")
@@ -113,3 +117,4 @@ grow_vertical = 2
 text = "100/100"
 horizontal_alignment = 1
 vertical_alignment = 1
+

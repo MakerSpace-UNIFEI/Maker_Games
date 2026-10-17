@@ -1,0 +1,138 @@
+================================================================================
+GUIA COMPLETO: NPC SYLVIA & DIALOGIC 2 NO GODOT 4
+Projeto: Maker Games (MakerSpace UNIFEI)
+================================================================================
+
+SUMÁRIO:
+1. Verificação da Árvore de Arquivos do Projeto
+2. Árvore de Nós Recomendada para a Sylvia no Editor
+3. Como Funciona a "Opção 2" (Trava do Movimento do Player no Diálogo)
+4. Configuração dos Recursos da Sylvia no Dialogic (Character & Timeline)
+5. Código GDScript Completo da Sylvia (scenes/sylvia.gd)
+6. Como Testar no Jogo
+
+================================================================================
+1. VERIFICAÇÃO DA ÁRVORE DE ARQUIVOS DO PROJETO
+================================================================================
+
+Os arquivos da Sylvia e do Dialogic estão organizados corretamente:
+
+Maker_Games/
+├── assets/
+│   └── sprites/
+│       ├── Sylvia.png                 <-- Sprite oficial do NPC Sylvia
+│       ├── Pierro/Personagem.png      <-- Sprite do Jogador (Pierro)
+│       └── Floresta/cubo.png          <-- Tiles do cenário
+├── resources/
+│   └── dialogues/
+│       ├── sylvia.dch                 <-- Recurso de Personagem da Sylvia no Dialogic
+│       ├── pierro.dch                 <-- Recurso de Personagem do Pierro no Dialogic
+│       ├── styles/
+│       │   └── style_default.tres     <-- Estilo da caixa de texto
+│       └── timelines/
+│           └── intro.dtl              <-- Timeline de diálogo da Sylvia ("intro")
+├── scenes/
+│   ├── main.tscn                      <-- Cena principal do jogo
+│   └── sylvia.gd                      <-- Script do NPC Sylvia
+└── scripts/
+    └── systems/
+        └── player_movement.gd         <-- Movimentação do Pierro (com trava Dialogic)
+
+
+================================================================================
+2. ÁRVORE DE NÓS RECOMENDADA PARA A SYLVIA NO EDITOR DA GODOT
+================================================================================
+
+Para montar a Sylvia na cena principal (scenes/main.tscn) ou em sua própria cena:
+
+Sylvia (CharacterBody2D)               <-- Anexe o script "scenes/sylvia.gd"
+├── Sprite2D                           <-- Texture: res://assets/sprites/Sylvia.png
+├── CollisionShape2D                   <-- Formato da colisão com o chão (64x64)
+├── InteractionArea (Area2D)           <-- Área de detecção da proximidade
+│   └── CollisionShape2D               <-- CircleShape2D com raio ~100px
+└── Label_Dica (Label)                 <-- Texto flutuante: "[E] Conversar"
+
+Dica para a Label_Dica:
+- Coloque a posição Y da Label_Dica um pouco acima da cabeça da Sylvia (ex: Y = -50).
+- Texto: "[E] Conversar"
+- O script se encarrega de esconder e mostrar esse texto automaticamente!
+
+
+================================================================================
+3. COMO FUNCIONA A "OPÇÃO 2" (TRAVA DO MOVIMENTO DO PLAYER)
+================================================================================
+
+No script do personagem (scripts/systems/player_movement.gd):
+
+    func _ready() -> void:
+        EventBus.camera_target_changed.emit(self)
+        
+        Dialogic.timeline_started.connect(_on_dialogue_started)
+        Dialogic.timeline_ended.connect(_on_dialogue_ended)
+
+    func _on_dialogue_started() -> void:
+        velocity.x = 0.0
+        set_physics_process(false)
+
+    func _on_dialogue_ended() -> void:
+        set_physics_process(true)
+
+Explicação:
+- Dialogic.timeline_started: Sinal nativo que avisa o exato momento em que a
+  Sylvia começa a falar.
+- set_physics_process(false): Desliga o processamento de física do Pierro.
+  Ele para imediatamente de andar e de pular.
+- Dialogic.timeline_ended: Sinal disparado quando a conversa com a Sylvia termina.
+- set_physics_process(true): Religa a física e o jogador volta a se mover livremente!
+
+
+================================================================================
+4. CONFIGURAÇÃO DA SYLVIA NO DIALOGIC (Character & Timeline)
+================================================================================
+
+A. Recurso de Personagem (resources/dialogues/sylvia.dch):
+   - Nome de exibição: "Sylvia"
+   - Retrato (Portrait): res://assets/sprites/Sylvia.png
+   - Cor do Nome: Rosa / Violeta suave (Color(0.9, 0.4, 0.7, 1))
+
+B. Timeline de Diálogo (resources/dialogues/timelines/intro.dtl):
+   Conteúdo do diálogo:
+
+   join sylvia left
+   sylvia: Olá! Bem-vindo à Catedral!
+   - Quem é você?
+       sylvia: Eu sou a Sylvia!
+   - O que eu estou fazendo aqui?
+       sylvia: Não sei ao certo... mas você tem uma longa jornada pela frente.
+   sylvia: Pressione as teclas para se mover e explorar!
+   leave sylvia
+
+
+================================================================================
+5. CÓDIGO GDSCRIPT COMPLETO DA SYLVIA (scenes/sylvia.gd)
+================================================================================
+
+O script scenes/sylvia.gd já está pronto e implementado no projeto com:
+- Detecção automática da aproximação do jogador via Area2D.
+- Exibição automática da dica "[E] Conversar".
+- Leitura da tecla física 'E' e da ação 'interact'.
+- Disparo de Dialogic.start(timeline_name).
+- Proteção contra abrir múltiplos diálogos simultâneos.
+- Gravidade básica para que a Sylvia não flutue no ar.
+
+
+================================================================================
+6. COMO TESTAR
+================================================================================
+
+1. Abra a Godot e a cena "scenes/main.tscn".
+2. Se a Sylvia já estiver no cenário, posicione-a sobre uma das plataformas.
+3. Aperte F5 (ou F6 para rodar a cena atual).
+4. Ande com o Pierro (A/D ou Setas) até chegar perto da Sylvia.
+5. O texto "[E] Conversar" vai aparecer sobre ela.
+6. Pressione 'E':
+   -> O Pierro congela no lugar.
+   -> A caixa do Dialogic abre com o retrato e o nome da Sylvia.
+   -> Clique nas opções com o mouse ou aperte Espaço/Enter para avançar.
+   -> Ao terminar, o Pierro descongela e você volta a andar normalmente!
+================================================================================

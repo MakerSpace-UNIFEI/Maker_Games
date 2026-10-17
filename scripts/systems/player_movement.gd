@@ -213,6 +213,10 @@ var _drop_through_timer: float = 0.0
 var _platform_boost_timer: float = 0.0
 
 
+## Indica se o jogador está com movimentação travada por diálogo.
+var is_dialogue_active: bool = false
+
+
 # =============================================================================
 # CICLO DE VIDA E FÍSICA
 # [ONDE MODIFICAR]: Novas mecânicas (Dash, Pulo Duplo, Wall Jump) entram em
@@ -230,15 +234,45 @@ func _ready() -> void:
 	EventBus.entity_health_changed.emit(self, current_health, max_health)
 	EventBus.player_stats_changed.emit(self)
 
+	# Congela a movimentação do jogador durante diálogos e restaura ao finalizar
+	if Dialogic != null:
+		if not Dialogic.timeline_started.is_connected(_on_dialogue_started):
+			Dialogic.timeline_started.connect(_on_dialogue_started)
+		if not Dialogic.timeline_ended.is_connected(_on_dialogue_ended):
+			Dialogic.timeline_ended.connect(_on_dialogue_ended)
+
+
+func _on_dialogue_started() -> void:
+	is_dialogue_active = true
+	velocity.x = 0.0
+	_jump_buffer_timer = 0.0
+
+
+func _on_dialogue_ended() -> void:
+	is_dialogue_active = false
+	# Libera o foco de qualquer botão de escolha da UI para o teclado voltar ao jogo
+	var focus_owner := get_viewport().gui_get_focus_owner()
+	if focus_owner != null:
+		focus_owner.release_focus()
+
 
 func _physics_process(delta: float) -> void:
 	if _invulnerability_timer > 0.0:
 		_invulnerability_timer = maxf(0.0, _invulnerability_timer - delta)
 
+	# Durante diálogos, mantém a gravidade e o atrito ativos, mas ignora controles de movimento
+	if is_dialogue_active or (Dialogic != null and Dialogic.current_timeline != null):
+		velocity.x = move_toward(velocity.x, 0.0, friction * delta)
+		if use_gravity and not is_on_floor():
+			velocity.y = minf(velocity.y + _default_gravity * gravity_scale * delta, max_fall_speed)
+		move_and_slide()
+		return
+
 	if use_gravity:
 		_process_platformer_movement(delta)
 	else:
 		_process_topdown_movement(delta)
+
 
 	var previous_position: Vector2 = global_position
 	move_and_slide()

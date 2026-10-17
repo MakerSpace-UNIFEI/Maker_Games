@@ -12,6 +12,7 @@ Projeto de desenvolvimento de jogos em **Godot Engine 4 (GDScript)** utilizando 
 - **Renderizador:** GL Compatibility (2D / Pixel Art)
 - **Resolução Base:** **1920 x 1080 (Full HD)** (`window/stretch/mode="canvas_items"`)
 - **Plugins Ativos no Editor:**
+  - **Dialogic 2** (`res://addons/dialogic/plugin.cfg`) — Sistema de caixas de diálogo, personagens, timelines e escolhas
   - **PixelPen** (`res://addons/net.yarvis.pixel_pen/plugin.cfg`) — Editor de Pixel Art integrado à Godot
   - **PixelMaker** (`res://addons/pixelmaker/plugin.cfg`) — Ferramenta de geração e animação de Pixel Art
 - **Repositório:** [MakerSpace-UNIFEI/Maker_Games](https://github.com/MakerSpace-UNIFEI/Maker_Games.git)
@@ -39,6 +40,9 @@ Projeto de desenvolvimento de jogos em **Godot Engine 4 (GDScript)** utilizando 
    - Criado o grupo prioritário **`Status do Protagonista`** no topo do script **`PlayerMovement`** (`scripts/systems/player_movement.gd`) e do Inspector para fácil modificação de **Vida** (`max_health`, `current_health`), **Velocidade de Movimento** (`speed`) e **Altura do Pulo** (`jump_height`, valor positivo sincronizado automaticamente com `min_jump_velocity`), além de tempo de invencibilidade (`invulnerability_duration`).
    - Adicionados métodos públicos de manipulação de status em tempo de execução: `take_damage()`, `heal()`, `set_max_health()`, `set_move_speed()`, `set_jump_height()`, `reset_stats()` e `is_alive()`, integrados aos sinais globais `entity_health_changed`, `entity_died`, `player_damaged`, `player_healed` e `player_stats_changed` no **`EventBus`**.
    - Configurados o **`CanvasLayer`** e a **`ProgressBar`** em `scenes/main.tscn` com o sistema **`HealthBarUI`** (`scripts/systems/health_bar_ui.gd`), mantendo a barra fixa na tela acompanhando a câmera, com preenchimento vermelho (`StyleBoxFlat`), sem símbolo de `%` (`show_percentage = false`) e exibindo o texto centralizado no formato `Atual/Máxima` (ex: `100/100`).
+6. **Sistema de Diálogos Dialogic 2 e NPC Interativa Sylvia (`scenes/sylvia.gd` e `resources/dialogues/`):**
+   - Integrado o plugin **Dialogic 2** (`addons/dialogic/`) com personagens `pierro.dch` e `sylvia.dch`, timeline `intro.dtl` e estilo `style_default.tres`.
+   - Adicionada a NPC **`Sylvia`** (`scenes/entities/sylvia.tscn` e `scenes/sylvia.gd`) na cena principal, com detecção de proximidade via `Area2D`, dica visual flutuante `"[E] Conversar"`, início de diálogo pela tecla **`E`** e bloqueio/desbloqueio automático da movimentação do jogador durante as falas.
 
 ---
 
@@ -47,16 +51,18 @@ Projeto de desenvolvimento de jogos em **Godot Engine 4 (GDScript)** utilizando 
 Todo o código do projeto é separado em **Sistemas** independentes que se comunicam de forma limpa e previsível:
 
 1. **Sistemas Globais (Singletons / Autoload):**
+   - **`Dialogic`** (`addons/dialogic/Core/DialogicGameHandler.gd`): Gerenciador do sistema de diálogos, timelines, variáveis narrativas e caixas de texto.
    - **`EventBus`** (`scripts/systems/event_bus.gd`): Barramento central de sinais (*Signals*). Permite que qualquer sistema avise os demais sobre eventos do jogo sem acoplamento direto.
    - **`GameManager`** (`scripts/systems/game_manager.gd`): Controla o estado macro do jogo (`MENU`, `PLAYING`, `PAUSED`, `GAME_OVER`) e os dados globais da sessão (como pontuação).
    - **`SceneSystem`** (`scripts/systems/scene_system.gd`): Gerencia a transição e recarregamento seguro de cenas e fases.
    - **`AudioSystem`** (`scripts/systems/audio_system.gd`): Gerencia a reprodução de música de fundo (BGM) e pool de efeitos sonoros (SFX).
 
-2. **Sistemas de Cena e Entidades (`scripts/systems/`):**
+2. **Sistemas de Cena e Entidades (`scripts/systems/` e `scenes/`):**
    - **`BaseSystem`** (`scripts/systems/base_system.gd`): Classe base para sistemas anexados a cenas ou entidades. Fornece controle padronizado de ativação (`is_active`), referência à entidade dona (`owner_entity`) e ciclo de vida.
    - **`CameraSystem`** (`scripts/systems/camera_system.gd`): Sistema que define e controla a **Câmera Principal (`Camera2D`)** da Viewport **1920x1080** (`enabled = true` e `make_current()`), seguindo automaticamente o personagem (`follow_target`) a cada frame de física com suporte a `target_offset` e suavização.
-   - **`PlayerMovement`** (`scripts/systems/player_movement.gd`): Sistema anexado ao `CharacterBody2D` que centraliza os **Status do Protagonista** (`max_health`, `current_health`, `speed`, `jump_height`) e controla a movimentação física (Esquerda/Direita com `A`/`D` ou Setas, pulo variável com clique simples de 450 e sustentação até 2x a altura ao segurar, gravidade, aceleração, atrito, travessia e assistência de subida em plataformas *One-Way*), registrando-se automaticamente como alvo da câmera via `EventBus.camera_target_changed`.
+   - **`PlayerMovement`** (`scripts/systems/player_movement.gd`): Sistema anexado ao `CharacterBody2D` que centraliza os **Status do Protagonista** (`max_health`, `current_health`, `speed`, `jump_height`) e controla a movimentação física (Esquerda/Direita com `A`/`D` ou Setas, pulo variável com clique simples de 450 e sustentação até 2x a altura ao segurar, gravidade, aceleração, atrito, travessia e assistência de subida em plataformas *One-Way*), congelando o movimento durante diálogos do `Dialogic` e registrando-se automaticamente como alvo da câmera via `EventBus.camera_target_changed`.
    - **`HealthBarUI`** (`scripts/systems/health_bar_ui.gd`): Sistema anexado ao `CanvasLayer` que mantém a HUD acompanhando a câmera e sincroniza a `ProgressBar` vermelha e o `HealthLabel` (`100/100`) com a vida atual e máxima do protagonista via `EventBus.entity_health_changed`.
+   - **`Sylvia`** (`scenes/sylvia.gd`): Entidade NPC interativa (`CharacterBody2D`) que detecta a aproximação do jogador (`InteractionArea`), exibe a dica `"[E] Conversar"` e dispara a timeline do `Dialogic` ao pressionar `E`.
 
 ### Fluxo de Comunicação entre Sistemas
 
@@ -67,8 +73,11 @@ flowchart LR
 	Main -->|"Contém"| TM["TileMap (Cenário 64x64)"]
 	Main -->|"Contém"| PM["PlayerMovement (CharacterBody2D)"]
 	Main -->|"Contém"| HB["HealthBarUI (CanvasLayer + ProgressBar)"]
+	Main -->|"Contém"| SY["Sylvia (NPC Interativa)"]
 	CS -->|"Segue posição (follow_target)"| PM
 	PM -->|"Colide com"| TM
+	SY -->|"Inicia timeline [E]"| DG["Dialogic"]
+	DG -->|"Pausa/Retoma controle"| PM
 	PM -->|"Emite vida/alvo/movimento/pulo"| EB["EventBus"]
 	GM -->|"Emite sinais"| EB
 	SS["SceneSystem"] -->|"Emite sinais"| EB
@@ -210,6 +219,22 @@ classDiagram
 		-_sync_initial_player_health() void
 	}
 
+	class Sylvia {
+		<<NPC CharacterBody2D>>
+		+String timeline_name
+		+bool use_gravity
+		+Label prompt_label
+		+Area2D interaction_area
+		-bool _is_player_nearby
+		-float _gravity
+		+_ready() void
+		+_physics_process(delta: float) void
+		+_unhandled_input(event: InputEvent) void
+		-_start_interaction() void
+		-_on_interaction_area_body_entered(body: Node) void
+		-_on_interaction_area_body_exited(body: Node) void
+	}
+
 	class PlayerMovement {
 		<<CharacterBody2D System>>
 		+int max_health
@@ -242,6 +267,7 @@ classDiagram
 		+float platform_boost_cooldown
 		+Sprite2D sprite
 		+CollisionShape2D collision_shape
+		+bool is_dialogue_active
 		-bool _is_jumping
 		-bool _is_dead
 		-float _invulnerability_timer
@@ -260,6 +286,8 @@ classDiagram
 		+reset_stats() void
 		+is_alive() bool
 		-_die() void
+		-_on_dialogue_started() void
+		-_on_dialogue_ended() void
 		-_process_platformer_movement(delta: float) void
 		-_get_current_gravity() float
 		-_start_jump() void
@@ -293,14 +321,17 @@ classDiagram
 	BaseSystem <|-- CameraSystem
 	Node2D <|-- Main
 	CharacterBody2D <|-- PlayerMovement
+	CharacterBody2D <|-- Sylvia
 	CanvasLayer <|-- HealthBarUI
 
 	Main *-- CameraSystem : contém
 	Main *-- TileMap : contém
 	Main *-- PlayerMovement : contém
 	Main *-- HealthBarUI : contém
+	Main *-- Sylvia : contém
 	CameraSystem --> PlayerMovement : segue (follow_target)
 	HealthBarUI --> PlayerMovement : monitora vida
+	Sylvia ..> PlayerMovement : detecta proximidade
 	PlayerMovement ..> TileMap : colide com
 	PlayerMovement ..> EventBus : emite sinais de vida/movimento
 	HealthBarUI ..> EventBus : escuta entity_health_changed
@@ -322,6 +353,7 @@ Todos os scripts do projeto possuem marcações `# [ONDE MODIFICAR]` nos pontos 
 | :--- | :--- | :--- |
 | **Modificar os Status do Protagonista (Vida, Velocidade, Altura do Pulo)** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) | No grupo `@export_group("Status do Protagonista")` logo no topo do arquivo (`max_health`, `current_health`, `speed`, `jump_height`) ou no Inspector do `CharacterBody2D`. |
 | **Customizar a Barra de Vida (Cor, Formato do Texto `100/100`, Posição)** | [`scripts/systems/health_bar_ui.gd`](scripts/systems/health_bar_ui.gd) | Ajuste `@export` (`fill_color`, `background_color`) no Inspector do `CanvasLayer` ou edite `update_health_bar()`. |
+| **Alterar o diálogo da NPC Sylvia ou a timeline do Dialogic** | [`scenes/sylvia.gd`](scenes/sylvia.gd) / [`resources/dialogues/timelines/intro.dtl`](resources/dialogues/timelines/intro.dtl) | Altere `@export var timeline_name` em `sylvia.gd` ou edite as falas em `intro.dtl`. |
 | **Ajustar física de movimento, coyote time ou gravidade do Personagem** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) | Ajuste `@export` (`acceleration`, `friction`, `jump_hold_gravity_scale`, `coyote_time`, `jump_buffer_time`, `fall_gravity_scale`, `max_fall_speed`) no Inspector. |
 | **Ajustar assistência/impulso ao subir na plataforma cubo (One-Way)** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) | Ajuste `@export` (`platform_boost_threshold`, `platform_boost_impulse`, `enable_platform_boost`, `one_way_source_id`) no Inspector. |
 | **Configurar a Câmera Seguidora** (alvo, offset, zoom, suavização) | [`scripts/systems/camera_system.gd`](scripts/systems/camera_system.gd) | Ajuste `@export` (`follow_target`, `target_offset`, `smoothing_speed`) no Inspector ou edite `physics_process_system()`. |
@@ -343,8 +375,10 @@ Maker_Games/
 ├── project.godot               # Configuração principal (1920x1080, Plugins e Autoloads)
 ├── icon.svg                    # Ícone padrão do projeto
 ├── README.md                   # Documentação de arquitetura e UML
+├── TUTORIAL_DIALOGIC_NPC.txt   # Guia passo a passo do Dialogic 2 e NPC interativa
 │
 ├── addons/                     # Plugins do Editor Godot
+│   ├── dialogic/               # Plugin Dialogic 2 (Sistema de Diálogos e Timelines)
 │   ├── net.yarvis.pixel_pen/   # Plugin PixelPen (Editor de Pixel Art)
 │   └── pixelmaker/             # Plugin PixelMaker (Gerador/Animador de Sprites)
 │
@@ -358,14 +392,17 @@ Maker_Games/
 │       ├── Floresta/
 │       │   ├── cubo.png        # Tile 64x64 (Plataforma One-Way - Camada 2)
 │       │   └── cuboSolido.png  # Tile 64x64 (Bloco Sólido Normal - Camada 1)
-│       └── Pierro/
-│           └── Personagem.png  # Sprite 64x64 do CharacterBody2D
+│       ├── Pierro/
+│       │   └── Personagem.png  # Sprite 64x64 do CharacterBody2D
+│       └── Sylvia.png          # Sprite da NPC interativa Sylvia
 │
 ├── scenes/                     # Cenas do jogo (.tscn)
 │   ├── entities/               # Personagens, inimigos, objetos interativos
+│   │   └── sylvia.tscn         # Cena da NPC interativa Sylvia
 │   ├── levels/                 # Fases e mapas
 │   ├── ui/                     # Telas, menus e HUD
-│   └── main.tscn               # Cena principal (Camera2D, CameraSystem, TileMap, CharacterBody2D, CanvasLayer/ProgressBar)
+│   ├── sylvia.gd               # Script de interação e diálogo da NPC Sylvia
+│   └── main.tscn               # Cena principal (Camera2D, CameraSystem, TileMap, CharacterBody2D, Sylvia, CanvasLayer/ProgressBar)
 │
 ├── scripts/                    # Código-fonte GDScript (.gd)
 │   ├── systems/                # Todos os Sistemas do jogo (Globais, Cenas e Entidades)
@@ -379,8 +416,10 @@ Maker_Games/
 │   │   └── player_movement.gd  # Sistema de status e movimento físico do CharacterBody2D
 │   └── main.gd                 # Controlador da cena raiz
 │
-└── resources/                  # Recursos customizados (.tres)
+└── resources/                  # Recursos customizados (.tres / .dch / .dtl)
+    └── dialogues/              # Personagens (pierro.dch, sylvia.dch), timelines (intro.dtl) e estilos do Dialogic
 ```
+
 
 ---
 
