@@ -52,6 +52,8 @@ func _ready() -> void:
 	volume_slider.min_value = 0.0
 	volume_slider.max_value = 1.0
 	volume_slider.step = 0.01
+	
+	
 
 	if AudioServer.is_bus_mute(_master_bus_idx):
 		volume_slider.value = 0.0
