@@ -130,9 +130,15 @@ func _unhandled_input(event:InputEvent) -> void:
 		handle_input()
 
 
-## Input is used for all mouse based inputs.
-## If any DialogicInputNode is present this won't do anything (because that node handles MouseInput then).
+## Input is used for all mouse based inputs and any-key dialogue advance.
+## If any DialogicInputNode is present this won't do anything for mouse (because that node handles MouseInput then).
 func _input(event:InputEvent) -> void:
+	if dialogic.current_timeline != null and dialogic.current_state != dialogic.States.AWAITING_CHOICE:
+		if event is InputEventKey and event.pressed and not event.echo and event.keycode != KEY_ESCAPE:
+			input_was_mouse_input = false
+			get_viewport().set_input_as_handled()
+			handle_input()
+			return
 	if is_input_pressed(event):
 		if not event is InputEventMouse:
 			return
@@ -144,14 +150,26 @@ func _input(event:InputEvent) -> void:
 
 ## Used to quickly check whether the event is the input action that is setup.
 func is_input_pressed(event: InputEvent, exact := false) -> bool:
+	if dialogic.current_timeline != null:
+		if event is InputEventKey and event.pressed and not event.echo and event.keycode != KEY_ESCAPE:
+			return true
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			return true
 	var action: String = ProjectSettings.get_setting(_SETTING_INPUT_ACTION, _SETTING_INPUT_ACTION_DEFAULT)
-	return (event is InputEventAction and event.action == action) or Input.is_action_just_pressed(action, exact)
+	if InputMap.has_action(action):
+		return (event is InputEventAction and event.action == action) or Input.is_action_just_pressed(action, exact)
+	return false
 
 
 ## This is called from the `_gui_input` of the InputCatcher and DialogText nodes.
 ## Calls [method handle_input].
 func handle_node_gui_input(event:InputEvent) -> void:
-	if Input.is_action_just_pressed(ProjectSettings.get_setting(_SETTING_INPUT_ACTION, _SETTING_INPUT_ACTION_DEFAULT)):
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		input_was_mouse_input = true
+		handle_input()
+		return
+	var action: String = ProjectSettings.get_setting(_SETTING_INPUT_ACTION, _SETTING_INPUT_ACTION_DEFAULT)
+	if InputMap.has_action(action) and Input.is_action_just_pressed(action):
 		if event is InputEventMouseButton and event.pressed:
 			input_was_mouse_input = true
 			handle_input()

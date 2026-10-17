@@ -90,6 +90,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		pressed_e = true
 
 	if pressed_e:
+		get_viewport().set_input_as_handled()
 		_start_interaction()
 
 
@@ -107,8 +108,9 @@ func _start_interaction() -> void:
 	if prompt_label != null:
 		prompt_label.visible = false
 
-	# Inicia a timeline no Dialogic
+	# Inicia a timeline no Dialogic e bloqueia o input por 0.2s para o 'E' inicial não pular a 1ª fala
 	Dialogic.start(timeline_name)
+	Dialogic.Inputs.block_input(0.2)
 
 
 ## Chamado quando o jogador entra no raio da Sylvia
