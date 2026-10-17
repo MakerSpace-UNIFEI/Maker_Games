@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" uid="uid://d1g0g7k5y2syl" path="res://scenes/entities/sylvia.tscn" id="8_sylvia"]
 [ext_resource type="Texture2D" uid="uid://d2vgy2hcskxgr" path="res://assets/sprites/Pierro/barra de vida_under.png" id="9_barra_under"]
 [ext_resource type="Texture2D" uid="uid://cewqtgocc3uhb" path="res://assets/sprites/Pierro/vidaProgress.png" id="10_choun"]
+[ext_resource type="PackedScene" uid="uid://t2tkpvrxuy0n" path="res://scenes/player/sword.tscn" id="11_sword"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_jyhfs"]
 texture = ExtResource("3_sugp2")
@@ -68,6 +69,9 @@ texture = ExtResource("4_jyhfs")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D" unique_id=934763692]
 position = Vector2(-24, 722)
 shape = SubResource("RectangleShape2D_player")
+
+[node name="sword" parent="CharacterBody2D" instance=ExtResource("11_sword")]
+position = Vector2(-24, 722)
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1837725128 node_paths=PackedStringArray("health_bar", "health_label", "player")]
 script = ExtResource("7_health_bar_ui")

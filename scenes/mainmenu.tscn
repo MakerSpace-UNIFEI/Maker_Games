@@ -1,0 +1,339 @@
+[gd_scene format=3 uid="uid://dc2u27voru2ru"]
+
+[ext_resource type="Script" uid="uid://ccl7joscyw80f" path="res://scenes/mainmenu.gd" id="1_natt5"]
+[ext_resource type="FontFile" uid="uid://cfe353q7a353c" path="res://assets/fonts/Pixelify_Sans/static/PixelifySans-Bold.ttf" id="2_r3g3c"]
+[ext_resource type="VideoStream" uid="uid://jih3wv1e7fry" path="res://assets/cutscene.ogv" id="3_r3g3c"]
+[ext_resource type="FontFile" uid="uid://ta32vdwuxuw6" path="res://assets/fonts/Pixelify_Sans/static/PixelifySans-SemiBold.ttf" id="4_semibold"]
+[ext_resource type="FontFile" uid="uid://bmhlx4gkbd0xt" path="res://assets/fonts/Pixelify_Sans/static/PixelifySans-Medium.ttf" id="5_medium"]
+[ext_resource type="Texture2D" uid="uid://cwihnvalroc4h" path="res://assets/sprites/Pierro/Personagem.png" id="6_pierro"]
+[ext_resource type="Texture2D" uid="uid://m4ohomhlsymc" path="res://assets/sprites/Sylvia.png" id="7_sylvia"]
+
+[sub_resource type="Gradient" id="Gradient_bg"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(0.18, 0.11, 0.25, 1, 0.1, 0.07, 0.16, 1, 0.04, 0.03, 0.07, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_bg"]
+gradient = SubResource("Gradient_bg")
+width = 1920
+height = 1080
+fill = 1
+fill_from = Vector2(0.5, 0.45)
+fill_to = Vector2(0.9, 0.9)
+
+[sub_resource type="LabelSettings" id="LabelSettings_title"]
+font = ExtResource("2_r3g3c")
+font_size = 110
+font_color = Color(0.98, 0.9, 0.7, 1)
+outline_size = 16
+outline_color = Color(0.08, 0.05, 0.12, 1)
+shadow_size = 14
+shadow_color = Color(0, 0, 0, 0.75)
+shadow_offset = Vector2(0, 6)
+
+[sub_resource type="LabelSettings" id="LabelSettings_subtitle"]
+font = ExtResource("4_semibold")
+font_size = 28
+font_color = Color(0.85, 0.75, 0.6, 0.9)
+outline_size = 8
+outline_color = Color(0.06, 0.04, 0.08, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
+content_margin_left = 24.0
+content_margin_top = 14.0
+content_margin_right = 24.0
+content_margin_bottom = 14.0
+bg_color = Color(0.16, 0.12, 0.22, 0.92)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.65, 0.52, 0.35, 0.9)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_pressed"]
+content_margin_left = 24.0
+content_margin_top = 14.0
+content_margin_right = 24.0
+content_margin_bottom = 14.0
+bg_color = Color(0.09, 0.07, 0.13, 0.98)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.85, 0.7, 0.35, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
+content_margin_left = 24.0
+content_margin_top = 14.0
+content_margin_right = 24.0
+content_margin_bottom = 14.0
+bg_color = Color(0.28, 0.2, 0.38, 0.96)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.85, 0.45, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(1, 0.85, 0.4, 0.3)
+shadow_size = 10
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_focus"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 44.0
+content_margin_top = 36.0
+content_margin_right = 44.0
+content_margin_bottom = 36.0
+bg_color = Color(0.11, 0.08, 0.16, 0.97)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.75, 0.6, 0.38, 0.95)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_color = Color(0, 0, 0, 0.8)
+shadow_size = 24
+
+[sub_resource type="LabelSettings" id="LabelSettings_panel_title"]
+font = ExtResource("2_r3g3c")
+font_size = 36
+font_color = Color(1, 0.88, 0.6, 1)
+outline_size = 8
+outline_color = Color(0.08, 0.05, 0.12, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_volume"]
+font = ExtResource("5_medium")
+font_size = 24
+font_color = Color(0.92, 0.9, 0.85, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_skip"]
+font = ExtResource("5_medium")
+font_size = 22
+font_color = Color(1, 1, 1, 0.65)
+outline_size = 4
+outline_color = Color(0, 0, 0, 0.8)
+
+[node name="Control" type="Control" unique_id=1471401868]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_natt5")
+
+[node name="Background" type="TextureRect" parent="." unique_id=809216480]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("GradientTexture2D_bg")
+expand_mode = 1
+
+[node name="CharPierro" type="TextureRect" parent="." unique_id=1029384756]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 120.0
+offset_top = -120.0
+offset_right = 340.0
+offset_bottom = 180.0
+grow_vertical = 2
+texture = ExtResource("6_pierro")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CharSylvia" type="TextureRect" parent="." unique_id=2039485761]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -340.0
+offset_top = -120.0
+offset_right = -120.0
+offset_bottom = 180.0
+grow_horizontal = 0
+grow_vertical = 2
+texture = ExtResource("7_sylvia")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HeaderContainer" type="VBoxContainer" parent="." unique_id=304958671]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -800.0
+offset_top = 70.0
+offset_right = 800.0
+offset_bottom = 260.0
+grow_horizontal = 2
+theme_override_constants/separation = 8
+
+[node name="TitleLabel" type="Label" parent="HeaderContainer" unique_id=790731688]
+layout_mode = 2
+text = "Titulo do Jogo"
+label_settings = SubResource("LabelSettings_title")
+horizontal_alignment = 1
+
+[node name="SubTitleLabel" type="Label" parent="HeaderContainer" unique_id=405968712]
+layout_mode = 2
+text = "— Uma Jornada Pelos Ecos da Catedral —"
+label_settings = SubResource("LabelSettings_subtitle")
+horizontal_alignment = 1
+
+[node name="MenuContainer" type="VBoxContainer" parent="." unique_id=748072123]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = 30.0
+offset_right = 200.0
+offset_bottom = 280.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 18
+
+[node name="BtnStart" type="Button" parent="MenuContainer" unique_id=137855101]
+custom_minimum_size = Vector2(400, 64)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_semibold")
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+text = "JOGAR"
+
+[node name="BtnSettings" type="Button" parent="MenuContainer" unique_id=997940934]
+custom_minimum_size = Vector2(400, 64)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_semibold")
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+text = "CONFIGURAÇÕES"
+
+[node name="BtnQuit" type="Button" parent="MenuContainer" unique_id=1614317789]
+custom_minimum_size = Vector2(400, 64)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_semibold")
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+text = "SAIR"
+
+[node name="SettingsPanel" type="PanelContainer" parent="." unique_id=218005279]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -280.0
+offset_top = -160.0
+offset_right = 280.0
+offset_bottom = 160.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="SettingsPanel" unique_id=1956534545]
+layout_mode = 2
+theme_override_constants/separation = 22
+
+[node name="PanelTitle" type="Label" parent="SettingsPanel/VBoxContainer" unique_id=1501428190]
+layout_mode = 2
+text = "CONFIGURAÇÕES DE ÁUDIO"
+label_settings = SubResource("LabelSettings_panel_title")
+horizontal_alignment = 1
+
+[node name="VolumeLabel" type="Label" parent="SettingsPanel/VBoxContainer" unique_id=892374182]
+layout_mode = 2
+text = "Volume Geral: 100%"
+label_settings = SubResource("LabelSettings_volume")
+horizontal_alignment = 1
+
+[node name="MasterVolumeSlider" type="HSlider" parent="SettingsPanel/VBoxContainer" unique_id=1212110385]
+custom_minimum_size = Vector2(400, 36)
+layout_mode = 2
+size_flags_horizontal = 4
+max_value = 1.0
+step = 0.01
+value = 1.0
+
+[node name="BtnBackSettings" type="Button" parent="SettingsPanel/VBoxContainer" unique_id=1584921325]
+custom_minimum_size = Vector2(300, 56)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_fonts/font = ExtResource("4_semibold")
+theme_override_font_sizes/font_size = 26
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+text = "VOLTAR AO MENU"
+
+[node name="CutsceneContainer" type="ColorRect" parent="." unique_id=506978124]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="CutscenePlayer" type="VideoStreamPlayer" parent="CutsceneContainer" unique_id=1177397695]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+stream = ExtResource("3_r3g3c")
+expand = true
+
+[node name="SkipLabel" type="Label" parent="CutsceneContainer" unique_id=987654321]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -460.0
+offset_top = -65.0
+offset_right = -40.0
+offset_bottom = -25.0
+grow_horizontal = 0
+grow_vertical = 0
+text = "Pressione [ESPAÇO] ou [ESC] para pular"
+label_settings = SubResource("LabelSettings_skip")
+horizontal_alignment = 2
+vertical_alignment = 1

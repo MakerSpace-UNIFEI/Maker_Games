@@ -43,6 +43,17 @@ Projeto de desenvolvimento de jogos em **Godot Engine 4 (GDScript)** utilizando 
 6. **Sistema de Diálogos Dialogic 2 e NPC Interativa Sylvia (`scenes/sylvia.gd` e `resources/dialogues/`):**
    - Integrado o plugin **Dialogic 2** (`addons/dialogic/`) com personagens `pierro.dch` e `sylvia.dch`, timeline `intro.dtl` e estilo `style_default.tres`.
    - Adicionada a NPC **`Sylvia`** (`scenes/entities/sylvia.tscn` e `scenes/sylvia.gd`) na cena principal, com detecção de proximidade via `Area2D`, dica visual flutuante `"[E] Conversar"`, início de diálogo pela tecla **`E`** e bloqueio/desbloqueio automático da movimentação do jogador durante as falas.
+7. **Unificação dos Branches Danilo e Guilherme na `main` (Menu, Cutscene, Catedral e Combate):**
+   - **Menu Principal e Cutscene (`scenes/mainmenu.tscn`, `scenes/mainmenu.gd` e `assets/cutscene.ogv`):**
+     - Criado menu inicial com opções de iniciar jogo e configurações, além de reprodução da cutscene inicial via `VideoStreamPlayer` antes da transição de fase.
+     - Definido como ponto de partida oficial do jogo (`run/main_scene="res://scenes/mainmenu.tscn"`).
+   - **Cenário da Catedral e Progressão de Fases (`scenes/catedral.tscn`, `scenes/caytil.gd`, `scenes/objects/teleport_block.tscn`):**
+     - Integrada a fase da Catedral (`catedral.tscn`) com blocos de colisão, iluminação e o NPC **`Caytil`** (`scenes/caytil.gd`) com detecção de proximidade e timeline `firstcaytil.dtl` e `intfirstrun.dtl` via Dialogic 2.
+     - Implementado o **`TeleportBlock`** (`scripts/teleport_block.gd`), permitindo transições suaves entre fases (Catedral ↔ Floresta/Main) com efeito fade-in / fade-out automático no **`SceneSystem`** (`scripts/systems/scene_system.gd`).
+   - **Sistema de Combate Integrado ao Protagonista (`PlayerMovement`, `Sword` e `Arrow`):**
+     - **Espada Corpo a Corpo:** Nó filho `sword` (`scenes/player/sword.tscn`, `scripts/player/sword.gd`) com hitbox dinâmica e ataque disparado pelo Botão Esquerdo do Mouse (LMB) ou Botão X do controle.
+     - **Arco e Flecha à Distância:** Disparo de projéteis (`scenes/player/arrow.tscn`, `scripts/player/arrow.gd`) com cooldown configurável (`arrow_cooldown`), detecção de colisão e disparo no Botão Direito do Mouse (RMB) ou Botão B do controle.
+     - **Compatibilidade de Dano:** Método `take_damage(amount, hit_position)` no protagonista e entidades agora suporta chamadas flexíveis com 1 ou 2 parâmetros.
 
 ---
 
@@ -54,15 +65,19 @@ Todo o código do projeto é separado em **Sistemas** independentes que se comun
    - **`Dialogic`** (`addons/dialogic/Core/DialogicGameHandler.gd`): Gerenciador do sistema de diálogos, timelines, variáveis narrativas e caixas de texto.
    - **`EventBus`** (`scripts/systems/event_bus.gd`): Barramento central de sinais (*Signals*). Permite que qualquer sistema avise os demais sobre eventos do jogo sem acoplamento direto.
    - **`GameManager`** (`scripts/systems/game_manager.gd`): Controla o estado macro do jogo (`MENU`, `PLAYING`, `PAUSED`, `GAME_OVER`) e os dados globais da sessão (como pontuação).
-   - **`SceneSystem`** (`scripts/systems/scene_system.gd`): Gerencia a transição e recarregamento seguro de cenas e fases.
+   - **`SceneSystem`** (`scripts/systems/scene_system.gd`): Gerencia a transição e recarregamento seguro de cenas e fases, com animação suave de transição (Fade In / Fade Out).
    - **`AudioSystem`** (`scripts/systems/audio_system.gd`): Gerencia a reprodução de música de fundo (BGM) e pool de efeitos sonoros (SFX).
 
-2. **Sistemas de Cena e Entidades (`scripts/systems/` e `scenes/`):**
+2. **Sistemas de Cena e Entidades (`scripts/systems/`, `scenes/` e `scenes/player/`):**
    - **`BaseSystem`** (`scripts/systems/base_system.gd`): Classe base para sistemas anexados a cenas ou entidades. Fornece controle padronizado de ativação (`is_active`), referência à entidade dona (`owner_entity`) e ciclo de vida.
    - **`CameraSystem`** (`scripts/systems/camera_system.gd`): Sistema que define e controla a **Câmera Principal (`Camera2D`)** da Viewport **1920x1080** (`enabled = true` e `make_current()`), seguindo automaticamente o personagem (`follow_target`) a cada frame de física com suporte a `target_offset` e suavização.
-   - **`PlayerMovement`** (`scripts/systems/player_movement.gd`): Sistema anexado ao `CharacterBody2D` que centraliza os **Status do Protagonista** (`max_health`, `current_health`, `speed`, `jump_height`) e controla a movimentação física (Esquerda/Direita com `A`/`D` ou Setas, pulo variável com clique simples de 450 e sustentação até 2x a altura ao segurar, gravidade, aceleração, atrito, travessia e assistência de subida em plataformas *One-Way*), congelando o movimento durante diálogos do `Dialogic` e registrando-se automaticamente como alvo da câmera via `EventBus.camera_target_changed`.
+   - **`PlayerMovement`** (`scripts/systems/player_movement.gd`): Sistema anexado ao `CharacterBody2D` que centraliza os **Status do Protagonista** (`max_health`, `current_health`, `speed`, `jump_height`), **Combate** (ataque com espada e disparo de flechas), e controla a movimentação física (plataforma com pulo variável, assistência One-Way, travamento durante diálogos e direção `facing`).
+   - **`Sword`** (`scripts/player/sword.gd`): Sistema de espada filho do protagonista que gerencia hitbox, estado de ataque (`attacking`) e animação de golpe sincronizada com o giro (`facing`).
+   - **`Arrow`** (`scripts/player/arrow.gd`): Entidade projétil disparada pelo arco do jogador (`shoot_arrow()`) que viaja em linha reta e causa dano via `take_damage()` ao atingir alvos.
    - **`HealthBarUI`** (`scripts/systems/health_bar_ui.gd`): Sistema anexado ao `CanvasLayer` que mantém a HUD acompanhando a câmera e sincroniza a `ProgressBar` vermelha e o `HealthLabel` (`100/100`) com a vida atual e máxima do protagonista via `EventBus.entity_health_changed`.
-   - **`Sylvia`** (`scenes/sylvia.gd`): Entidade NPC interativa (`CharacterBody2D`) que detecta a aproximação do jogador (`InteractionArea`), exibe a dica `"[E] Conversar"` e dispara a timeline do `Dialogic` ao pressionar `E`.
+   - **`TeleportBlock`** (`scripts/teleport_block.gd`): Objeto de gatilho (`Area2D`) que detecta o jogador e aciona a troca de cena suave via `SceneSystem.change_scene()`.
+   - **`Sylvia`** (`scenes/sylvia.gd`) / **`Caytil`** (`scenes/caytil.gd`): Entidades NPC interativas (`CharacterBody2D`) que detectam a aproximação do jogador (`Area2D`), exibem dica `[E]` e disparam suas respectivas timelines do `Dialogic`.
+   - **`MainMenu`** (`scenes/mainmenu.gd`): Interface inicial de controle do jogo e exibição da cutscene de introdução em vídeo.
 
 ### Fluxo de Comunicação entre Sistemas
 
@@ -104,6 +119,14 @@ classDiagram
 	}
 
 	class Node2D {
+		<<Godot>>
+	}
+
+	class Control {
+		<<Godot>>
+	}
+
+	class Area2D {
 		<<Godot>>
 	}
 
@@ -248,6 +271,11 @@ classDiagram
 		+float speed
 		+float jump_height
 		+float invulnerability_duration
+		+float attack_speed
+		+float arrow_cooldown
+		+PackedScene arrow_scene
+		+int facing
+		+Node2D sword
 		+TileMap tilemap
 		+float acceleration
 		+float friction
@@ -277,6 +305,7 @@ classDiagram
 		-bool _is_jumping
 		-bool _is_dead
 		-float _invulnerability_timer
+		-float _arrow_timer
 		-float _coyote_timer
 		-float _jump_buffer_timer
 		-float _drop_through_timer
@@ -284,13 +313,14 @@ classDiagram
 		-float _default_gravity
 		+_ready() void
 		+_physics_process(delta: float) void
-		+take_damage(amount: int) bool
+		+take_damage(amount: int, hit_position: Vector2) bool
 		+heal(amount: int) void
 		+set_max_health(new_max_health: int, heal_to_full: bool) void
 		+set_move_speed(new_speed: float) void
 		+set_jump_height(new_jump_height: float) void
 		+reset_stats() void
 		+is_alive() bool
+		+shoot_arrow() void
 		-_die() void
 		-_on_dialogue_started() void
 		-_on_dialogue_ended() void
@@ -306,6 +336,53 @@ classDiagram
 		-_process_topdown_movement(delta: float) void
 		-_update_sprite_direction(direction_x: float) void
 		-_setup_input_actions() void
+	}
+
+	class MainMenu {
+		<<Control Scene Root>>
+		+String cathedral_scene
+		+_ready() void
+		-_on_btn_start_pressed() void
+		-_start_cathedral_gameplay() void
+		-_on_volume_changed(value: float) void
+	}
+
+	class TeleportBlock {
+		<<Area2D Interactive>>
+		+String target_scene
+		+Vector2 target_position
+		+_ready() void
+		-_on_body_entered(body: Node2D) void
+	}
+
+	class Caytil {
+		<<NPC CharacterBody2D>>
+		+bool active
+		+bool is_dialogue_active
+		+_ready() void
+		+_process(delta: float) void
+		-_on_area_2d_body_entered(body: Node2D) void
+		-_on_area_2d_body_exited(body: Node2D) void
+	}
+
+	class Sword {
+		<<Node2D Combat System>>
+		+int damage
+		+bool attacking
+		+_ready() void
+		+attack(facing: int, attack_speed: float) void
+		-_on_hit(body: Node) void
+	}
+
+	class Arrow {
+		<<Area2D Projectile>>
+		+float speed
+		+int damage
+		+Vector2 direction
+		+Node owner_body
+		+_ready() void
+		+_physics_process(delta: float) void
+		-_on_body_entered(body: Node) void
 	}
 
 	class Main {
@@ -326,8 +403,13 @@ classDiagram
 	Node <|-- BaseSystem
 	BaseSystem <|-- CameraSystem
 	Node2D <|-- Main
+	Control <|-- MainMenu
 	CharacterBody2D <|-- PlayerMovement
 	CharacterBody2D <|-- Sylvia
+	CharacterBody2D <|-- Caytil
+	Area2D <|-- TeleportBlock
+	Node2D <|-- Sword
+	Area2D <|-- Arrow
 	CanvasLayer <|-- HealthBarUI
 
 	Main *-- CameraSystem : contém
@@ -335,9 +417,14 @@ classDiagram
 	Main *-- PlayerMovement : contém
 	Main *-- HealthBarUI : contém
 	Main *-- Sylvia : contém
+	PlayerMovement *-- Sword : contém
+	PlayerMovement ..> Arrow : dispara
 	CameraSystem --> PlayerMovement : segue (follow_target)
 	HealthBarUI --> PlayerMovement : monitora vida
 	Sylvia ..> PlayerMovement : detecta proximidade
+	Caytil ..> PlayerMovement : detecta proximidade
+	TeleportBlock ..> PlayerMovement : detecta passagem
+	TeleportBlock ..> SceneSystem : requisita troca de cena
 	PlayerMovement ..> TileMap : colide com
 	PlayerMovement ..> EventBus : emite sinais de vida/movimento
 	HealthBarUI ..> EventBus : escuta entity_health_changed
@@ -358,14 +445,17 @@ Todos os scripts do projeto possuem marcações `# [ONDE MODIFICAR]` nos pontos 
 | O que você precisa fazer? | Arquivo | Onde modificar no código |
 | :--- | :--- | :--- |
 | **Modificar os Status do Protagonista (Vida, Velocidade, Altura do Pulo)** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) | No grupo `@export_group("Status do Protagonista")` logo no topo do arquivo (`max_health`, `current_health`, `speed`, `jump_height`) ou no Inspector do `CharacterBody2D`. |
+| **Configurar o Combate (Velocidade do Golpe de Espada, Recarga e Dano de Flecha)** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) / [`scripts/player/sword.gd`](scripts/player/sword.gd) / [`scripts/player/arrow.gd`](scripts/player/arrow.gd) | No grupo `@export_group("Combate")` em `player_movement.gd` (`attack_speed`, `arrow_cooldown`) e nas variáveis `@export var damage` em `sword.gd` e `arrow.gd`. |
 | **Customizar a Barra de Vida (Cor, Formato do Texto `100/100`, Posição)** | [`scripts/systems/health_bar_ui.gd`](scripts/systems/health_bar_ui.gd) | Ajuste `@export` (`fill_color`, `background_color`) no Inspector do `CanvasLayer` ou edite `update_health_bar()`. |
-| **Alterar o diálogo da NPC Sylvia ou a timeline do Dialogic** | [`scenes/sylvia.gd`](scenes/sylvia.gd) / [`resources/dialogues/timelines/intro.dtl`](resources/dialogues/timelines/intro.dtl) | Altere `@export var timeline_name` em `sylvia.gd` ou edite as falas em `intro.dtl`. |
+| **Alterar diálogos de NPCs (Sylvia ou Caytil) e timelines do Dialogic** | [`scenes/sylvia.gd`](scenes/sylvia.gd) / [`scenes/caytil.gd`](scenes/caytil.gd) / [`resources/dialogues/timelines/`](resources/dialogues/timelines/) | Edite `timeline_name` nas NPCs ou modifique os diálogos em `intro.dtl`, `firstcaytil.dtl` e `intfirstrun.dtl`. |
+| **Configurar Portais de Teletransporte entre Fases** | [`scripts/teleport_block.gd`](scripts/teleport_block.gd) / [`scenes/objects/teleport_block.tscn`](scenes/objects/teleport_block.tscn) | Altere `@export var target_scene` e `target_position` no Inspector da instância do bloco de teletransporte. |
 | **Ajustar física de movimento, coyote time ou gravidade do Personagem** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) | Ajuste `@export` (`acceleration`, `friction`, `jump_hold_gravity_scale`, `coyote_time`, `jump_buffer_time`, `fall_gravity_scale`, `max_fall_speed`) no Inspector. |
 | **Ajustar assistência/impulso ao subir na plataforma cubo (One-Way)** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) | Ajuste `@export` (`platform_boost_threshold`, `platform_boost_impulse`, `enable_platform_boost`, `one_way_source_id`) no Inspector. |
 | **Configurar a Câmera Seguidora** (alvo, offset, zoom, suavização) | [`scripts/systems/camera_system.gd`](scripts/systems/camera_system.gd) | Ajuste `@export` (`follow_target`, `target_offset`, `smoothing_speed`) no Inspector ou edite `physics_process_system()`. |
 | **Criar um novo sinal global** (ex: item coletado, boss derrotado) | [`scripts/systems/event_bus.gd`](scripts/systems/event_bus.gd) | Adicione `signal nome_do_sinal` na seção correspondente ao sistema. |
 | **Adicionar estados do jogo** (ex: `SHOP`, `CUTSCENE`) ou dados globais | [`scripts/systems/game_manager.gd`](scripts/systems/game_manager.gd) | Edite o `enum GameState` ou a seção `VARIÁVEIS DE ESTADO E DADOS GLOBAIS`. |
-| **Cadastrar uma nova fase/cena** ou colocar efeito de transição (Fade) | [`scripts/systems/scene_system.gd`](scripts/systems/scene_system.gd) | Adicione a constante em `CAMINHOS DE CENAS REGISTRADAS` ou edite `_deferred_change_scene()`. |
+| **Cadastrar uma nova fase/cena** ou customizar efeito de transição (Fade) | [`scripts/systems/scene_system.gd`](scripts/systems/scene_system.gd) | Adicione a constante em `CAMINHOS DE CENAS REGISTRADAS` ou customize `change_scene()`. |
+| **Ajustar Menu Principal, Cutscene ou volume Master** | [`scenes/mainmenu.gd`](scenes/mainmenu.gd) / [`scenes/mainmenu.tscn`](scenes/mainmenu.tscn) | Edite `cathedral_scene`, conectores de botões ou a rota do vídeo `assets/cutscene.ogv`. |
 | **Tocar músicas/SFX ou alterar canais de áudio** | [`scripts/systems/audio_system.gd`](scripts/systems/audio_system.gd) | Ajuste `MAX_SFX_PLAYERS`, `MUSIC_BUS`/`SFX_BUS` ou chame `play_music()` / `play_sfx()`. |
 | **Criar um novo Sistema Modular** (ex: Vida, Ataque, Inventário) | [`scripts/systems/base_system.gd`](scripts/systems/base_system.gd) | Crie um novo script em `scripts/systems/` com `extends BaseSystem` e sobrescreva `_on_system_ready()` e `physics_process_system(delta)`. |
 | **Alterar o comportamento inicial ou tecla de Pause** | [`scripts/main.gd`](scripts/main.gd) | Edite `_ready()` ou `_unhandled_input()` na cena principal. |
@@ -378,7 +468,7 @@ Todos os scripts do projeto possuem marcações `# [ONDE MODIFICAR]` nos pontos 
 Maker_Games/
 ├── .gitattributes              # Normalização de finais de linha e binários Git
 ├── .gitignore                  # Ignora .godot/, builds e arquivos temporários
-├── project.godot               # Configuração principal (1920x1080, Plugins e Autoloads)
+├── project.godot               # Configuração principal (1920x1080, Plugins, Autoloads e Main Scene)
 ├── icon.svg                    # Ícone padrão do projeto
 ├── README.md                   # Documentação de arquitetura e UML
 ├── TUTORIAL_DIALOGIC_NPC.txt   # Guia passo a passo do Dialogic 2 e NPC interativa
@@ -392,38 +482,58 @@ Maker_Games/
 │   ├── audio/
 │   │   ├── music/              # Trilhas sonoras (.ogg / .wav)
 │   │   └── sfx/                # Efeitos sonoros
+│   ├── cutscene.ogv            # Vídeo da cutscene de introdução do jogo
 │   ├── fonts/                  # Tipografias (.ttf / .otf)
 │   └── sprites/                # Texturas, atlas e sprites 2D organizados por tema
+│       ├── arrow.png           # Projétil de flecha do arco
+│       ├── Caytil.png          # Sprite do NPC Caytil
+│       ├── Sprite-0001.png     # Sprite de animação do ataque da espada
 │       ├── Catedral/           # Sprites do cenário da Catedral (Corredor/, SalaoP/)
 │       ├── Floresta/
 │       │   ├── cubo.png        # Tile 64x64 (Plataforma One-Way - Camada 2)
 │       │   └── cuboSolido.png  # Tile 64x64 (Bloco Sólido Normal - Camada 1)
 │       ├── Pierro/
-│       │   └── Personagem.png  # Sprite 64x64 do CharacterBody2D
+│       │   ├── Personagem.png  # Sprite 64x64 do CharacterBody2D
+│       │   ├── barra de vida_under.png
+│       │   ├── barra de vida_fill.png
+│       │   └── health_bar_under.png
 │       └── Sylvia.png          # Sprite da NPC interativa Sylvia
 │
 ├── scenes/                     # Cenas do jogo (.tscn)
 │   ├── entities/               # Personagens, inimigos, objetos interativos
 │   │   └── sylvia.tscn         # Cena da NPC interativa Sylvia
 │   ├── levels/                 # Fases e mapas
+│   ├── objects/
+│   │   └── teleport_block.tscn # Bloco interativo de transição de fase
+│   ├── player/
+│   │   ├── arrow.tscn          # Cena da flecha (projétil)
+│   │   └── sword.tscn          # Cena da espada do protagonista
 │   ├── ui/                     # Telas, menus e HUD
+│   ├── catedral.tscn           # Fase da Catedral (com Caytil e portais)
+│   ├── caytil.gd               # Script de diálogo do NPC Caytil
+│   ├── mainmenu.gd             # Script controlador do Menu Principal e Cutscene
+│   ├── mainmenu.tscn           # Cena do Menu Principal (ponto de partida do jogo)
 │   ├── sylvia.gd               # Script de interação e diálogo da NPC Sylvia
-│   └── main.tscn               # Cena principal (Camera2D, CameraSystem, TileMap, CharacterBody2D, Sylvia, CanvasLayer/ProgressBar)
+│   └── main.tscn               # Cena principal / Floresta (Player, Sylvia, HUD, TileMap)
 │
 ├── scripts/                    # Código-fonte GDScript (.gd)
+│   ├── player/                 # Scripts específicos de mecânicas do protagonista
+│   │   ├── arrow.gd            # Comportamento do projétil da flecha
+│   │   └── sword.gd            # Animação e hitbox do ataque de espada
 │   ├── systems/                # Todos os Sistemas do jogo (Globais, Cenas e Entidades)
 │   │   ├── event_bus.gd        # Sistema de comunicação por sinais (Autoload)
 │   │   ├── game_manager.gd     # Sistema de estado da partida (Autoload)
-│   │   ├── scene_system.gd     # Sistema de troca de cenas (Autoload)
+│   │   ├── scene_system.gd     # Sistema de troca suave de cenas com Fade (Autoload)
 │   │   ├── audio_system.gd     # Sistema de música e SFX (Autoload)
 │   │   ├── base_system.gd      # Classe base para sistemas modulares
 │   │   ├── camera_system.gd    # Sistema controlador da Câmera Principal 2D
 │   │   ├── health_bar_ui.gd    # Sistema de HUD da barra de vida (CanvasLayer + ProgressBar)
-│   │   └── player_movement.gd  # Sistema de status e movimento físico do CharacterBody2D
+│   │   └── player_movement.gd  # Sistema de movimentação, pulo e combate do protagonista
+│   ├── teleport_block.gd       # Script do portal de troca de fases
 │   └── main.gd                 # Controlador da cena raiz
 │
 └── resources/                  # Recursos customizados (.tres / .dch / .dtl)
-	└── dialogues/              # Personagens (pierro.dch, sylvia.dch), timelines (intro.dtl) e estilos do Dialogic
+    └── dialogues/              # Personagens (pierro, sylvia, caytil) e timelines (intro, firstcaytil, intfirstrun)
 ```
 
 

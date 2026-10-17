@@ -59,6 +59,8 @@ const ACTION_RIGHT: StringName = &"move_right"
 const ACTION_UP: StringName = &"move_up"
 const ACTION_DOWN: StringName = &"move_down"
 const ACTION_JUMP: StringName = &"jump"
+const ACTION_ATTACK: StringName = &"attack"
+const ACTION_ARROW: StringName = &"arrow"
 
 
 # =============================================================================
@@ -170,6 +172,16 @@ const ACTION_JUMP: StringName = &"jump"
 ## Tempo de recarga (s) para evitar disparos repetidos no mesmo salto.
 @export var platform_boost_cooldown: float = 0.3
 
+@export_group("Combate")
+## Velocidade de animação do ataque com a espada (1.0 = padrão, 2.0 = dobro).
+@export var attack_speed: float = 1.0
+
+## Tempo de recarga entre disparos de flecha (em segundos).
+@export var arrow_cooldown: float = 0.4
+
+## Cena da flecha disparada pelo arco.
+@export var arrow_scene: PackedScene = preload("res://scenes/player/arrow.tscn")
+
 
 # =============================================================================
 # VARIÁVEIS INTERNAS
@@ -215,6 +227,15 @@ var _platform_boost_timer: float = 0.0
 
 ## Indica se o jogador está com movimentação travada por diálogo.
 var is_dialogue_active: bool = false
+
+## Direção horizontal em que o personagem está olhando (-1 = esquerda, 1 = direita).
+var facing: int = 1
+
+## Tempo restante de recarga entre disparos de flecha.
+var _arrow_timer: float = 0.0
+
+## Referência opcional à espada filha do CharacterBody2D.
+@onready var sword: Node2D = get_node_or_null("sword")
 
 
 # =============================================================================
@@ -326,9 +347,23 @@ func _process_platformer_movement(delta: float) -> void:
 	var direction_x: float = Input.get_axis(ACTION_LEFT, ACTION_RIGHT)
 	if direction_x != 0.0:
 		velocity.x = move_toward(velocity.x, direction_x * speed, acceleration * delta)
-		_update_sprite_direction(direction_x)
+		if sword == null or not ("attacking" in sword and sword.attacking):
+			facing = -1 if direction_x < 0.0 else 1
+			_update_sprite_direction(direction_x)
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, friction * delta)
+
+	# Combate: Espada
+	if Input.is_action_pressed(ACTION_ATTACK):
+		if sword != null and sword.has_method("attack"):
+			sword.attack(facing, attack_speed)
+
+	# Combate: Disparo de Arco e Flecha
+	if _arrow_timer > 0.0:
+		_arrow_timer -= delta
+	if Input.is_action_just_pressed(ACTION_ARROW) and _arrow_timer <= 0.0:
+		shoot_arrow()
+		_arrow_timer = arrow_cooldown
 
 
 ## Gravidade do frame atual, considerando pulo segurado/solto, queda e ápice.
@@ -463,6 +498,21 @@ func _process_topdown_movement(delta: float) -> void:
 		velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
 
 
+## Dispara uma flecha na direção em que o protagonista está olhando.
+func shoot_arrow() -> void:
+	if arrow_scene == null:
+		return
+	var arrow_inst := arrow_scene.instantiate() as Node2D
+	if arrow_inst == null:
+		return
+	if "direction" in arrow_inst:
+		arrow_inst.direction = Vector2(facing, 0)
+	if "owner_body" in arrow_inst:
+		arrow_inst.owner_body = self
+	arrow_inst.global_position = global_position + Vector2(20 * facing, 0)
+	get_parent().add_child(arrow_inst)
+
+
 # =============================================================================
 # GERENCIAMENTO DE STATUS DO PROTAGONISTA (VIDA, VELOCIDADE E PULO)
 # [ONDE MODIFICAR]: Adicione efeitos de dano, cura, buffs ou morte aqui.
@@ -470,7 +520,7 @@ func _process_topdown_movement(delta: float) -> void:
 
 ## Aplica dano ao protagonista, respeitando o tempo de invencibilidade (`invulnerability_duration`).
 ## Retorna `true` se o dano foi efetivamente aplicado.
-func take_damage(amount: int) -> bool:
+func take_damage(amount: int, _hit_position: Vector2 = Vector2.ZERO) -> bool:
 	if amount <= 0 or _is_dead or _invulnerability_timer > 0.0:
 		return false
 
@@ -584,6 +634,10 @@ func _setup_input_actions() -> void:
 	_register_action(ACTION_DOWN, [KEY_DOWN], [JOY_BUTTON_DPAD_DOWN], JOY_AXIS_LEFT_Y, 1.0)
 	_register_action(ACTION_JUMP, [KEY_SPACE, KEY_UP], [JOY_BUTTON_A])
 
+	# Ações de Combate (Espada: Botão Esquerdo do Mouse ou Botão X / Arco: Botão Direito ou Botão B)
+	_register_action(ACTION_ATTACK, [], [JOY_BUTTON_X], -1, 0.0, [MOUSE_BUTTON_LEFT])
+	_register_action(ACTION_ARROW, [], [JOY_BUTTON_B], -1, 0.0, [MOUSE_BUTTON_RIGHT])
+
 
 ## Remove teclas específicas de uma ação no InputMap para mantê-las livres para outras mecânicas.
 func _clean_keys_from_action(action: StringName, keys_to_remove: Array) -> void:
@@ -600,7 +654,8 @@ func _register_action(
 	keys: Array,
 	buttons: Array = [],
 	axis: int = -1,
-	axis_sign: float = 0.0
+	axis_sign: float = 0.0,
+	mouse_buttons: Array = []
 ) -> void:
 	if InputMap.has_action(action):
 		return
@@ -616,6 +671,11 @@ func _register_action(
 		var button_event := InputEventJoypadButton.new()
 		button_event.button_index = button as JoyButton
 		InputMap.action_add_event(action, button_event)
+
+	for mb in mouse_buttons:
+		var mouse_event := InputEventMouseButton.new()
+		mouse_event.button_index = mb as MouseButton
+		InputMap.action_add_event(action, mouse_event)
 
 	if axis >= 0:
 		var motion_event := InputEventJoypadMotion.new()

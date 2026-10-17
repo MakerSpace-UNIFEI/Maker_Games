@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://uby2hlyru8ob"]
+
+[ext_resource type="Script" uid="uid://8oou1n86cdbw" path="res://scripts/player/arrow.gd" id="1_r6vjf"]
+[ext_resource type="Texture2D" uid="uid://b74sjjjtcmuj8" path="res://assets/sprites/arrow.png" id="2_yob3x"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_364ql"]
+radius = 8.0
+
+[node name="Arrow" type="Area2D" unique_id=2135221814]
+script = ExtResource("1_r6vjf")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=792642951]
+texture = ExtResource("2_yob3x")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2052851599]
+shape = SubResource("CircleShape2D_364ql")
+
+[node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="." unique_id=1730436682]
