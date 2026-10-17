@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://b6x8q4j2n5k1p"]
 
 [ext_resource type="Script" uid="uid://jcywbjdkirsg" path="res://scripts/main.gd" id="1_main"]
-[ext_resource type="Script" uid="uid://bxpbmrpi0863p" path="res://scripts/systems/camera_system.gd" id="2_camera_system"]
 [ext_resource type="Texture2D" uid="uid://c31vk1vppnb01" path="res://assets/sprites/Floresta/cubo.png" id="3_sugp2"]
 [ext_resource type="Texture2D" uid="uid://cwihnvalroc4h" path="res://assets/sprites/Pierro/Personagem.png" id="4_jyhfs"]
 [ext_resource type="Script" uid="uid://blexkdgomj30g" path="res://scripts/player/player.gd" id="4_tbgi4"]
@@ -24,15 +23,6 @@ size = Vector2(64, 64)
 [node name="Main" type="Node2D" unique_id=994140263]
 script = ExtResource("1_main")
 
-[node name="Camera2D" type="Camera2D" parent="." unique_id=1463305725]
-position = Vector2(-24, 722)
-position_smoothing_enabled = true
-
-[node name="CameraSystem" type="Node" parent="." unique_id=103089626 node_paths=PackedStringArray("camera", "follow_target")]
-script = ExtResource("2_camera_system")
-camera = NodePath("../Camera2D")
-follow_target = NodePath("../CharacterBody2D")
-
 [node name="TileMap" type="TileMap" parent="." unique_id=415710563]
 tile_set = SubResource("TileSet_gdcvf")
 collision_animatable = true
@@ -43,11 +33,12 @@ layer_0/tile_data = PackedInt32Array(917498, 1, 0, 917499, 1, 0, 917500, 1, 0, 9
 script = ExtResource("4_tbgi4")
 
 [node name="Sprite2D" type="Sprite2D" parent="CharacterBody2D" unique_id=1205075866]
-position = Vector2(-24, 722)
 texture = ExtResource("4_jyhfs")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D" unique_id=934763692]
-position = Vector2(-24, 722)
 shape = SubResource("RectangleShape2D_player")
 
 [node name="sword" parent="CharacterBody2D" unique_id=582666528 instance=ExtResource("6_tefeu")]
+
+[node name="Camera2D" type="Camera2D" parent="CharacterBody2D" unique_id=1463305725]
+position_smoothing_enabled = true
