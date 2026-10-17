@@ -1,0 +1,234 @@
+================================================================================
+GUIA COMPLETO: DIALOGIC 2 & SISTEMA DE DIÁLOGO COM NPC NO GODOT 4
+Projeto: Maker Games (MakerSpace UNIFEI)
+================================================================================
+
+SUMÁRIO:
+1. Explicação Linha por Linha da "Opção 2" (Travar Player Durante Diálogo)
+2. Como Usar o Editor Visual do Dialogic 2 (Passo a Passo)
+3. Como Fazer o Diálogo Abrir ao Apertar 'E' Próximo a um NPC
+4. Código GDScript Pronto para o NPC (Com Boas Práticas e Tipagem Estática)
+5. Como Testar e Boas Práticas de Integração
+
+================================================================================
+1. EXPLICAÇÃO LINHA POR LINHA DA "OPÇÃO 2" (TRAVAR MOVIMENTO NO DIÁLOGO)
+================================================================================
+
+Trecho de código adicionado no script do personagem (player_movement.gd):
+
+    func _ready() -> void:
+        EventBus.camera_target_changed.emit(self)
+        
+        Dialogic.timeline_started.connect(func(): set_physics_process(false))
+        Dialogic.timeline_ended.connect(func(): set_physics_process(true))
+
+O que cada linha faz detalhadamente:
+
+- func _ready() -> void:
+  Função nativa do ciclo de vida da Godot. É executada automaticamente uma
+  única vez assim que o nó do jogador (e todos os seus nós filhos) entra na
+  árvore de cenas e fica pronto para rodar.
+
+- EventBus.camera_target_changed.emit(self)
+  Dispara o sinal do barramento global avisando que o novo alvo a ser seguido
+  pela câmera principal é este corpo (self = CharacterBody2D). O CameraSystem
+  escuta esse sinal e atualiza seu alvo suavemente.
+
+- Dialogic.timeline_started.connect(func(): set_physics_process(false))
+  * Dialogic.timeline_started: É um sinal nativo global emitido pelo Dialogic
+    no exato milissegundo em que qualquer conversa/timeline começa na tela.
+  * .connect(...): Conecta uma ação a esse sinal.
+  * func(): Função anônima (lambda) em GDScript para executar o comando direto.
+  * set_physics_process(false): DESLIGA o loop de física (_physics_process) do
+    jogador. Enquanto estiver desligado, a gravidade, aceleração, atrito e
+    leitura de teclas param de processar.
+    -> RESULTADO: O personagem congela no lugar e o jogador não consegue andar
+       ou pular enquanto a caixa de diálogo estiver aberta.
+
+- Dialogic.timeline_ended.connect(func(): set_physics_process(true))
+  * Dialogic.timeline_ended: Sinal disparado pelo Dialogic assim que a timeline
+    termina e a caixa de diálogo é fechada.
+  * set_physics_process(true): RELIGA o loop de física do jogador.
+    -> RESULTADO: O jogador volta a ter controle total do personagem na hora.
+
+
+================================================================================
+2. COMO USAR O EDITOR VISUAL DO DIALOGIC 2 (PASSO A PASSO)
+================================================================================
+
+O Dialogic 2 possui dois modos de edição: Modo Texto e Modo Visual (Blocos).
+
+A. Como alternar para o Modo Visual:
+   1. Clique na aba "Dialogic" no topo da interface da Godot.
+   2. Abra uma Timeline existente ou crie uma nova clicando em "Add Timeline".
+   3. No canto superior direito da janela da timeline, existem dois ícones:
+      - Um ícone com linhas de texto (Modo Código/Texto).
+      - Um ícone com blocos/caixas empilhadas (Modo Visual). Clique nele!
+
+B. A Paleta de Eventos (Barra Lateral Direita):
+   No Modo Visual, o centro da tela exibe a sequência dos blocos em ordem de
+   cima para baixo. Na direita, há botões coloridos para adicionar ações:
+
+   - [Text] (Azul):
+     Adiciona um bloco de texto. Você escolhe qual personagem fala através de
+     um menu suspenso e digita o texto da fala na caixinha.
+
+   - [Character (Join)] (Verde):
+     Faz o personagem entrar em cena com seu retrato (Portrait). Você escolhe
+     a posição na tela: Left (Esquerda), Center (Centro) ou Right (Direita).
+
+   - [Character (Leave)] (Vermelho):
+     Remove o personagem e seu retrato da tela quando ele terminar de falar.
+
+   - [Choice] (Amarelo / Bifurcação):
+     Insere uma opção clicável para o jogador escolher!
+     Cria um bloco '# Choice' onde você escreve o texto do botão (ex: 'Quem é você?').
+     Abaixo desse bloco, você insere os blocos de fala que acontecem apenas se
+     essa opção for clicada.
+
+   - [Wait] (Roxo):
+     Gera uma pausa de X segundos antes da próxima linha aparecer.
+
+   - [Emit Signal] (Raio):
+     Dispara um sinal customizado para o código GDScript da Godot (útil para
+     recompensas, abrir portas, tocar músicas, etc.).
+
+C. Teste Rápido (Play Timeline):
+   No canto superior direito da aba do Dialogic, clique no botão Play [▶]
+   (Play Timeline). Uma janela abre imediatamente para você testar as falas
+   e clicar nas escolhas sem precisar rodar o jogo inteiro!
+
+
+================================================================================
+3. COMO FAZER O DIÁLOGO ABRIR AO APERTAR 'E' PERTO DE UM NPC
+================================================================================
+
+Para detectar a aproximação do jogador e a tecla 'E', usamos uma Area2D.
+
+Árvore de Nós Recomendada para o NPC:
+
+    NPC (Node2D ou CharacterBody2D)  <-- Anexe o script 'npc.gd' aqui
+    ├── Sprite2D                     <-- Imagem/Sprite do NPC
+    ├── InteractionArea (Area2D)     <-- Zona de alcance da interação
+    │   └── CollisionShape2D         <-- Círculo ou retângulo do raio de conversa
+    └── Label_Dica (Label)           <-- Texto flutuante "[E] Conversar" (opcional)
+
+Configuração na Godot:
+1. Na InteractionArea (Area2D), adicione uma CollisionShape2D com formato
+   CircleShape2D (raio de 80 a 120 pixels).
+2. Na aba "Nó" (Signals) da InteractionArea:
+   - Conecte o sinal 'body_entered' à função '_on_interaction_area_body_entered'.
+   - Conecte o sinal 'body_exited' à função '_on_interaction_area_body_exited'.
+3. Ajuste a propriedade exportada 'timeline_name' no Inspector com o nome
+   da timeline que você criou no Dialogic (ex: "intro").
+
+
+================================================================================
+4. CÓDIGO GDSCRIPT COMPLETO PARA O NPC (scripts/npc.gd)
+================================================================================
+
+Copie e cole o código abaixo em um novo script chamado "npc.gd":
+
+--------------------------------------------------------------------------------
+## ============================================================================
+## ENTIDADE / NPC: Controlador de Diálogo Interativo
+## ============================================================================
+## RESPONSABILIDADE:
+## Detecta quando o jogador entra no alcance da Area2D e inicia a timeline
+## correspondente do Dialogic ao pressionar a tecla 'E'.
+## ============================================================================
+class_name NPC
+extends Node2D
+
+
+# =============================================================================
+# PROPRIEDADES EXPORTADAS (Inspector da Godot)
+# =============================================================================
+
+## [ONDE MODIFICAR]: Nome exato da Timeline do Dialogic que este NPC vai abrir.
+@export var timeline_name: String = "intro"
+
+## Referência opcional para o texto flutuante de dica visual ("[E] Conversar").
+@onready var prompt_label: Label = get_node_or_null("Label_Dica")
+
+
+# =============================================================================
+# ESTADO INTERNO
+# =============================================================================
+
+## Armazena se o jogador está dentro da zona de alcance da Area2D.
+var _is_player_nearby: bool = false
+
+
+func _ready() -> void:
+	# Oculta a etiqueta visual com a dica no início
+	if prompt_label != null:
+		prompt_label.visible = false
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	# Ignora se o jogador estiver fora do alcance do NPC
+	if not _is_player_nearby:
+		return
+
+	# Detecta se a tecla física E foi pressionada (ou ação customizada 'interact')
+	var pressed_e: bool = false
+	if event is InputEventKey and event.is_pressed() and not event.is_echo():
+		if event.physical_keycode == KEY_E:
+			pressed_e = true
+	elif event.is_action_pressed("interact"):
+		pressed_e = true
+
+	if pressed_e:
+		_start_interaction()
+
+
+func _start_interaction() -> void:
+	# Impede de abrir outro diálogo se já houver um rodando
+	if Dialogic.current_timeline != null:
+		return
+
+	# Oculta a dica "[E] Conversar" durante a leitura do diálogo
+	if prompt_label != null:
+		prompt_label.visible = false
+
+	# Inicia a timeline no Dialogic
+	Dialogic.start(timeline_name)
+
+
+# =============================================================================
+# SINAIS DA AREA2D (InteractionArea)
+# =============================================================================
+
+## Conecte ao sinal 'body_entered' da InteractionArea (Area2D)
+func _on_interaction_area_body_entered(body: Node2D) -> void:
+	if body is CharacterBody2D:
+		_is_player_nearby = true
+		if prompt_label != null:
+			prompt_label.visible = true
+
+
+## Conecte ao sinal 'body_exited' da InteractionArea (Area2D)
+func _on_interaction_area_body_exited(body: Node2D) -> void:
+	if body is CharacterBody2D:
+		_is_player_nearby = false
+		if prompt_label != null:
+			prompt_label.visible = false
+--------------------------------------------------------------------------------
+
+
+================================================================================
+5. RESUMO DO FLUXO COMPLETO NO JOGO
+================================================================================
+
+1. O jogador anda até o NPC e entra no raio da InteractionArea (Area2D).
+2. A dica "[E] Conversar" aparece sobre a cabeça do NPC.
+3. O jogador aperta 'E'.
+4. O script do NPC chama Dialogic.start("nome_da_timeline").
+5. O Dialogic emite 'timeline_started' -> O PlayerMovement desativa o processamento
+   físico, congelando o personagem no lugar.
+6. A caixa de diálogo abre com retratos, textos e escolhas.
+7. Quando o jogador termina a conversa, o Dialogic emite 'timeline_ended'.
+8. O PlayerMovement religa o processamento de física e o jogador volta a andar!
+
+================================================================================
