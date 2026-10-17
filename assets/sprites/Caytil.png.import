@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ccr4avpbnr5lw"
-path="res://.godot/imported/Caityl.png-78445687e344fe5e0a500476e9738416.ctex"
+uid="uid://d13g5m450y0p1"
+path="res://.godot/imported/Caytil.png-7ad29c8f081cb3ffb6292db9bb25ddb5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/Caityl.png"
-dest_files=["res://.godot/imported/Caityl.png-78445687e344fe5e0a500476e9738416.ctex"]
+source_file="res://assets/sprites/Caytil.png"
+dest_files=["res://.godot/imported/Caytil.png-7ad29c8f081cb3ffb6292db9bb25ddb5.ctex"]
 
 [params]
 

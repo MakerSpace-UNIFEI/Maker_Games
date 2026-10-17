@@ -10,16 +10,16 @@
 "style": "",
 "suffix": ""
 },
-&"default_portrait": "caityl",
+&"default_portrait": "caytil",
 &"description": "NPC de diálogo na Catedral",
-&"display_name": "Caityl",
+&"display_name": "Caytil",
 &"mirror": false,
 &"nicknames": [""],
 &"offset": Vector2(0, 0),
 &"portraits": {
-"caityl": {
+"caytil": {
 "export_overrides": {
-"image": "\"res://assets/sprites/Caityl.png\""
+"image": "\"res://assets/sprites/Caytil.png\""
 },
 "mirror": false,
 "offset": Vector2(0, 0),

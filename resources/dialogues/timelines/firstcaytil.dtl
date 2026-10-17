@@ -1,0 +1,10 @@
+join caytil right
+caytil: Ainda tem alguma dúvida, Pierro?
+join pierro left
+- Preciso de instruções.
+	pierro: Pode me lembrar o que eu preciso fazer aqui?
+	caytil: Explore as salas em busca de pistas e chaves. Evite os perigos nos andares inferiores.
+- Estou bem, obrigado.
+	pierro: Só passei para ver se você continuava bem.
+	caytil: Estou me recuperando aos poucos. Siga com coragem!
+leave --All--

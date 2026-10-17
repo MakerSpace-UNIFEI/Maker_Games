@@ -26,10 +26,13 @@ AudioSystem="*res://scripts/systems/audio_system.gd"
 [dialogic]
 
 directories/dch_directory={
+"caytil": "res://resources/dialogues/caytil.dch",
 "pierro": "res://resources/dialogues/pierro.dch",
 "sylvia": "res://resources/dialogues/sylvia.dch"
 }
 directories/dtl_directory={
+"firstcaytil": "res://resources/dialogues/timelines/firstcaytil.dtl",
+"intfirstrun": "res://resources/dialogues/timelines/intfirstrun.dtl",
 "intro": "res://resources/dialogues/timelines/intro.dtl"
 }
 layout/style_directory={
