@@ -27,14 +27,15 @@ func _ready() -> void:
 func activate(facing: int, is_parry: bool = false) -> void:
 	visible = true
 	is_active = true
-	position.x = 28.0 * facing
-	
+	if sprite != null:
+		sprite.flip_h = facing < 0
+
 	if is_parry:
 		# Brilho místico brilhante no parry
-		modulate = Color(1.6, 1.3, 2.2, 1.0)
+		modulate = Color(1.8, 1.4, 2.5, 1.0)
 	else:
 		# Cor padrão do cubo roxo
-		modulate = Color(1.0, 1.0, 1.0, 0.9)
+		modulate = Color(1.0, 1.0, 1.0, 0.95)
 
 
 ## Atualiza o estado visual conforme o parry expira para defesa normal

@@ -169,7 +169,7 @@ func _update_arms_description() -> void:
 
 	var left_text: String = player.arm_left.name if player.arm_left != null else "Vazio"
 	var right_text: String = player.arm_right.name if player.arm_right != null else "Vazio"
-	lbl_arms_desc.text = "Equipado:\n• Braço 1: %s\n• Braço 2: %s\n\nControles:\n[Q] Ataque Fraco | [W] Ataque Forte\n[E] Defesa/Parry | [A] Arco e Flecha" % [left_text, right_text]
+	lbl_arms_desc.text = "Equipado:\n• Braço 1: %s\n• Braço 2: %s\n\nControles:\n• Espada: [Botão Esquerdo] / [J] | [Q] / [K]\n• Escudo: Segurar [E] / [F] / [C] / [Botão Meio]\n• Arco: [Botão Direito]\n• Catalisador: [R] (Conjuração)" % [left_text, right_text]
 
 
 func _on_arm_left_selected(idx: int) -> void:

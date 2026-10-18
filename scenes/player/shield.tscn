@@ -4,12 +4,14 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/shield_purple.png" id="2_shield_tex"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_shield"]
-size = Vector2(32, 32)
+size = Vector2(40, 40)
 
 [node name="Shield" type="Node2D"]
+z_index = 2
 script = ExtResource("1_shield")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(1.25, 1.25)
 texture = ExtResource("2_shield_tex")
 
 [node name="Area2D" type="Area2D" parent="."]

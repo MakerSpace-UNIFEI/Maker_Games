@@ -269,14 +269,49 @@ func _setup_shield_node() -> void:
 		shield_node = shield_scene.instantiate() as PlayerShield
 		if shield_node != null:
 			shield_node.name = "Shield"
-			# Posiciona na mesma altura da colisão
-			var offset_y: float = 0.0
-			if collision_shape != null:
-				offset_y = collision_shape.position.y
-			elif sprite != null:
-				offset_y = sprite.position.y
-			shield_node.position = Vector2(0, offset_y)
+			shield_node.z_index = 2
 			add_child(shield_node)
+			_update_shield_position()
+			shield_node.deactivate()
+
+
+## Mantém o escudo alinhado ao centro visual do Pierro na direção correta
+func _update_shield_position() -> void:
+	if shield_node == null:
+		return
+	var base_pos: Vector2 = Vector2.ZERO
+	if sprite != null:
+		base_pos = sprite.position
+	elif collision_shape != null:
+		base_pos = collision_shape.position
+	shield_node.position = base_pos + Vector2(36.0 * facing, 0.0)
+	shield_node.z_index = 2
+
+
+## Verifica se uma determinada categoria de arma está equipada em algum dos dois braços
+func has_equipped_arm(type: Upgrade.ArmType) -> bool:
+	if arm_left != null and arm_left.arm_type == type:
+		return true
+	if arm_right != null and arm_right.arm_type == type:
+		return true
+	return false
+
+
+## Verifica se um ID específico de equipamento está equipado nos braços
+func has_equipped_arm_id(arm_id: String) -> bool:
+	if arm_left != null and arm_left.id == arm_id:
+		return true
+	if arm_right != null and arm_right.id == arm_id:
+		return true
+	return false
+
+
+## Verifica se uma magia do tipo especificado está equipada nos slots de mente
+func has_equipped_mind_spell(spell_t: Upgrade.SpellType) -> bool:
+	for sp in mind_spells:
+		if sp != null and sp.spell_type == spell_t:
+			return true
+	return false
 
 
 func _setup_default_upgrades() -> void:
@@ -429,6 +464,7 @@ func _process_platformer_movement(delta: float) -> void:
 			facing = -1 if direction_x < 0.0 else 1
 			_update_sprite_direction(direction_x)
 			if shield_node != null and shield_node.is_active:
+				_update_shield_position()
 				shield_node.activate(facing, is_parrying)
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, friction * delta)
@@ -449,60 +485,77 @@ func _process_platformer_movement(delta: float) -> void:
 
 	# -------------------------------------------------------------------------
 	# COMBATE: ESPADA (Fraco [LMB / J], Forte [Q / K])
+	# Só pode ser usada se a Espada estiver equipada em um dos braços!
 	# -------------------------------------------------------------------------
-	if Input.is_action_just_pressed(ACTION_ATTACK_WEAK):
-		if sword != null and sword.has_method("attack_weak"):
-			sword.attack_weak(facing, attack_speed)
+	if has_equipped_arm(Upgrade.ArmType.SWORD):
+		if Input.is_action_just_pressed(ACTION_ATTACK_WEAK):
+			if sword != null and sword.has_method("attack_weak"):
+				sword.attack_weak(facing, attack_speed)
 
-	if Input.is_action_just_pressed(ACTION_ATTACK_HEAVY):
-		if sword != null and sword.has_method("attack_heavy"):
-			sword.attack_heavy(facing, attack_speed)
+		if Input.is_action_just_pressed(ACTION_ATTACK_HEAVY):
+			if sword != null and sword.has_method("attack_heavy"):
+				sword.attack_heavy(facing, attack_speed)
 
 	# -------------------------------------------------------------------------
-	# COMBATE: DEFESA E PARRY [E / F / MMB]
+	# COMBATE: DEFESA E PARRY [E / F / C / MMB]
+	# Só pode ser usada se o Escudo estiver equipado em um dos braços!
 	# -------------------------------------------------------------------------
-	if Input.is_action_just_pressed(ACTION_DEFENSE):
-		is_defending = true
-		is_parrying = true
-		_parry_timer = parry_window
-		if shield_node != null:
-			shield_node.activate(facing, true)
+	if has_equipped_arm(Upgrade.ArmType.SHIELD):
+		if Input.is_action_just_pressed(ACTION_DEFENSE):
+			is_defending = true
+			is_parrying = true
+			_parry_timer = parry_window
+			_update_shield_position()
+			if shield_node != null:
+				shield_node.activate(facing, true)
 
-	if Input.is_action_pressed(ACTION_DEFENSE):
-		if is_parrying:
-			_parry_timer -= delta
-			if _parry_timer <= 0.0:
-				is_parrying = false
-				if shield_node != null:
-					shield_node.set_parry_visual(false)
+		if Input.is_action_pressed(ACTION_DEFENSE):
+			_update_shield_position()
+			if is_parrying:
+				_parry_timer -= delta
+				if _parry_timer <= 0.0:
+					is_parrying = false
+					if shield_node != null:
+						shield_node.set_parry_visual(false)
 
-	if Input.is_action_just_released(ACTION_DEFENSE):
-		is_defending = false
-		is_parrying = false
-		_parry_timer = 0.0
-		if shield_node != null:
-			shield_node.deactivate()
+		if Input.is_action_just_released(ACTION_DEFENSE):
+			is_defending = false
+			is_parrying = false
+			_parry_timer = 0.0
+			if shield_node != null:
+				shield_node.deactivate()
+	else:
+		if is_defending or is_parrying:
+			is_defending = false
+			is_parrying = false
+			_parry_timer = 0.0
+			if shield_node != null:
+				shield_node.deactivate()
 
 	# -------------------------------------------------------------------------
 	# COMBATE: ARCO E FLECHA [RMB]
+	# Só pode ser disparado se o Arco estiver equipado em um dos braços!
 	# -------------------------------------------------------------------------
-	if _arrow_timer > 0.0:
-		_arrow_timer -= delta
-	if (Input.is_action_just_pressed(ACTION_ARROW) or Input.is_action_pressed(ACTION_ARROW)) and _arrow_timer <= 0.0:
-		shoot_arrow()
-		_arrow_timer = arrow_cooldown
+	if has_equipped_arm(Upgrade.ArmType.BOW):
+		if _arrow_timer > 0.0:
+			_arrow_timer -= delta
+		if (Input.is_action_just_pressed(ACTION_ARROW) or Input.is_action_pressed(ACTION_ARROW)) and _arrow_timer <= 0.0:
+			shoot_arrow()
+			_arrow_timer = arrow_cooldown
 
 	# -------------------------------------------------------------------------
 	# COMBATE: MAGIA DE VOZ [1 / V]
 	# -------------------------------------------------------------------------
-	if Input.is_action_just_pressed(ACTION_SPELL_VOICE):
-		cast_voice_spell()
+	if has_equipped_mind_spell(Upgrade.SpellType.VOICE):
+		if Input.is_action_just_pressed(ACTION_SPELL_VOICE):
+			cast_voice_spell()
 
 	# -------------------------------------------------------------------------
 	# COMBATE: MAGIA DE CONJURAÇÃO [R / 2]
 	# -------------------------------------------------------------------------
-	if Input.is_action_just_pressed(ACTION_SPELL_CONJURE):
-		open_conjuration_ritual()
+	if has_equipped_arm(Upgrade.ArmType.CONJURATION) and has_equipped_mind_spell(Upgrade.SpellType.CONJURATION):
+		if Input.is_action_just_pressed(ACTION_SPELL_CONJURE):
+			open_conjuration_ritual()
 
 
 func _get_current_gravity() -> float:
@@ -618,7 +671,7 @@ func _process_topdown_movement(delta: float) -> void:
 
 ## Disparo do Arco e Flecha [RMB]
 func shoot_arrow() -> void:
-	if arrow_scene == null:
+	if not has_equipped_arm(Upgrade.ArmType.BOW) or arrow_scene == null:
 		return
 	var arrow_inst := arrow_scene.instantiate() as Node2D
 	if arrow_inst == null:
@@ -641,7 +694,7 @@ func shoot_arrow() -> void:
 
 ## Conjuração Imediata da Magia de VOZ [1]
 func cast_voice_spell() -> void:
-	if _voice_cooldown_timer > 0.0:
+	if not has_equipped_mind_spell(Upgrade.SpellType.VOICE) or _voice_cooldown_timer > 0.0:
 		return
 
 	# Busca magia de voz nos slots de mente
@@ -668,7 +721,7 @@ func cast_voice_spell() -> void:
 
 ## Ritual de Magia de CONJURAÇÃO [R] (Câmera lenta + setas)
 func open_conjuration_ritual() -> void:
-	if _conjuration_cooldown_timer > 0.0:
+	if not has_equipped_arm(Upgrade.ArmType.CONJURATION) or not has_equipped_mind_spell(Upgrade.SpellType.CONJURATION) or _conjuration_cooldown_timer > 0.0:
 		return
 
 	if conjuration_overlay == null or not is_instance_valid(conjuration_overlay):
@@ -867,8 +920,8 @@ func _setup_input_actions() -> void:
 	# Ataque Forte (Espada): Tecla Q ou K (ou Botão Y no Gamepad)
 	_register_action(ACTION_ATTACK_HEAVY, [KEY_Q, KEY_K], [JOY_BUTTON_Y])
 
-	# Defesa / Parry (Escudo): Tecla E, F ou Botão do Meio do Mouse (ou LB no Gamepad)
-	_register_action(ACTION_DEFENSE, [KEY_E, KEY_F], [JOY_BUTTON_LEFT_SHOULDER], -1, 0.0, [MOUSE_BUTTON_MIDDLE])
+	# Defesa / Parry (Escudo): Tecla E, F, C ou Botão do Meio do Mouse (ou LB no Gamepad)
+	_register_action(ACTION_DEFENSE, [KEY_E, KEY_F, KEY_C], [JOY_BUTTON_LEFT_SHOULDER], -1, 0.0, [MOUSE_BUTTON_MIDDLE])
 
 	# Magia de Voz: Tecla 1 ou V (ou RB no Gamepad)
 	_register_action(ACTION_SPELL_VOICE, [KEY_1, KEY_V], [JOY_BUTTON_RIGHT_SHOULDER])

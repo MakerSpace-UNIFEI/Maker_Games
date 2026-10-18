@@ -56,20 +56,18 @@ layer_0/tile_data = PackedInt32Array(1310694, 2, 0, 1310695, 2, 0, 1310696, 2, 0
 
 [node name="Pierro" type="CharacterBody2D" parent="." unique_id=1391252990 node_paths=PackedStringArray("tilemap")]
 z_index = 1
+position = Vector2(-1453, 1179)
 collision_mask = 3
 script = ExtResource("5_player_movement")
 tilemap = NodePath("../TileMap")
 
 [node name="Sprite2D" type="Sprite2D" parent="Pierro" unique_id=1205075866]
-position = Vector2(-1453, 1179)
 texture = ExtResource("4_jyhfs")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Pierro" unique_id=934763692]
-position = Vector2(-1453, 1179)
 shape = SubResource("RectangleShape2D_player")
 
 [node name="sword" parent="Pierro" unique_id=1916344789 instance=ExtResource("11_sword")]
-position = Vector2(-1453, 1179)
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1837725128 node_paths=PackedStringArray("health_bar", "health_label", "player")]
 script = ExtResource("7_health_bar_ui")
