@@ -134,6 +134,75 @@ func reset_run_data() -> void:
 func _ready() -> void:
 	# Garante que o GameManager continue processando mesmo quando o jogo pausar.
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if get_tree() != null:
+		get_tree().node_added.connect(_on_node_added)
+		call_deferred(&"make_cubo_solido_invisible")
+
+
+func _on_node_added(node: Node) -> void:
+	if node is TileMap:
+		make_cubo_solido_invisible.call_deferred(node)
+	elif node is CanvasItem and _is_cubo_solido_name(node.name):
+		node.visible = false
+
+
+## Torna o cuboSolido invisível ao iniciar o jogo, preservando todas as colisões físicas.
+func make_cubo_solido_invisible(target_node: Node = null) -> void:
+	var tree: SceneTree = get_tree()
+	if target_node == null:
+		if tree != null and tree.current_scene != null:
+			target_node = tree.current_scene
+		else:
+			return
+
+	# 1. Qualquer nó CanvasItem cujo nome contenha 'cubosolido' ou 'cubo_solido'
+	if target_node is CanvasItem and _is_cubo_solido_name(target_node.name):
+		target_node.visible = false
+	for node in target_node.find_children("*", "CanvasItem", true, false):
+		if _is_cubo_solido_name(node.name):
+			node.visible = false
+
+	# 2. TileMaps que utilizem a textura cuboSolido
+	var tilemaps: Array[Node] = []
+	if target_node is TileMap:
+		tilemaps.append(target_node)
+	tilemaps.append_array(target_node.find_children("*", "TileMap", true, false))
+
+	for tm_node in tilemaps:
+		var tm: TileMap = tm_node as TileMap
+		if tm == null or tm.tile_set == null:
+			continue
+
+		# Oculta layers nomeadas como cuboSolido, se houver
+		for layer_idx in range(tm.get_layers_count()):
+			var layer_name: String = tm.get_layer_name(layer_idx)
+			if _is_cubo_solido_name(layer_name):
+				tm.set_layer_modulate(layer_idx, Color(1, 1, 1, 0))
+
+		# Oculta fontes de atlas do TileSet vinculadas a cuboSolido
+		for i in range(tm.tile_set.get_source_count()):
+			var source_id: int = tm.tile_set.get_source_id(i)
+			var source: TileSetSource = tm.tile_set.get_source(source_id)
+			if source is TileSetAtlasSource:
+				var atlas: TileSetAtlasSource = source as TileSetAtlasSource
+				if atlas.texture != null and _is_cubo_solido_path(atlas.texture.resource_path):
+					var size: Vector2i = atlas.texture_region_size
+					if size.x <= 0 or size.y <= 0:
+						size = Vector2i(64, 64)
+					var img: Image = Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
+					img.fill(Color(0, 0, 0, 0))
+					atlas.texture = ImageTexture.create_from_image(img)
+
+
+func _is_cubo_solido_name(p_name: String) -> bool:
+	var lower: String = p_name.to_lower()
+	return lower.contains("cubosolido") or lower.contains("cubo_solido") or lower.contains("cubo solido")
+
+
+func _is_cubo_solido_path(p_path: String) -> bool:
+	var lower: String = p_path.to_lower()
+	return lower.contains("cubosolido") or lower.contains("cubo_solido")
+
 
 
 # =============================================================================

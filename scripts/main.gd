@@ -30,6 +30,9 @@ extends Node2D
 # CICLO DE VIDA (Godot)
 # =============================================================================
 func _ready() -> void:
+	# Oculta os blocos e nós de 'cuboSolido' no início do jogo, preservando colisões físicas
+	_hide_cubo_solido()
+
 	# Garante que a Camera2D da cena principal seja definida como a ativa (Current)
 	if main_camera != null:
 		camera_system.make_main_camera(main_camera)
@@ -57,6 +60,15 @@ func _ready() -> void:
 
 	if OS.has_environment("TEST_SHIELD"):
 		call_deferred(&"_run_shield_cooldown_test")
+
+	if OS.has_environment("TEST_CUBO"):
+		call_deferred(&"_run_cubo_solido_visibility_test")
+
+
+## Oculta os blocos e nós de 'cuboSolido' no início do jogo, preservando colisões físicas
+func _hide_cubo_solido() -> void:
+	if GameManager != null and GameManager.has_method("make_cubo_solido_invisible"):
+		GameManager.make_cubo_solido_invisible(self)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -379,3 +391,58 @@ func _run_shield_cooldown_test() -> void:
 	print("=== TODOS OS TESTES DO TEMPO DE RECARGA DO ESCUDO PASSARAM COM SUCESSO! ===")
 	get_tree().quit()
 
+
+func _run_cubo_solido_visibility_test() -> void:
+	print("--- TESTE AUTOMATIZADO DE VISIBILIDADE DO CUBOSOLIDO ---")
+	var tilemap: TileMap = get_node_or_null("TileMap") as TileMap
+	assert(tilemap != null, "TileMap não encontrado na cena Main!")
+
+	print("[1] Verificando se os blocos de cuboSolido foram tornados invisíveis:")
+	var tileset: TileSet = tilemap.tile_set
+	assert(tileset != null, "TileSet não encontrado no TileMap!")
+
+	var found_cubo_solido: bool = false
+	for i in range(tileset.get_source_count()):
+		var source_id: int = tileset.get_source_id(i)
+		var source: TileSetSource = tileset.get_source(source_id)
+		if source is TileSetAtlasSource:
+			var atlas: TileSetAtlasSource = source as TileSetAtlasSource
+			if source_id == 2:
+				found_cubo_solido = true
+				assert(atlas.texture is ImageTexture, "A textura do cuboSolido deveria ser convertida em ImageTexture transparente!")
+				var img: Image = (atlas.texture as ImageTexture).get_image()
+				assert(img != null, "Imagem transparente do cuboSolido não encontrada!")
+				var sample_pixel: Color = img.get_pixel(0, 0)
+				assert(is_equal_approx(sample_pixel.a, 0.0), "O pixel da textura do cuboSolido deve ser 100%% transparente (invisível)! Alpha: %f" % sample_pixel.a)
+				print("    -> Textura do cuboSolido é 100%% transparente (invisível) OK")
+			elif source_id == 1:
+				assert(atlas.texture != null, "A textura do cubo (plataforma) deve permanecer válida!")
+				var img: Image = atlas.texture.get_image()
+				if img != null:
+					var sample_pixel: Color = img.get_pixel(img.get_width() / 2, img.get_height() / 2)
+					assert(sample_pixel.a > 0.0, "A textura do cubo (plataforma) NÃO deve ser invisível!")
+				print("    -> Plataforma cubo (source 1) permanece visível OK")
+
+	assert(found_cubo_solido, "Fonte de cuboSolido (source 2) não encontrada no TileSet!")
+
+	print("[2] Verificando se as colisões de física do cuboSolido continuam intactas:")
+	var player: Pierro = get_node_or_null("Pierro") as Pierro
+	assert(player != null, "Pierro não encontrado na cena!")
+	for _frame in range(30):
+		await get_tree().physics_frame
+	assert(player.is_on_floor(), "Pierro deve estar apoiado sobre o chão sólido mesmo com o bloco invisível!")
+	assert(player.global_position.y < 1250.0, "Pierro não deve cair no abismo (posição y: %.1f)!" % player.global_position.y)
+	print("    -> Colisão física e sustentação de Pierro sobre o chão invisível OK (is_on_floor = true)")
+
+	print("[3] Verificando se nós chamados 'cuboSolido' ou 'cubo_solido' estão invisíveis:")
+	var dummy_test_node := Node2D.new()
+	dummy_test_node.name = "cuboSolido_Test"
+	dummy_test_node.visible = true
+	add_child(dummy_test_node)
+	GameManager.make_cubo_solido_invisible(self)
+	assert(not dummy_test_node.visible, "Nó chamado cuboSolido_Test deve ficar com visible = false!")
+	dummy_test_node.queue_free()
+	print("    -> Nós denominados cuboSolido ficam com visible = false OK")
+
+	print("=== TODOS OS TESTES DE VISIBILIDADE DO CUBOSOLIDO PASSARAM COM SUCESSO! ===")
+	get_tree().quit()
