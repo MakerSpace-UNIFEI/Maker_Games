@@ -20,6 +20,8 @@ extends CharacterBody2D
 			sprite.modulate = dummy_color
 
 @export_group("Física")
+## Se verdadeiro, o jogador pode atravessar o Dummy livremente (transponível).
+@export var is_passable: bool = true
 @export var use_gravity: bool = true
 
 @onready var sprite: Sprite2D = $Sprite2D
@@ -27,6 +29,7 @@ extends CharacterBody2D
 
 var _gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity", 980.0)
 var _base_scale: Vector2 = Vector2.ONE
+var _player_exceptions_applied: bool = false
 
 
 func _ready() -> void:
@@ -37,14 +40,44 @@ func _ready() -> void:
 	if sprite != null:
 		_base_scale = sprite.scale
 		sprite.modulate = dummy_color
+	
+	get_tree().node_added.connect(_on_node_added)
+	_update_passable_exceptions()
 
 
 func _physics_process(delta: float) -> void:
+	if is_passable and not _player_exceptions_applied:
+		_update_passable_exceptions()
+
 	if use_gravity and not is_on_floor():
 		velocity.y += _gravity * delta
 		move_and_slide()
 	else:
 		velocity = Vector2.ZERO
+
+
+func _on_node_added(node: Node) -> void:
+	if is_passable and node.is_in_group("player") and node is PhysicsBody2D:
+		node.add_collision_exception_with(self)
+		add_collision_exception_with(node)
+		_player_exceptions_applied = true
+
+
+func _update_passable_exceptions() -> void:
+	var players = get_tree().get_nodes_in_group("player")
+	if players.is_empty():
+		return
+	
+	for p in players:
+		if p is PhysicsBody2D:
+			if is_passable:
+				p.add_collision_exception_with(self)
+				add_collision_exception_with(p)
+			else:
+				p.remove_collision_exception_with(self)
+				remove_collision_exception_with(p)
+	
+	_player_exceptions_applied = true
 
 
 ## Chamado quando qualquer magia, flecha ou golpe de espada atinge o Dummy
