@@ -107,10 +107,29 @@ const MAX_VOICE_SPELLS: int = 3
 # SISTEMA DE UPGRADES
 # =============================================================================
 @export_group("Sistema de Upgrades")
+## Status da Run: Quantas vezes o jogador já morreu para Tharagon.
+@export var run: int = 0:
+	set(value):
+		run = maxi(0, value)
+		if is_inside_tree():
+			EventBus.player_stats_changed.emit(self)
+
 ## Maldições adquiridas pelo protagonista durante o jogo.
 ## DETERMINA A QUANTIDADE DE SLOTS DE MAGIAS NA MENTE (inicia em 2 slots).
 ## Conforme o jogador ganha novas maldições, slots adicionais são liberados na Mente.
-@export var curses: int = 2
+@export var curses: int = 2:
+	set(value):
+		curses = maxi(1, value)
+		while mind_spells.size() < curses:
+			mind_spells.append(null)
+		if is_inside_tree():
+			EventBus.player_stats_changed.emit(self)
+
+## Lista de identificadores das maldições ativas do protagonista.
+@export var acquired_curses: Array = []
+
+## Lista de identificadores das melhorias ativas do protagonista.
+@export var acquired_improvements: Array = []
 
 ## Pontos de Melhorias.
 ## Recursos acumulados pelo protagonista para adquirir MELHORIAS PASSIVAS
@@ -1037,39 +1056,56 @@ func _die() -> void:
 	_handle_death_sequence()
 
 
-## Conduz o fluxo narrativo de morte do protagonista:
-## 1. Toca a timeline de diálogo 'firstdeath' (Tharagon) com escolha entre 2 sacrifícios
-## 2. Após a conclusão, prepara a timeline 'scndcaytil' para a Catedral
-## 3. Restaura os status de Pierro
-## 4. Retorna para a cena da Catedral (res://scenes/catedral.tscn) via transição suave
+## Conduz o fluxo narrativo e mecânico de morte do protagonista:
+## 1. Incrementa o status de run (mortes para Tharagon)
+## 2. Se for a primeira morte e Dialogic estiver ativo, toca a timeline 'firstdeath'
+## 3. Apresenta a tela de escolha pós-morte: 3 Maldições e depois 3 Melhorias
+## 4. Prepara a timeline 'scndcaytil' para a Catedral e restaura a vida de Pierro
 func _handle_death_sequence() -> void:
-	# 1. Se Dialogic estiver disponível, inicia a timeline de primeira morte com Tharagon
-	if Dialogic != null:
-		# Aguarda breve momento (0.2s) para estabilização visual da queda
-		await get_tree().create_timer(0.2).timeout
+	# 1. Atualiza o status de run (mortes para Tharagon)
+	run += 1
+	if GameManager != null:
+		GameManager.saved_run = run
 
-		# Inicia a timeline firstdeath na pasta tharagon
+	# 2. Se for a primeira morte com Tharagon, toca a introdução de diálogo
+	if Dialogic != null and run == 1:
+		await get_tree().create_timer(0.2).timeout
 		var death_timeline := "tharagon/firstdeath"
 		if not DialogicResourceUtil.timeline_resource_exists(death_timeline) and DialogicResourceUtil.timeline_resource_exists("firstdeath"):
 			death_timeline = "firstdeath"
+		if DialogicResourceUtil.timeline_resource_exists(death_timeline):
+			Dialogic.start(death_timeline)
+			await Dialogic.timeline_ended
 
-		Dialogic.start(death_timeline)
+	# 3. Exibe a tela de escolha pós-morte (3 Maldições e depois 3 Melhorias)
+	var death_screen: CanvasLayer = null
+	if get_tree() != null and get_tree().current_scene != null:
+		death_screen = get_tree().current_scene.find_child("DeathSelectionScreen", true, false) as CanvasLayer
+	if death_screen == null:
+		var scn: PackedScene = load("res://scenes/ui/death_selection_screen.tscn")
+		if scn != null:
+			death_screen = scn.instantiate() as CanvasLayer
+			if get_tree().current_scene != null:
+				get_tree().current_scene.add_child(death_screen)
+			else:
+				add_child(death_screen)
 
-		# Aguarda o término da conversa e escolhas de sacrifício
-		await Dialogic.timeline_ended
+	if death_screen != null and death_screen.has_method("show_screen"):
+		death_screen.call("show_screen", self)
+		if death_screen.has_signal("completed"):
+			await death_screen.completed
+	else:
+		if SceneSystem != null:
+			SceneSystem.change_scene("res://scenes/catedral.tscn", 0.5, 1.0)
+		else:
+			get_tree().change_scene_to_file("res://scenes/catedral.tscn")
 
-	# 2. Configura a próxima timeline da Catedral para ser 'scndcaytil'
+	# 4. Configura a próxima timeline da Catedral para ser 'scndcaytil'
 	if GameManager != null:
 		GameManager.pending_intro_timeline = "scndcaytil"
 
-	# 3. Restaura os status de Pierro para a nova vida na Catedral
+	# 5. Restaura os status de Pierro para a nova vida na Catedral
 	reset_stats()
-
-	# 4. Transiciona suavemente para a Catedral via SceneSystem
-	if SceneSystem != null:
-		SceneSystem.change_scene("res://scenes/catedral.tscn", 0.5, 1.0)
-	else:
-		get_tree().change_scene_to_file("res://scenes/catedral.tscn")
 
 
 # =============================================================================

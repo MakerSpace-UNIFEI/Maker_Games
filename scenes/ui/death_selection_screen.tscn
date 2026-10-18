@@ -1,0 +1,356 @@
+[gd_scene format=3 uid="uid://c3dthselscrn0"]
+
+[ext_resource type="Script" path="res://scripts/ui/death_selection_screen.gd" id="1_dscrn"]
+[ext_resource type="FontFile" uid="uid://bvwh78r8l0tt4" path="res://assets/fonts/Pixelify_Sans/static/PixelifySans-Bold.ttf" id="2_font_bold"]
+[ext_resource type="FontFile" uid="uid://ta32vdwuxuw6" path="res://assets/fonts/Pixelify_Sans/static/PixelifySans-SemiBold.ttf" id="3_font_semi"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_window"]
+content_margin_left = 36.0
+content_margin_top = 28.0
+content_margin_right = 36.0
+content_margin_bottom = 28.0
+bg_color = Color(0.05, 0.03, 0.08, 0.96)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.85, 0.25, 0.35, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0.7, 0.1, 0.2, 0.35)
+shadow_size = 24
+
+[sub_resource type="LabelSettings" id="LabelSettings_badge"]
+font = ExtResource("2_font_bold")
+font_size = 18
+font_color = Color(1, 0.45, 0.45, 1)
+outline_size = 4
+outline_color = Color(0.08, 0.02, 0.05, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_title"]
+font = ExtResource("2_font_bold")
+font_size = 36
+font_color = Color(1, 0.92, 0.92, 1)
+outline_size = 5
+outline_color = Color(0.08, 0.02, 0.05, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_sub"]
+font = ExtResource("3_font_semi")
+font_size = 17
+font_color = Color(0.82, 0.78, 0.88, 1)
+outline_size = 3
+outline_color = Color(0.08, 0.02, 0.05, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_step"]
+font = ExtResource("2_font_bold")
+font_size = 16
+font_color = Color(0.95, 0.6, 0.7, 1)
+outline_size = 3
+outline_color = Color(0.08, 0.02, 0.05, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card_normal"]
+content_margin_left = 20.0
+content_margin_top = 22.0
+content_margin_right = 20.0
+content_margin_bottom = 22.0
+bg_color = Color(0.09, 0.06, 0.14, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.45, 0.35, 0.55, 0.8)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card_hover"]
+content_margin_left = 20.0
+content_margin_top = 22.0
+content_margin_right = 20.0
+content_margin_bottom = 22.0
+bg_color = Color(0.16, 0.1, 0.24, 0.98)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.75, 0.3, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(1, 0.7, 0.2, 0.3)
+shadow_size = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card_pressed"]
+content_margin_left = 20.0
+content_margin_top = 22.0
+content_margin_right = 20.0
+content_margin_bottom = 22.0
+bg_color = Color(0.25, 0.12, 0.3, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.9, 0.5, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="LabelSettings" id="LabelSettings_card_title"]
+font = ExtResource("2_font_bold")
+font_size = 20
+font_color = Color(1, 0.95, 0.85, 1)
+outline_size = 4
+outline_color = Color(0.08, 0.04, 0.12, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_card_tag"]
+font = ExtResource("3_font_semi")
+font_size = 14
+font_color = Color(0.95, 0.75, 0.25, 1)
+outline_size = 2
+outline_color = Color(0.08, 0.04, 0.12, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_card_desc"]
+font = ExtResource("3_font_semi")
+font_size = 13
+font_color = Color(0.85, 0.82, 0.92, 1)
+outline_size = 2
+outline_color = Color(0.08, 0.04, 0.12, 1)
+
+[node name="DeathSelectionScreen" type="CanvasLayer"]
+process_mode = 3
+layer = 95
+visible = false
+script = ExtResource("1_dscrn")
+
+[node name="BackgroundRect" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.04, 0.02, 0.06, 0.9)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(880, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_window")
+
+[node name="VBox" type="VBoxContainer" parent="CenterContainer/PanelContainer"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="BadgeLabel" type="Label" parent="CenterContainer/PanelContainer/VBox"]
+layout_mode = 2
+text = "✦ SACRIFÍCIO PROFANO — MORTE #1 PARA THARAGON ✦"
+label_settings = SubResource("LabelSettings_badge")
+horizontal_alignment = 1
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/PanelContainer/VBox"]
+layout_mode = 2
+text = "ESCOLHA SUA MALDIÇÃO"
+label_settings = SubResource("LabelSettings_title")
+horizontal_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="CenterContainer/PanelContainer/VBox"]
+layout_mode = 2
+text = "Toda maldição concede +1 Slot de Mente para equipar magias, alterando sua jornada."
+label_settings = SubResource("LabelSettings_sub")
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="StepLabel" type="Label" parent="CenterContainer/PanelContainer/VBox"]
+layout_mode = 2
+text = "Etapa 1 de 2: Selecione 1 Maldição"
+label_settings = SubResource("LabelSettings_step")
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="CenterContainer/PanelContainer/VBox"]
+layout_mode = 2
+
+[node name="CardsContainer" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="Card0" type="Button" parent="CenterContainer/PanelContainer/VBox/CardsContainer"]
+custom_minimum_size = Vector2(250, 220)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_card_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_card_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_card_pressed")
+
+[node name="CardVBox" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBox/CardsContainer/Card0"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="IconLabel" type="Label" parent="CenterContainer/PanelContainer/VBox/CardsContainer/Card0/CardVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "🔮"
+horizontal_alignment = 1
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/PanelContainer/VBox/CardsContainer/Card0/CardVBox"]
+layout_mode = 2
+text = "Maldição I"
+label_settings = SubResource("LabelSettings_card_title")
+horizontal_alignment = 1
+
+[node name="TagLabel" type="Label" parent="CenterContainer/PanelContainer/VBox/CardsContainer/Card0/CardVBox"]
+layout_mode = 2
+text = "+1 Slot de Mente"
+label_settings = SubResource("LabelSettings_card_tag")
+horizontal_alignment = 1
+
+[node name="HSep" type="HSeparator" parent="CenterContainer/PanelContainer/VBox/CardsContainer/Card0/CardVBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="DescLabel" type="Label" parent="CenterContainer/PanelContainer/VBox/CardsContainer/Card0/CardVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+text = "Espaço reservado para a primeira Maldição."
+label_settings = SubResource("LabelSettings_card_desc")
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Card1" type="Button" parent="CenterContainer/PanelContainer/VBox/CardsContainer"]
+custom_minimum_size = Vector2(250, 220)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_card_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_card_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_card_pressed")
+
+[node name="CardVBox" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBox/CardsContainer/Card1"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="IconLabel" type="Label" parent="CenterContainer/PanelContainer/VBox/CardsContainer/Card1/CardVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "🩸"
+horizontal_alignment = 1
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/PanelContainer/VBox/CardsContainer/Card1/CardVBox"]
+layout_mode = 2
+text = "Maldição II"
+label_settings = SubResource("LabelSettings_card_title")
+horizontal_alignment = 1
+
+[node name="TagLabel" type="Label" parent="CenterContainer/PanelContainer/VBox/CardsContainer/Card1/CardVBox"]
+layout_mode = 2
+text = "+1 Slot de Mente"
+label_settings = SubResource("LabelSettings_card_tag")
+horizontal_alignment = 1
+
+[node name="HSep" type="HSeparator" parent="CenterContainer/PanelContainer/VBox/CardsContainer/Card1/CardVBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="DescLabel" type="Label" parent="CenterContainer/PanelContainer/VBox/CardsContainer/Card1/CardVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+text = "Espaço reservado para a segunda Maldição."
+label_settings = SubResource("LabelSettings_card_desc")
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Card2" type="Button" parent="CenterContainer/PanelContainer/VBox/CardsContainer"]
+custom_minimum_size = Vector2(250, 220)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_card_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_card_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_card_pressed")
+
+[node name="CardVBox" type="VBoxContainer" parent="CenterContainer/PanelContainer/VBox/CardsContainer/Card2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="IconLabel" type="Label" parent="CenterContainer/PanelContainer/VBox/CardsContainer/Card2/CardVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "👁️"
+horizontal_alignment = 1
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/PanelContainer/VBox/CardsContainer/Card2/CardVBox"]
+layout_mode = 2
+text = "Maldição III"
+label_settings = SubResource("LabelSettings_card_title")
+horizontal_alignment = 1
+
+[node name="TagLabel" type="Label" parent="CenterContainer/PanelContainer/VBox/CardsContainer/Card2/CardVBox"]
+layout_mode = 2
+text = "+1 Slot de Mente"
+label_settings = SubResource("LabelSettings_card_tag")
+horizontal_alignment = 1
+
+[node name="HSep" type="HSeparator" parent="CenterContainer/PanelContainer/VBox/CardsContainer/Card2/CardVBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="DescLabel" type="Label" parent="CenterContainer/PanelContainer/VBox/CardsContainer/Card2/CardVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+text = "Espaço reservado para a terceira Maldição."
+label_settings = SubResource("LabelSettings_card_desc")
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="HSeparator2" type="HSeparator" parent="CenterContainer/PanelContainer/VBox"]
+layout_mode = 2
+
+[node name="HintLabel" type="Label" parent="CenterContainer/PanelContainer/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.6, 0.7, 1)
+theme_override_fonts/font = ExtResource("3_font_semi")
+theme_override_font_sizes/font_size = 14
+text = "Clique ou selecione com as setas e confirme com [Enter] ou [Espaço]."
+horizontal_alignment = 1

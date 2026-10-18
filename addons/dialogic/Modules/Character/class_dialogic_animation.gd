@@ -88,7 +88,11 @@ func get_node_size() -> Vector2:
 		return node.get_parent().size
 	if "size" in node:
 		return node.size * node.scale
-	return node.get_viewport().size
+	if node.get_viewport() != null:
+		return node.get_viewport().size
+	if get_viewport() != null:
+		return get_viewport().size
+	return Vector2(1152, 648)
 
 
 func get_node_origin() -> Vector2:
@@ -100,4 +104,8 @@ func get_node_origin() -> Vector2:
 
 
 func get_viewport_size() -> Vector2:
-	return node.get_viewport().get_visible_rect().size
+	if node != null and node.get_viewport() != null:
+		return node.get_viewport().get_visible_rect().size
+	if get_viewport() != null:
+		return get_viewport().get_visible_rect().size
+	return Vector2(1152, 648)

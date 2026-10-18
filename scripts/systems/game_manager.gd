@@ -47,11 +47,16 @@ var current_score: int = 0
 var pending_intro_timeline: String = ""
 
 # Dados persistentes do Jogador entre transições de cenas
+## Quantas vezes o jogador já morreu para o Tharagon.
+var saved_run: int = 0
 var saved_arm_left: Upgrade = null
 var saved_arm_right: Upgrade = null
 var saved_mind_spells: Array[Upgrade] = []
 var saved_active_perks: Array[Upgrade] = []
-var saved_curses: int = 1
+## Maldições ativas (determina slots de Mente; padrão 2).
+var saved_curses: int = 2
+var saved_acquired_curses: Array = []
+var saved_acquired_improvements: Array = []
 var saved_upgrade_points: int = 0
 var has_saved_data: bool = false
 
@@ -59,6 +64,8 @@ var has_saved_data: bool = false
 func save_player_data(player: Node) -> void:
 	if player == null:
 		return
+	if "run" in player:
+		saved_run = player.run
 	if "arm_left" in player:
 		saved_arm_left = player.arm_left
 	if "arm_right" in player:
@@ -69,6 +76,10 @@ func save_player_data(player: Node) -> void:
 		saved_active_perks = player.active_perks.duplicate()
 	if "curses" in player:
 		saved_curses = player.curses
+	if "acquired_curses" in player:
+		saved_acquired_curses = player.acquired_curses.duplicate()
+	if "acquired_improvements" in player:
+		saved_acquired_improvements = player.acquired_improvements.duplicate()
 	if "upgrade_points" in player:
 		saved_upgrade_points = player.upgrade_points
 	has_saved_data = true
@@ -77,6 +88,8 @@ func save_player_data(player: Node) -> void:
 func load_player_data(player: Node) -> void:
 	if player == null or not has_saved_data:
 		return
+	if "run" in player:
+		player.run = saved_run
 	if "arm_left" in player:
 		player.arm_left = saved_arm_left
 	if "arm_right" in player:
@@ -87,17 +100,24 @@ func load_player_data(player: Node) -> void:
 		player.active_perks = saved_active_perks.duplicate()
 	if "curses" in player:
 		player.curses = saved_curses
+	if "acquired_curses" in player:
+		player.acquired_curses = saved_acquired_curses.duplicate()
+	if "acquired_improvements" in player:
+		player.acquired_improvements = saved_acquired_improvements.duplicate()
 	if "upgrade_points" in player:
 		player.upgrade_points = saved_upgrade_points
 
 
 ## Reseta completamente todos os dados salvos da run para começar do zero
 func reset_run_data() -> void:
+	saved_run = 0
 	saved_arm_left = null
 	saved_arm_right = null
 	saved_mind_spells.clear()
 	saved_active_perks.clear()
-	saved_curses = 1
+	saved_curses = 2
+	saved_acquired_curses.clear()
+	saved_acquired_improvements.clear()
 	saved_upgrade_points = 0
 	has_saved_data = false
 	pending_intro_timeline = ""

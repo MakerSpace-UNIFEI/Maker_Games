@@ -15,6 +15,7 @@
 [ext_resource type="SpriteFrames" path="res://resources/animations/pierro_bow_frames.tres" id="14_bowframes"]
 [ext_resource type="PackedScene" uid="uid://c6j20ax8k1p7w" path="res://scenes/ui/equipment_menu.tscn" id="15_eqmenu"]
 [ext_resource type="PackedScene" uid="uid://c8v1ct0ryscrn0" path="res://scenes/ui/victory_screen.tscn" id="16_victory_screen"]
+[ext_resource type="PackedScene" uid="uid://c3dthselscrn0" path="res://scenes/ui/death_selection_screen.tscn" id="17_death_selection_screen"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_jyhfs"]
 texture = ExtResource("3_sugp2")
@@ -124,3 +125,5 @@ boss = NodePath("../Tharagon")
 [node name="EquipmentMenu" parent="." instance=ExtResource("15_eqmenu")]
 
 [node name="VictoryScreen" parent="." instance=ExtResource("16_victory_screen")]
+ 
+[node name="DeathSelectionScreen" parent="." instance=ExtResource("17_death_selection_screen")]
