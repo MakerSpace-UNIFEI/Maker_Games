@@ -46,22 +46,22 @@ var curse_options: Array[Dictionary] = [
 	{
 		"id": "curse_1",
 		"name": "Maldição I",
-		"tag": "+1 Slot de Mente",
-		"description": "Espaço reservado para a primeira Maldição.\nAmplia a capacidade mental de Pierro.",
+		"tag": "+1 Slot Mente & +1 Ponto Cabana",
+		"description": "Espaço reservado para a primeira Maldição.\nAmplia a Mente e concede +1 Ponto para a Cabana.",
 		"icon": "🔮"
 	},
 	{
 		"id": "curse_2",
 		"name": "Maldição II",
-		"tag": "+1 Slot de Mente",
-		"description": "Espaço reservado para a segunda Maldição.\nAmplia a capacidade mental de Pierro.",
+		"tag": "+1 Slot Mente & +1 Ponto Cabana",
+		"description": "Espaço reservado para a segunda Maldição.\nAmplia a Mente e concede +1 Ponto para a Cabana.",
 		"icon": "🩸"
 	},
 	{
 		"id": "curse_3",
 		"name": "Maldição III",
-		"tag": "+1 Slot de Mente",
-		"description": "Espaço reservado para a terceira Maldição.\nAmplia a capacidade mental de Pierro.",
+		"tag": "+1 Slot Mente & +1 Ponto Cabana",
+		"description": "Espaço reservado para a terceira Maldição.\nAmplia a Mente e concede +1 Ponto para a Cabana.",
 		"icon": "👁️"
 	}
 ]
@@ -221,9 +221,9 @@ func _setup_curses_step() -> void:
 
 	if subtitle_label != null:
 		if current_curses_count >= MAX_CURSES:
-			subtitle_label.text = "Limite de %d Maldições atingido! Escolha uma nova maldição abaixo para SUBSTITUIR uma das suas atuais, ou mantenha as atuais." % MAX_CURSES
+			subtitle_label.text = "Limite de %d Maldições atingido! Substitua uma das suas atuais por uma nova e ganhe +1 Ponto de Melhoria da Cabana." % MAX_CURSES
 		else:
-			subtitle_label.text = "Toda maldição concede +1 Slot de Mente (Limite: %d). Escolha uma nova maldição ou troque uma atual." % MAX_CURSES
+			subtitle_label.text = "Toda maldição concede +1 Slot de Mente e +1 Ponto de Melhoria da Cabana (Limite: %d maldições)." % MAX_CURSES
 
 	_populate_cards(curse_options)
 
@@ -241,7 +241,7 @@ func _setup_swap_curse_step() -> void:
 		step_label.modulate = Color(1.0, 0.75, 0.3)
 
 	if subtitle_label != null:
-		subtitle_label.text = "Selecione qual das suas maldições ativas abaixo você deseja REMOVER para dar lugar a '%s':" % pending_new_curse.get("name", "")
+		subtitle_label.text = "Selecione qual das suas maldições ativas abaixo você deseja REMOVER para dar lugar a '%s' (ganha +1 Ponto da Cabana):" % pending_new_curse.get("name", "")
 
 	if btn_cancel_swap != null:
 		btn_cancel_swap.visible = true
@@ -258,9 +258,10 @@ func _setup_swap_curse_step() -> void:
 func _setup_improvements_step() -> void:
 	current_step = Step.IMPROVEMENTS
 	var current_improvements_count: int = _get_player_improvements_count()
+	var pts: int = player.get("upgrade_points") if player != null and "upgrade_points" in player else 0
 
 	if badge_label != null:
-		badge_label.text = "✦ DÁDIVA DA DETERMINAÇÃO ✦"
+		badge_label.text = "✦ DÁDIVA DA DETERMINAÇÃO (+1 PONTO DA CABANA OBTIDO | TOTAL: %d) ✦" % pts
 		badge_label.modulate = Color(1.0, 0.85, 0.3)
 
 	if title_label != null:
@@ -586,6 +587,11 @@ func _apply_curse(curse: Dictionary, replaced_index: int = -1) -> void:
 		# Adiciona uma nova maldição respeitando o limite de 3
 		player.acquired_curses.append(curse)
 		player.curses = mini(MAX_CURSES, player.curses + 1)
+
+	# Ao escolher uma maldição, o jogador também ganha +1 Ponto de Melhoria da Cabana/Barraca
+	if "upgrade_points" in player:
+		player.upgrade_points += 1
+		EventBus.player_stats_changed.emit(player)
 
 	# [ONDE O USUÁRIO PODE COMPLEMENTAR A LÓGICA DE CADA MALDIÇÃO]:
 	match curse.get("id", ""):
