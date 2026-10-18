@@ -266,6 +266,9 @@ var _dash_direction: float = 1.0
 var is_defending: bool = false
 var is_parrying: bool = false
 var _parry_timer: float = 0.0
+## Tempo de recarga do escudo (em segundos) após soltar a tecla de defesa.
+@export var shield_cooldown: float = 2.0
+var _shield_cooldown_timer: float = 0.0
 
 # Recargas de Magias (por ID de magia e timers de compatibilidade)
 var _spell_cooldowns: Dictionary = {}
@@ -605,6 +608,13 @@ func _process_platformer_movement(delta: float) -> void:
 	# -------------------------------------------------------------------------
 	if Input.is_action_just_pressed(ACTION_DASH) and _dash_cooldown_timer <= 0.0 and not is_dashing:
 		_stop_bow_animation()
+		if is_defending:
+			is_defending = false
+			is_parrying = false
+			_parry_timer = 0.0
+			_shield_cooldown_timer = shield_cooldown
+			if shield_node != null:
+				shield_node.deactivate()
 		is_dashing = true
 		_dash_timer = dash_duration
 		_dash_cooldown_timer = dash_cooldown
@@ -631,9 +641,13 @@ func _process_platformer_movement(delta: float) -> void:
 	# -------------------------------------------------------------------------
 	# COMBATE: DEFESA E PARRY [E / F / C / MMB]
 	# Só pode ser usada se o Escudo estiver equipado em um dos braços!
+	# Reutilização permitida apenas após 2 segundos do momento em que o jogador solta.
 	# -------------------------------------------------------------------------
+	if _shield_cooldown_timer > 0.0:
+		_shield_cooldown_timer = maxf(0.0, _shield_cooldown_timer - delta)
+
 	if has_equipped_arm(Upgrade.ArmType.SHIELD):
-		if Input.is_action_just_pressed(ACTION_DEFENSE):
+		if Input.is_action_just_pressed(ACTION_DEFENSE) and _shield_cooldown_timer <= 0.0:
 			is_defending = true
 			is_parrying = true
 			_parry_timer = parry_window
@@ -641,7 +655,7 @@ func _process_platformer_movement(delta: float) -> void:
 			if shield_node != null:
 				shield_node.activate(facing, true)
 
-		if Input.is_action_pressed(ACTION_DEFENSE):
+		if is_defending:
 			_update_shield_position()
 			if is_parrying:
 				_parry_timer -= delta
@@ -650,10 +664,11 @@ func _process_platformer_movement(delta: float) -> void:
 					if shield_node != null:
 						shield_node.set_parry_visual(false)
 
-		if Input.is_action_just_released(ACTION_DEFENSE):
+		if Input.is_action_just_released(ACTION_DEFENSE) and is_defending:
 			is_defending = false
 			is_parrying = false
 			_parry_timer = 0.0
+			_shield_cooldown_timer = shield_cooldown
 			if shield_node != null:
 				shield_node.deactivate()
 	else:
@@ -661,6 +676,7 @@ func _process_platformer_movement(delta: float) -> void:
 			is_defending = false
 			is_parrying = false
 			_parry_timer = 0.0
+			_shield_cooldown_timer = shield_cooldown
 			if shield_node != null:
 				shield_node.deactivate()
 
@@ -1053,7 +1069,18 @@ func set_jump_height(new_jump_height: float) -> void:
 func reset_stats() -> void:
 	_is_dead = false
 	_invulnerability_timer = 0.0
+	_shield_cooldown_timer = 0.0
 	current_health = max_health
+
+
+## Retorna o tempo restante de recarga do escudo (em segundos).
+func get_shield_cooldown_remaining() -> float:
+	return maxf(0.0, _shield_cooldown_timer)
+
+
+## Retorna se o escudo está atualmente em tempo de recarga após ter sido solto.
+func is_shield_on_cooldown() -> bool:
+	return _shield_cooldown_timer > 0.0
 
 
 func is_alive() -> bool:

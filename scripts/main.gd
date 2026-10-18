@@ -55,6 +55,9 @@ func _ready() -> void:
 	if OS.has_environment("TEST_BOSS"):
 		call_deferred(&"_run_boss_behavior_test")
 
+	if OS.has_environment("TEST_SHIELD"):
+		call_deferred(&"_run_shield_cooldown_test")
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	# [ONDE MODIFICAR]: Atalho padrão (ESC / Cancel) para pausar ou despausar o jogo
@@ -320,3 +323,59 @@ func _run_boss_behavior_test() -> void:
 
 	print("=== TODOS OS TESTES DO BOSS THARAGON PASSARAM COM SUCESSO! ===")
 	get_tree().quit()
+
+
+func _run_shield_cooldown_test() -> void:
+	print("--- TESTE AUTOMATIZADO DO TEMPO DE RECARGA DO ESCUDO (2 SEGUNDOS) ---")
+	var player: Pierro = get_node_or_null("Pierro") as Pierro
+	assert(player != null, "Pierro não encontrado na cena Main!")
+
+	print("[1] Verificando existência de shield_node e propriedades de recarga:")
+	assert(player.shield_node != null, "shield_node não instanciado em Pierro!")
+	assert("shield_cooldown" in player, "Variável shield_cooldown não existe em Pierro!")
+	assert(player.shield_cooldown == 2.0, "shield_cooldown deve ser configurado como 2.0 segundos!")
+	assert(player._shield_cooldown_timer == 0.0, "Cooldown inicial do escudo deve ser 0.0!")
+	assert(not player.is_shield_on_cooldown(), "O escudo não deve iniciar em recarga!")
+	print("    -> Configurações de shield_cooldown (2.0s) OK")
+
+	print("[2] Simulando ativação da defesa com o escudo:")
+	player.is_defending = true
+	player.is_parrying = true
+	player.shield_node.activate(1, true)
+	assert(player.is_defending, "Pierro deve estar em postura de defesa!")
+	assert(player.shield_node.visible, "O escudo visual deve estar visível!")
+	print("    -> Ativação da postura de defesa OK")
+
+	print("[3] Simulando soltura do escudo e início da recarga de 2 segundos:")
+	# Solta a tecla de defesa
+	player.is_defending = false
+	player.is_parrying = false
+	player._shield_cooldown_timer = player.shield_cooldown
+	player.shield_node.deactivate()
+
+	assert(not player.is_defending, "is_defending deve ser falso após soltar!")
+	assert(not player.shield_node.visible, "O escudo visual deve estar oculto após soltar!")
+	assert(player.is_shield_on_cooldown(), "O escudo deve estar em recarga após soltar!")
+	assert(player.get_shield_cooldown_remaining() == 2.0, "Tempo de recarga deve iniciar exatamente em 2.0 segundos!")
+	print("    -> Soltura do escudo e início da recarga de 2.0s OK")
+
+	print("[4] Avançando 0.5s de física e checando impedimento de reativação:")
+	for _f in range(30):
+		await get_tree().physics_frame
+	var remaining: float = player.get_shield_cooldown_remaining()
+	assert(remaining > 0.0 and remaining < 2.0, "Cooldown deve estar decrescendo (atual: %.2f)!" % remaining)
+	assert(player.is_shield_on_cooldown(), "O escudo ainda deve estar em recarga após 0.5s!")
+	print("    -> Recarga em andamento (%.2fs restantes) impedindo reativação OK" % remaining)
+
+	print("[5] Avançando até o fim dos 2 segundos e checando liberação para reutilização:")
+	for _f in range(100):
+		await get_tree().physics_frame
+		if not player.is_shield_on_cooldown():
+			break
+	assert(not player.is_shield_on_cooldown(), "O escudo deve estar liberado após decorridos os 2 segundos!")
+	assert(player.get_shield_cooldown_remaining() == 0.0, "Cooldown restante deve ser 0.0!")
+	print("    -> Liberação para reutilização após 2.0 segundos OK")
+
+	print("=== TODOS OS TESTES DO TEMPO DE RECARGA DO ESCUDO PASSARAM COM SUCESSO! ===")
+	get_tree().quit()
+
