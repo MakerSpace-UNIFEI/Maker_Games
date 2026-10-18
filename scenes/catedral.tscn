@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://d1g0g7k5y2syl" path="res://scenes/entities/sylvia.tscn" id="4_x584v"]
 [ext_resource type="Texture2D" uid="uid://d13g5m450y0p1" path="res://assets/sprites/Caytil.png" id="5_1u2h4"]
 [ext_resource type="Script" uid="uid://dqosbcgm3s88x" path="res://scripts/systems/player_movement.gd" id="5_l0tt6"]
+[ext_resource type="Texture2D" uid="uid://cwihnvalroc4h" path="res://assets/sprites/Pierro/Personagem.png" id="6_jxno4"]
 [ext_resource type="Script" uid="uid://208lijh5ltu5" path="res://scripts/systems/health_bar_ui.gd" id="7_pykg7"]
 [ext_resource type="PackedScene" uid="uid://df7w0qptx1c8b" path="res://scenes/objects/teleport_block.tscn" id="8_8ylnk"]
 [ext_resource type="Script" uid="uid://bjbgqpsxu3xhq" path="res://scenes/caytil.gd" id="9_caytil"]
@@ -62,7 +63,7 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_pmjc4"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pykg7"]
 resource_local_to_scene = true
 size = Vector2(64, 258)
 
@@ -102,13 +103,14 @@ position = Vector2(-753, -6)
 collision_mask = 3
 script = ExtResource("5_l0tt6")
 
-[node name="Sprite2D" type="Sprite2D" parent="Pierro" unique_id=829216787]
+[node name="Sprite2D" type="Sprite2D" parent="Pierro" unique_id=478547613]
 position = Vector2(-1519, 1180)
+texture = ExtResource("6_jxno4")
 
 [node name="BowAnimatedSprite" type="AnimatedSprite2D" parent="Pierro" unique_id=1938472910]
 visible = false
 position = Vector2(-1519, 1180)
-scale = Vector2(0.045, 0.045)
+scale = Vector2(0.0354, 0.0354)
 sprite_frames = ExtResource("14_bowframes")
 animation = &"arco"
 
@@ -154,7 +156,7 @@ target_scene = "uid://b6x8q4j2n5k1p"
 
 [node name="CollisionShape2D" parent="TeleportBlock" index="0"]
 position = Vector2(0, -14)
-shape = SubResource("RectangleShape2D_pmjc4")
+shape = SubResource("RectangleShape2D_pykg7")
 
 [node name="ColorRect" parent="TeleportBlock" index="1"]
 offset_top = -143.0

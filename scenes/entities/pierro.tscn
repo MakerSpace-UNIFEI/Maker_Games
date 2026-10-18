@@ -17,7 +17,7 @@ texture = ExtResource("2_sprite")
 
 [node name="BowAnimatedSprite" type="AnimatedSprite2D" parent="."]
 visible = false
-scale = Vector2(0.045, 0.045)
+scale = Vector2(0.0354, 0.0354)
 sprite_frames = ExtResource("3_bowframes")
 animation = &"arco"
 

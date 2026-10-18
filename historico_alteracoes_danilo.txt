@@ -231,24 +231,55 @@ As alteracoes cobrem:
   'arco' para quando Pierro atirar com o arco.
 - O que foi feito:
   * Criacao do Recurso SpriteFrames (resources/animations/pierro_bow_frames.tres):
-    - Configurada a animacao 'arco' com os 4 frames sequenciais:
-      arco1 (preparo), arco2 (erguer do arco), arco3 (puxada maxima da corda) e
-      arco4 (disparo/soltura da flecha).
-    - Normalizacao do canvas (2710x1810) com ancoragem exata da espinha e cabeca
-      na linha central, eliminando qualquer jitter horizontal ou vertical.
+	- Configurada a animacao 'arco' com os 4 frames sequenciais:
+	  arco1 (preparo), arco2 (erguer do arco), arco3 (puxada maxima da corda) e
+	  arco4 (disparo/soltura da flecha).
+	- Normalizacao do canvas (2710x1810) com ancoragem exata da espinha e cabeca
+	  na linha central, eliminando qualquer jitter horizontal ou vertical.
   * Node BowAnimatedSprite (AnimatedSprite2D) no Pierro:
-    - Adicionado nas cenas scenes/entities/pierro.tscn, scenes/main.tscn e
-      scenes/catedral.tscn, alem de instanciacao dinamica automatica em player_movement.gd.
-    - Sincronizado com o facing de Pierro (flip_h) para atirar tanto para direita quanto
-      para esquerda com simetria perfeita.
+	- Adicionado nas cenas scenes/entities/pierro.tscn, scenes/main.tscn e
+	  scenes/catedral.tscn, alem de instanciacao dinamica automatica em player_movement.gd.
+	- Sincronizado com o facing de Pierro (flip_h) para atirar tanto para direita quanto
+	  para esquerda com simetria perfeita.
   * Logica de Combate em scripts/systems/player_movement.gd:
-    - Ao disparar o arco (RMB / Botao B), a animacao 'arco' e reproduzida no BowAnimatedSprite.
-    - O sprite base e temporariamente ocultado para dar lugar a ilustracao completa de Pierro.
-    - O projetil da flecha (Arrow) e disparado exatamente no frame 3 (ponto de soltura da flecha).
-    - Ao concluir a animacao, o estado visual retorna automaticamente ao padrao.
-    - Interrupcoes como dano, esquiva (dash) e dialogos resetam o estado visual com seguranca.
+	- Ao disparar o arco (RMB / Botao B), a animacao 'arco' e reproduzida no BowAnimatedSprite.
+	- O sprite base e temporariamente ocultado para dar lugar a ilustracao completa de Pierro.
+	- O projetil da flecha (Arrow) e disparado exatamente no frame 3 (ponto de soltura da flecha).
+	- Ao concluir a animacao, o estado visual retorna automaticamente ao padrao.
+	- Interrupcoes como dano, esquiva (dash) e dialogos resetam o estado visual com seguranca.
   * Teste Automatizado:
-    - Criado o teste _run_bow_animation_test() em scripts/main.gd rodando com TEST_BOW="1".
+	- Criado o teste _run_bow_animation_test() em scripts/main.gd rodando com TEST_BOW="1".
+
+================================================================================
+11. CORREÇÃO DO ERRO NA CATEDRAL E AJUSTE DE ESCALA DA ANIMAÇÃO DO ARCO
+================================================================================
+- Contexto: Ao abrir e rodar a cena 'scenes/catedral.tscn', ocorria o erro:
+  "SCRIPT ERROR: Trying to assign value of type 'AnimatedSprite2D' to a variable of type 'Sprite2D'"
+  na inicializacao do script player_movement.gd. Alem disso, os quadros originais da
+  animacao do arco possuem resolucao bruta de 2710x1810 pixels, precisando ser
+  redimensionados para coincidir perfeitamente com a altura padrao de Pierro (64x64 pixels).
+- O que foi feito:
+  * Em scripts/systems/player_movement.gd:
+	- Tipagem polimorfica do no base: alterado @onready var sprite: Sprite2D para
+	  @onready var sprite: Node2D, garantindo compatibilidade total tanto com
+	  Sprite2D quanto com AnimatedSprite2D sem quebras de compilacao ou runtime.
+	- Atualizada a escala padrao exportada @export var bow_scale para Vector2(0.0354, 0.0354),
+	  onde 1810px * 0.035359 = 64 pixels exatos de altura, combinando com o
+	  CollisionShape2D (64x64) e com a textura padrao Personagem.png (64x64).
+	- Metodo _setup_bow_animation() aprimorado para configurar a escala e conexoes
+	  dinamicamente em qualquer contexto de cena.
+	- Verificacao defensiva de 'flip_h' em _update_sprite_direction() para suporte
+	  seguro a multiplos tipos de nos 2D.
+  * Nas Cenas scenes/catedral.tscn, scenes/main.tscn e scenes/entities/pierro.tscn:
+	- Restaurada a hierarquia limpa de Pierro:
+	  Sprite2D (textura padrao Personagem.png) + BowAnimatedSprite (AnimatedSprite2D
+	  com pierro_bow_frames.tres na escala Vector2(0.0354, 0.0354) e visible=false).
+	- Eliminados recursos temporarios redundantes e subrecursos duplicados.
+  * Validacao:
+	- Execucao headless completa da cena 'scenes/catedral.tscn' e 'scenes/main.tscn'
+	  com 0 erros de script e saida limpa (exit code 0).
+	- Teste automatizado validando proporcoes (64px), troca de visibilidade e
+	  disparo da flecha.
 
 ================================================================================
 HISTORICO DE COMMITS REALIZADOS NA BRANCH DANILO
@@ -270,6 +301,10 @@ HISTORICO DE COMMITS REALIZADOS NA BRANCH DANILO
 9. [85be405] feat(level): atualizar layout da arena da cena Main e reposicionar entidades
 10. [dbf2ce7] fix(equipment): restringir combate as armas equipadas e corrigir
 			  exibicao/botoes do escudo
+11. [a70d456] docs: adicionar relatorio completo de todas as alteracoes realizadas na branch Danilo
+12. [46e7ae1] feat(death): implementar sistema de morte com dialogo firstdeath de Tharagon e retorno a catedral
+13. [9581165] feat(combat): implementar animacao arco ao disparar flechas com Pierro
+14. [proximo] fix(catedral): corrigir tipo do sprite, escala da animacao do arco (64px) e execucao da catedral
 
 ================================================================================
 FIM DO RELATORIO
