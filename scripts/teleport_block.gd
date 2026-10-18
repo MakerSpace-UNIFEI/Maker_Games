@@ -124,6 +124,9 @@ func _on_body_entered(body: Node2D) -> void:
 
 	# Verifica se quem entrou na área é o protagonista (Pierro ou CharacterBody2D)
 	if body is Pierro or body.name == "Pierro" or body.name == "CharacterBody2D":
+		if GameManager != null:
+			GameManager.save_player_data(body)
+
 		if trigger_once:
 			_has_triggered = true
 

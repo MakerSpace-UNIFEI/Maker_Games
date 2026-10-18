@@ -71,12 +71,13 @@ func _find_player() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_open:
-		return
-
 	if event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and not event.is_echo() and event.keycode == KEY_ESCAPE):
+		if is_open:
+			get_viewport().set_input_as_handled()
+			close()
+	elif event is InputEventKey and event.pressed and not event.is_echo() and (event.keycode == KEY_B or event.keycode == KEY_TAB):
 		get_viewport().set_input_as_handled()
-		close()
+		toggle()
 
 
 func open() -> void:
@@ -178,6 +179,8 @@ func _on_arm_left_selected(idx: int) -> void:
 	var id: String = _arm_keys[idx]
 	player.arm_left = _catalog.get(id, null)
 	_update_arms_description()
+	if GameManager != null:
+		GameManager.save_player_data(player)
 
 
 func _on_arm_right_selected(idx: int) -> void:
@@ -186,6 +189,8 @@ func _on_arm_right_selected(idx: int) -> void:
 	var id: String = _arm_keys[idx]
 	player.arm_right = _catalog.get(id, null)
 	_update_arms_description()
+	if GameManager != null:
+		GameManager.save_player_data(player)
 
 
 # =============================================================================
@@ -253,6 +258,8 @@ func _on_mind_spell_selected(slot_index: int, selected_index: int) -> void:
 			player.mind_spells[slot_index] = _catalog.get(_spell_keys[key_idx], null)
 
 	_update_mind_description()
+	if GameManager != null:
+		GameManager.save_player_data(player)
 
 
 func _update_mind_description() -> void:
@@ -338,6 +345,8 @@ func _unlock_perk(perk: Upgrade) -> void:
 		player.set_move_speed(player.speed + perk.stat_value)
 
 	_refresh_ui()
+	if GameManager != null:
+		GameManager.save_player_data(player)
 
 
 func _on_add_test_point_pressed() -> void:

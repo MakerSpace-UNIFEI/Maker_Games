@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" uid="uid://b5t8haragon01" path="res://scenes/entities/tharagon.tscn" id="12_tharagon"]
 [ext_resource type="PackedScene" uid="uid://dcer3h6ntcnlw" path="res://scenes/ui/boss_health_bar.tscn" id="13_boss_bar"]
 [ext_resource type="SpriteFrames" path="res://resources/animations/pierro_bow_frames.tres" id="14_bowframes"]
+[ext_resource type="PackedScene" uid="uid://c6j20ax8k1p7w" path="res://scenes/ui/equipment_menu.tscn" id="15_eqmenu"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_tipki"]
 texture = ExtResource("3_sugp2")
@@ -118,3 +119,5 @@ position = Vector2(418, 936)
 
 [node name="BossHealthBar" parent="." unique_id=987162535 instance=ExtResource("13_boss_bar")]
 boss = NodePath("../Tharagon")
+
+[node name="EquipmentMenu" parent="." instance=ExtResource("15_eqmenu")]

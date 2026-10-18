@@ -46,6 +46,50 @@ var current_score: int = 0
 ## Timeline de diálogo de introdução pendente para a Catedral (ex: 'scndcaytil' após a morte).
 var pending_intro_timeline: String = ""
 
+# Dados persistentes do Jogador entre transições de cenas
+var saved_arm_left: Upgrade = null
+var saved_arm_right: Upgrade = null
+var saved_mind_spells: Array[Upgrade] = []
+var saved_active_perks: Array[Upgrade] = []
+var saved_curses: int = 1
+var saved_upgrade_points: int = 0
+var has_saved_data: bool = false
+
+
+func save_player_data(player: Node) -> void:
+	if player == null:
+		return
+	if "arm_left" in player:
+		saved_arm_left = player.arm_left
+	if "arm_right" in player:
+		saved_arm_right = player.arm_right
+	if "mind_spells" in player:
+		saved_mind_spells = player.mind_spells.duplicate()
+	if "active_perks" in player:
+		saved_active_perks = player.active_perks.duplicate()
+	if "curses" in player:
+		saved_curses = player.curses
+	if "upgrade_points" in player:
+		saved_upgrade_points = player.upgrade_points
+	has_saved_data = true
+
+
+func load_player_data(player: Node) -> void:
+	if player == null or not has_saved_data:
+		return
+	if "arm_left" in player:
+		player.arm_left = saved_arm_left
+	if "arm_right" in player:
+		player.arm_right = saved_arm_right
+	if "mind_spells" in player:
+		player.mind_spells = saved_mind_spells.duplicate()
+	if "active_perks" in player:
+		player.active_perks = saved_active_perks.duplicate()
+	if "curses" in player:
+		player.curses = saved_curses
+	if "upgrade_points" in player:
+		player.upgrade_points = saved_upgrade_points
+
 
 # =============================================================================
 # CICLO DE VIDA (Godot)

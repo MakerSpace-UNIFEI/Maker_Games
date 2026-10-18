@@ -359,11 +359,15 @@ func has_equipped_mind_spell(spell_t: Upgrade.SpellType) -> bool:
 
 
 func _setup_default_upgrades() -> void:
+	if GameManager != null and GameManager.has_saved_data:
+		GameManager.load_player_data(self)
+		return
+
 	var catalog: Dictionary = Upgrade.get_catalog()
 	if arm_left == null and catalog.has("sword"):
 		arm_left = catalog["sword"]
-	if arm_right == null and catalog.has("shield"):
-		arm_right = catalog["shield"]
+	if arm_right == null and catalog.has("bow"):
+		arm_right = catalog["bow"]
 	if mind_spells.is_empty() and catalog.has("spell_voice_wind"):
 		mind_spells.append(catalog["spell_voice_wind"])
 
@@ -735,6 +739,7 @@ func _play_bow_animation() -> void:
 			bow_anim.set("flip_h", facing < 0)
 		bow_anim.speed_scale = 1.0
 		_arrow_spawned_this_shot = false
+		bow_anim.set_frame_and_progress(0, 0.0)
 		bow_anim.play("arco")
 	else:
 		_spawn_arrow_projectile()
@@ -1020,7 +1025,7 @@ func _update_sprite_direction(direction_x: float) -> void:
 # =============================================================================
 func _setup_input_actions() -> void:
 	# Limpa teclas de combate das ações de movimentação para evitar conflitos
-	var combat_keys: Array = [KEY_Q, KEY_E, KEY_R, KEY_J, KEY_K, KEY_V, KEY_1, KEY_2]
+	var combat_keys: Array = [KEY_Q, KEY_E, KEY_R, KEY_J, KEY_K, KEY_V, KEY_1, KEY_2, KEY_C, KEY_B]
 	_clean_keys_from_action(ACTION_LEFT, combat_keys)
 	_clean_keys_from_action(ACTION_RIGHT, combat_keys)
 	_clean_keys_from_action(ACTION_UP, combat_keys)
@@ -1060,8 +1065,8 @@ func _setup_input_actions() -> void:
 	# -------------------------------------------------------------------------
 	# 2. COMBATE E HABILIDADES
 	# -------------------------------------------------------------------------
-	# Arco e Flecha: Botão Direito do Mouse (ou Botão B no Gamepad)
-	_register_action(ACTION_ARROW, [], [JOY_BUTTON_B], -1, 0.0, [MOUSE_BUTTON_RIGHT])
+	# Arco e Flecha: Botão Direito do Mouse, Tecla C (ou Botão B no Gamepad)
+	_register_action(ACTION_ARROW, [KEY_C], [JOY_BUTTON_B], -1, 0.0, [MOUSE_BUTTON_RIGHT])
 
 	# Ataque Fraco (Espada): Botão Esquerdo do Mouse ou J (ou Botão X no Gamepad)
 	_register_action(ACTION_ATTACK_WEAK, [KEY_J], [JOY_BUTTON_X], -1, 0.0, [MOUSE_BUTTON_LEFT])

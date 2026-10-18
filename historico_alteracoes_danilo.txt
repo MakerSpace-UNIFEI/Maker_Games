@@ -282,6 +282,35 @@ As alteracoes cobrem:
 	  disparo da flecha.
 
 ================================================================================
+12. ATIVAÇÃO DO ARCO NA CENA MAIN, PERSISTÊNCIA DE LOADOUT E SINCRONIZAÇÃO GITHUB
+================================================================================
+- Contexto: Na cena 'scenes/main.tscn' o arco nao estava funcionando ao clicar com o
+  Botao Direito do Mouse. Isso ocorria porque:
+  1. A configuracao inicial padrao de bracos equipava Espada + Escudo, deixando o Arco desequipado.
+  2. A cena Main nao possuia o EquipmentMenu instanciado, impedindo a selecao do arco.
+  3. A troca de cena via TeleportBlock resetava o no de Pierro sem persistir o loadout.
+  4. Alem disso, os commits locais da branch 'Danilo' ainda nao haviam sido enviados
+     (push) para o repositorio remoto no GitHub.
+- O que foi feito:
+  * Em scripts/systems/player_movement.gd:
+	- Atualizada a configuracao padrao de bracos: Pierro inicia com Espada no braco 1
+	  e Arco de Caca no braco 2, permitindo combate corpo a corpo e a distancia imediato.
+	- Adicionada tecla [C] como atalho de teclado complementar para disparo do arco (alem do RMB e Joypad B).
+	- Chamada de set_frame_and_progress(0, 0.0) antes de tocar 'arco' para garantir que cada disparo reinicie do frame 0.
+  * Em scripts/systems/game_manager.gd:
+	- Implementado sistema de persistencia global de loadout: save_player_data() e
+	  load_player_data() mantendo armas (arm_left, arm_right), magias e melhorias
+	  intactas entre quaisquer trocas de cena.
+  * Em scenes/ui/equipment_menu.gd e scenes/main.tscn:
+	- Instanciado o EquipmentMenu na cena Main.
+	- Adicionado atalho de teclado [B] e [Tab] para abrir/fechar o menu de equipamentos em tempo real.
+	- Conectado salvamento automatico no GameManager ao trocar de arma no menu.
+  * Em scripts/teleport_block.gd:
+	- Salvamento automatico do estado do jogador no GameManager antes da transicao de cena.
+  * Sincronizacao Git:
+	- Executado 'git push origin Danilo' enviando todos os commits para o GitHub.
+
+================================================================================
 HISTORICO DE COMMITS REALIZADOS NA BRANCH DANILO
 ================================================================================
 1. [5c759bf] merge: unifica branches Danilo e main integrando combate, upgrades,
@@ -304,7 +333,8 @@ HISTORICO DE COMMITS REALIZADOS NA BRANCH DANILO
 11. [a70d456] docs: adicionar relatorio completo de todas as alteracoes realizadas na branch Danilo
 12. [46e7ae1] feat(death): implementar sistema de morte com dialogo firstdeath de Tharagon e retorno a catedral
 13. [9581165] feat(combat): implementar animacao arco ao disparar flechas com Pierro
-14. [proximo] fix(catedral): corrigir tipo do sprite, escala da animacao do arco (64px) e execucao da catedral
+14. [fa942e3] fix(catedral): corrigir tipo do sprite, escala da animacao do arco (64px) e execucao da catedral
+15. [proximo] fix(main): ativar arco por padrao, persistir equipamentos no GameManager e adicionar menu na arena
 
 ================================================================================
 FIM DO RELATORIO
