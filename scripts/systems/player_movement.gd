@@ -1,5 +1,5 @@
 ## ============================================================================
-## SISTEMA / ENTIDADE: PlayerMovement (Movimentação e Status do Protagonista) - v3
+## ENTIDADE / SISTEMA: Pierro (Protagonista - Movimentação e Status)
 ## ============================================================================
 ## RESPONSABILIDADE:
 ## Controla os status principais (Vida, Velocidade de Movimento e Altura do Pulo)
@@ -42,11 +42,11 @@
 ## - move_down (no chão)    : atravessa plataforma one-way
 ##
 ## COMO USAR:
-## - Anexe este script ao nó `CharacterBody2D`.
+## - Anexe este script ao nó `Pierro` (CharacterBody2D).
 ## - Ajuste a Vida, Velocidade de Movimento e Altura do Pulo na seção
 ##   "Status do Protagonista" logo no topo do Inspector (ou abaixo no código).
 ## ============================================================================
-class_name PlayerMovement
+class_name Pierro
 extends CharacterBody2D
 
 

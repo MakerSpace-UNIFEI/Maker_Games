@@ -60,7 +60,7 @@ Todo o código do projeto é separado em **Sistemas** independentes que se comun
 2. **Sistemas de Cena e Entidades (`scripts/systems/` e `scenes/`):**
    - **`BaseSystem`** (`scripts/systems/base_system.gd`): Classe base para sistemas anexados a cenas ou entidades. Fornece controle padronizado de ativação (`is_active`), referência à entidade dona (`owner_entity`) e ciclo de vida.
    - **`CameraSystem`** (`scripts/systems/camera_system.gd`): Sistema que define e controla a **Câmera Principal (`Camera2D`)** da Viewport **1920x1080** (`enabled = true` e `make_current()`), seguindo automaticamente o personagem (`follow_target`) a cada frame de física com suporte a `target_offset` e suavização.
-   - **`PlayerMovement`** (`scripts/systems/player_movement.gd`): Sistema anexado ao `CharacterBody2D` que centraliza os **Status do Protagonista** (`max_health`, `current_health`, `speed`, `jump_height`) e controla a movimentação física (Esquerda/Direita com `A`/`D` ou Setas, pulo variável com clique simples de 450 e sustentação até 2x a altura ao segurar, gravidade, aceleração, atrito, travessia e assistência de subida em plataformas *One-Way*), congelando o movimento durante diálogos do `Dialogic` e registrando-se automaticamente como alvo da câmera via `EventBus.camera_target_changed`.
+   - **`Pierro`** (`scripts/systems/player_movement.gd`): Entidade e sistema (`class_name Pierro extends CharacterBody2D`) do protagonista. Centraliza os **Status do Protagonista** (`max_health`, `current_health`, `speed`, `jump_height`) e controla a movimentação física (Esquerda/Direita com `A`/`D` ou Setas, pulo variável com clique simples de 450 e sustentação até 2x a altura ao segurar, gravidade, aceleração, atrito, travessia e assistência de subida em plataformas *One-Way*), congelando o movimento durante diálogos do `Dialogic` e registrando-se automaticamente como alvo da câmera via `EventBus.camera_target_changed`.
    - **`HealthBarUI`** (`scripts/systems/health_bar_ui.gd`): Sistema anexado ao `CanvasLayer` que mantém a HUD acompanhando a câmera e sincroniza a `ProgressBar` vermelha e o `HealthLabel` (`100/100`) com a vida atual e máxima do protagonista via `EventBus.entity_health_changed`.
    - **`Sylvia`** (`scenes/sylvia.gd`): Entidade NPC interativa (`CharacterBody2D`) que detecta a aproximação do jogador (`InteractionArea`), exibe a dica `"[E] Conversar"` e dispara a timeline do `Dialogic` ao pressionar `E`.
 
@@ -71,14 +71,14 @@ flowchart LR
 	Main["Main (Cena Principal 1920x1080)"] -->|"Chama métodos"| GM["GameManager"]
 	Main -->|"Ativa câmera"| CS["CameraSystem"]
 	Main -->|"Contém"| TM["TileMap (Cenário 64x64)"]
-	Main -->|"Contém"| PM["PlayerMovement (CharacterBody2D)"]
+	Main -->|"Contém"| PI["Pierro (Protagonista)"]
 	Main -->|"Contém"| HB["HealthBarUI (CanvasLayer + ProgressBar)"]
 	Main -->|"Contém"| SY["Sylvia (NPC Interativa)"]
-	CS -->|"Segue posição (follow_target)"| PM
-	PM -->|"Colide com"| TM
+	CS -->|"Segue posição (follow_target)"| PI
+	PI -->|"Colide com"| TM
 	SY -->|"Inicia timeline [E]"| DG["Dialogic"]
-	DG -->|"Pausa/Retoma controle"| PM
-	PM -->|"Emite vida/alvo/movimento/pulo"| EB["EventBus"]
+	DG -->|"Pausa/Retoma controle"| PI
+	PI -->|"Emite vida/alvo/movimento/pulo"| EB["EventBus"]
 	GM -->|"Emite sinais"| EB
 	SS["SceneSystem"] -->|"Emite sinais"| EB
 	Base["Sistemas Modulares (BaseSystem)"] -->|"Emite / Escuta"| EB
@@ -207,7 +207,7 @@ classDiagram
 		<<HUD CanvasLayer System>>
 		+ProgressBar health_bar
 		+Label health_label
-		+PlayerMovement player
+		+Pierro player
 		+Color fill_color
 		+Color background_color
 		+_ready() void
@@ -235,8 +235,8 @@ classDiagram
 		-_on_interaction_area_body_exited(body: Node) void
 	}
 
-	class PlayerMovement {
-		<<CharacterBody2D System>>
+	class Pierro {
+		<<Protagonist CharacterBody2D>>
 		+int max_health
 		+int current_health
 		+float speed
@@ -320,20 +320,20 @@ classDiagram
 	Node <|-- BaseSystem
 	BaseSystem <|-- CameraSystem
 	Node2D <|-- Main
-	CharacterBody2D <|-- PlayerMovement
+	CharacterBody2D <|-- Pierro
 	CharacterBody2D <|-- Sylvia
 	CanvasLayer <|-- HealthBarUI
 
 	Main *-- CameraSystem : contém
 	Main *-- TileMap : contém
-	Main *-- PlayerMovement : contém
+	Main *-- Pierro : contém
 	Main *-- HealthBarUI : contém
 	Main *-- Sylvia : contém
-	CameraSystem --> PlayerMovement : segue (follow_target)
-	HealthBarUI --> PlayerMovement : monitora vida
-	Sylvia ..> PlayerMovement : detecta proximidade
-	PlayerMovement ..> TileMap : colide com
-	PlayerMovement ..> EventBus : emite sinais de vida/movimento
+	CameraSystem --> Pierro : segue (follow_target)
+	HealthBarUI --> Pierro : monitora vida
+	Sylvia ..> Pierro : detecta proximidade
+	Pierro ..> TileMap : colide com
+	Pierro ..> EventBus : emite sinais de vida/movimento
 	HealthBarUI ..> EventBus : escuta entity_health_changed
 	GameManager ..> EventBus : emite sinais
 	SceneSystem ..> EventBus : emite sinais
@@ -351,11 +351,11 @@ Todos os scripts do projeto possuem marcações `# [ONDE MODIFICAR]` nos pontos 
 
 | O que você precisa fazer? | Arquivo | Onde modificar no código |
 | :--- | :--- | :--- |
-| **Modificar os Status do Protagonista (Vida, Velocidade, Altura do Pulo)** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) | No grupo `@export_group("Status do Protagonista")` logo no topo do arquivo (`max_health`, `current_health`, `speed`, `jump_height`) ou no Inspector do `CharacterBody2D`. |
+| **Modificar os Status do Protagonista (Vida, Velocidade, Altura do Pulo)** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) | No grupo `@export_group("Status do Protagonista")` logo no topo do arquivo (`max_health`, `current_health`, `speed`, `jump_height`) ou no Inspector do nó `Pierro`. |
 | **Customizar a Barra de Vida (Cor, Formato do Texto `100/100`, Posição)** | [`scripts/systems/health_bar_ui.gd`](scripts/systems/health_bar_ui.gd) | Ajuste `@export` (`fill_color`, `background_color`) no Inspector do `CanvasLayer` ou edite `update_health_bar()`. |
 | **Alterar o diálogo da NPC Sylvia ou a timeline do Dialogic** | [`scenes/sylvia.gd`](scenes/sylvia.gd) / [`resources/dialogues/timelines/sylvia/firstsylvia.dtl`](resources/dialogues/timelines/sylvia/firstsylvia.dtl) | Altere `@export var timeline_name` em `sylvia.gd` ou edite as falas em `firstsylvia.dtl`. |
-| **Ajustar física de movimento, coyote time ou gravidade do Personagem** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) | Ajuste `@export` (`acceleration`, `friction`, `jump_hold_gravity_scale`, `coyote_time`, `jump_buffer_time`, `fall_gravity_scale`, `max_fall_speed`) no Inspector. |
-| **Ajustar assistência/impulso ao subir na plataforma cubo (One-Way)** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) | Ajuste `@export` (`platform_boost_threshold`, `platform_boost_impulse`, `enable_platform_boost`, `one_way_source_id`) no Inspector. |
+| **Ajustar física de movimento, coyote time ou gravidade do Pierro** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) | Ajuste `@export` (`acceleration`, `friction`, `jump_hold_gravity_scale`, `coyote_time`, `jump_buffer_time`, `fall_gravity_scale`, `max_fall_speed`) no Inspector do `Pierro`. |
+| **Ajustar assistência/impulso ao subir na plataforma cubo (One-Way)** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) | Ajuste `@export` (`platform_boost_threshold`, `platform_boost_impulse`, `enable_platform_boost`, `one_way_source_id`) no Inspector do `Pierro`. |
 | **Configurar a Câmera Seguidora** (alvo, offset, zoom, suavização) | [`scripts/systems/camera_system.gd`](scripts/systems/camera_system.gd) | Ajuste `@export` (`follow_target`, `target_offset`, `smoothing_speed`) no Inspector ou edite `physics_process_system()`. |
 | **Criar um novo sinal global** (ex: item coletado, boss derrotado) | [`scripts/systems/event_bus.gd`](scripts/systems/event_bus.gd) | Adicione `signal nome_do_sinal` na seção correspondente ao sistema. |
 | **Adicionar estados do jogo** (ex: `SHOP`, `CUTSCENE`) ou dados globais | [`scripts/systems/game_manager.gd`](scripts/systems/game_manager.gd) | Edite o `enum GameState` ou a seção `VARIÁVEIS DE ESTADO E DADOS GLOBAIS`. |
@@ -393,16 +393,19 @@ Maker_Games/
 │       │   ├── cubo.png        # Tile 64x64 (Plataforma One-Way - Camada 2)
 │       │   └── cuboSolido.png  # Tile 64x64 (Bloco Sólido Normal - Camada 1)
 │       ├── Pierro/
-│       │   └── Personagem.png  # Sprite 64x64 do CharacterBody2D
+│       │   └── Personagem.png  # Sprite 64x64 do Pierro
 │       └── Sylvia.png          # Sprite da NPC interativa Sylvia
 │
 ├── scenes/                     # Cenas do jogo (.tscn)
 │   ├── entities/               # Personagens, inimigos, objetos interativos
+│   │   ├── pierro.tscn         # Cena do protagonista Pierro
 │   │   └── sylvia.tscn         # Cena da NPC interativa Sylvia
 │   ├── levels/                 # Fases e mapas
 │   ├── ui/                     # Telas, menus e HUD
 │   ├── sylvia.gd               # Script de interação e diálogo da NPC Sylvia
-│   └── main.tscn               # Cena principal (Camera2D, CameraSystem, TileMap, CharacterBody2D, Sylvia, CanvasLayer/ProgressBar)
+│   ├── caytil.gd               # Script de interação e diálogo do NPC Caytil
+│   ├── catedral.tscn           # Cena do mapa da Catedral
+│   └── main.tscn               # Cena principal (Camera2D, CameraSystem, TileMap, Pierro, Sylvia, CanvasLayer/ProgressBar)
 │
 ├── scripts/                    # Código-fonte GDScript (.gd)
 │   ├── systems/                # Todos os Sistemas do jogo (Globais, Cenas e Entidades)
@@ -413,7 +416,7 @@ Maker_Games/
 │   │   ├── base_system.gd      # Classe base para sistemas modulares
 │   │   ├── camera_system.gd    # Sistema controlador da Câmera Principal 2D
 │   │   ├── health_bar_ui.gd    # Sistema de HUD da barra de vida (CanvasLayer + ProgressBar)
-│   │   └── player_movement.gd  # Sistema de status e movimento físico do CharacterBody2D
+│   │   └── player_movement.gd  # Entidade e movimentação do protagonista (class_name Pierro)
 │   └── main.gd                 # Controlador da cena raiz
 │
 └── resources/                  # Recursos customizados (.tres / .dch / .dtl)

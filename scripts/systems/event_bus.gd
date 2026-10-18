@@ -70,7 +70,7 @@ signal camera_zoom_changed(new_zoom: Vector2)
 
 
 # =============================================================================
-# SINAIS DO SISTEMA DE MOVIMENTO DO JOGADOR (PlayerMovement)
+# SINAIS DO SISTEMA DE MOVIMENTO DO JOGADOR (Pierro)
 # [ONDE MODIFICAR]: Adicione sinais de movimento (dash, pulo duplo, pouso) aqui.
 # =============================================================================
 

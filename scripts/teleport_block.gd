@@ -122,8 +122,8 @@ func _on_body_entered(body: Node2D) -> void:
 	if _has_triggered:
 		return
 
-	# Verifica se quem entrou na área é o protagonista (PlayerMovement ou CharacterBody2D)
-	if body is PlayerMovement or body.name == "CharacterBody2D":
+	# Verifica se quem entrou na área é o protagonista (Pierro ou CharacterBody2D)
+	if body is Pierro or body.name == "Pierro" or body.name == "CharacterBody2D":
 		if trigger_once:
 			_has_triggered = true
 

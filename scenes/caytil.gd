@@ -211,6 +211,8 @@ func _on_interaction_area_body_exited(body: Node) -> void:
 func _is_valid_player(body: Node) -> bool:
 	if body == null or body == self:
 		return false
-	if body is CharacterBody2D:
+	if body is Pierro or body.name == "Pierro":
+		return true
+	if body is CharacterBody2D and body.name != "Sylvia":
 		return true
 	return false

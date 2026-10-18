@@ -29,8 +29,8 @@ extends CanvasLayer
 ## Referência para o Label que exibe "100/100". Se vazio, cria/busca automaticamente dentro da ProgressBar.
 @export var health_label: Label = null
 
-## Referência opcional ao protagonista. Se vazio, localiza automaticamente na cena.
-@export var player: PlayerMovement = null
+## Referência opcional ao protagonista Pierro. Se vazio, localiza automaticamente na cena.
+@export var player: Pierro = null
 
 @export_group("Estilo Visual da Barra")
 ## Cor de preenchimento da vida (padrão: Vermelho).
@@ -92,14 +92,14 @@ func update_health_bar(current_hp: int, max_hp: int) -> void:
 func _on_entity_health_changed(entity: Node, current_hp: int, max_hp: int) -> void:
 	if player != null and entity != player:
 		return
-	if entity is PlayerMovement:
-		player = entity as PlayerMovement
+	if entity is Pierro:
+		player = entity as Pierro
 		update_health_bar(current_hp, max_hp)
 
 
 func _on_player_stats_changed(target_player: CharacterBody2D) -> void:
-	if target_player is PlayerMovement:
-		var pm: PlayerMovement = target_player as PlayerMovement
+	if target_player is Pierro:
+		var pm: Pierro = target_player as Pierro
 		player = pm
 		update_health_bar(pm.current_health, pm.max_health)
 
@@ -168,10 +168,12 @@ func _apply_bar_styles() -> void:
 
 func _sync_initial_player_health() -> void:
 	if player == null and get_parent() != null:
-		player = get_parent().get_node_or_null("CharacterBody2D") as PlayerMovement
+		player = get_parent().get_node_or_null("Pierro") as Pierro
+		if player == null:
+			player = get_parent().get_node_or_null("CharacterBody2D") as Pierro
 		if player == null:
 			for child in get_parent().get_children():
-				if child is PlayerMovement:
+				if child is Pierro:
 					player = child
 					break
 
