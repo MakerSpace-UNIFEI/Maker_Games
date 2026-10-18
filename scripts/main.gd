@@ -289,30 +289,30 @@ func _run_boss_behavior_test() -> void:
 	assert(player.current_health == 100, "Encostar no cubo de Tharagon NÃO deve causar dano!")
 	print("    -> Encostar no cubo de Tharagon não causa dano passivo OK")
 
-	print("[4] Testando Ataque 1 (Espada Espectral - Dano no momento do corte, não instantâneo):")
+	print("[4] Testando Ataque 1 (Golpe de Machado de Tharagon):")
 	player.current_health = 100
 	player._invulnerability_timer = 0.0
 	boss.global_position = Vector2(300.0, 1000.0)
 	player.global_position = Vector2(400.0, 1000.0)
 	boss.facing = 1
-	boss._execute_sword_attack()
+	boss._execute_axe_attack()
 	# Nos frames iniciais de preparação, a vida DEVE continuar em 100
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	assert(player.current_health == 100, "O dano da espada NÃO deve sair instantaneamente antes da descida da lâmina!")
-	var took_sword_dmg: bool = false
+	assert(player.current_health == 100, "O dano do machado NÃO deve sair instantaneamente antes da descida da lâmina!")
+	var took_axe_dmg: bool = false
 	for _frame in range(35):
 		await get_tree().physics_frame
 		if player.current_health < 100:
-			took_sword_dmg = true
+			took_axe_dmg = true
 			break
-	assert(took_sword_dmg, "Pierro deveria receber dano quando a espada finalmente desce e encosta nele!")
-	print("    -> Espada cortou e causou dano no momento correto do impacto OK (Vida: %d)" % player.current_health)
+	assert(took_axe_dmg, "Pierro deveria receber dano quando o machado finalmente desce e encosta nele!")
+	print("    -> Machado acertou e causou dano no momento correto do impacto OK (Vida: %d)" % player.current_health)
 
 	print("[5] Testando Ataque 3 (Magia de Raio Vertical e Dano):")
 	player.current_health = 100
 	player._invulnerability_timer = 0.0
-	boss._execute_lightning_attack()
+	boss._execute_lightning_vertical_attack()
 	var took_lightning_dmg: bool = false
 	for _frame in range(60):
 		await get_tree().physics_frame
@@ -455,7 +455,6 @@ func _run_cubo_solido_visibility_test() -> void:
 	get_tree().quit()
 
 
-<<<<<<< HEAD
 func _run_parallax_and_leaves_test() -> void:
 	print("--- TESTE AUTOMATIZADO DE PARALLAX DO FUNDO E FOLHAS CAINDO ---")
 	var catedral_packed: PackedScene = load("res://scenes/catedral.tscn") as PackedScene

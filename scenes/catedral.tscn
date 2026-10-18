@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://bxpbmrpi0863p" path="res://scripts/systems/camera_system.gd" id="1_n1a5s"]
 [ext_resource type="Texture2D" uid="uid://c31vk1vppnb01" path="res://assets/sprites/Floresta/cubo.png" id="2_8ylnk"]
 [ext_resource type="Texture2D" uid="uid://cbqhu7dxlrwb" path="res://assets/sprites/Floresta/cuboSolido.png" id="3_1u2h4"]
+[ext_resource type="Texture2D" uid="uid://bv1q4c0k3grbo" path="res://assets/sprites/Pierro/entrada com floresta.png" id="3_ebs3q"]
 [ext_resource type="PackedScene" uid="uid://d1g0g7k5y2syl" path="res://scenes/entities/sylvia.tscn" id="4_x584v"]
 [ext_resource type="Texture2D" uid="uid://d13g5m450y0p1" path="res://assets/sprites/Caytil.png" id="5_1u2h4"]
 [ext_resource type="Script" uid="uid://dqosbcgm3s88x" path="res://scripts/systems/player_movement.gd" id="5_l0tt6"]
@@ -18,7 +19,7 @@
 [ext_resource type="PackedScene" uid="uid://c3m7dq8f0y2dm" path="res://scenes/entities/dummy.tscn" id="16_dummy"]
 [ext_resource type="SpriteFrames" uid="uid://c3oiq8kqlneck" path="res://resources/animations/pierro_frames.tres" id="17_bowframes"]
 [ext_resource type="Texture2D" uid="uid://dhac5fhcx0k1y" path="res://assets/sprites/Fundo floresta pixel art.png" id="19_nqu6r"]
-[ext_resource type="Script" path="res://scripts/systems/forest_parallax_bg.gd" id="20_forest_parallax"]
+[ext_resource type="Script" uid="uid://c3bpp1w7utdg6" path="res://scripts/systems/forest_parallax_bg.gd" id="20_forest_parallax"]
 [ext_resource type="Texture2D" uid="uid://bliw82iqwxpht" path="res://assets/sprites/Só_folhas_floresta_pixel_art-removebg-preview.png" id="21_folhas"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_pmjc4"]
@@ -44,7 +45,7 @@ sources/2 = SubResource("TileSetAtlasSource_605ht")
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_yhvpp"]
 size = Vector2(56, 112)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_owdn1"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ehq4u"]
 resource_local_to_scene = true
 size = Vector2(64, 258)
 
@@ -54,8 +55,8 @@ radius = 140.0
 [node name="Node2D" type="Node2D" unique_id=977553513]
 
 [node name="TextureRect" type="TextureRect" parent="." unique_id=50281417]
-clip_contents = true
 texture_filter = 1
+clip_contents = true
 offset_left = -5586.0
 offset_top = -80.0
 offset_right = -4306.0
@@ -64,6 +65,14 @@ scale = Vector2(8, 8)
 texture = ExtResource("19_nqu6r")
 stretch_mode = 1
 script = ExtResource("20_forest_parallax")
+
+[node name="TextureRect" type="TextureRect" parent="TextureRect" unique_id=917957602]
+layout_mode = 0
+offset_left = 562.875
+offset_top = 16.25
+offset_right = 882.875
+offset_bottom = 196.25
+texture = ExtResource("3_ebs3q")
 
 [node name="FolhasTextureRect" type="TextureRect" parent="TextureRect" unique_id=1843134933]
 texture_filter = 1
@@ -168,7 +177,7 @@ target_scene = "uid://b6x8q4j2n5k1p"
 
 [node name="CollisionShape2D" parent="TeleportBlock" index="0"]
 position = Vector2(0, -14)
-shape = SubResource("RectangleShape2D_owdn1")
+shape = SubResource("RectangleShape2D_ehq4u")
 
 [node name="ColorRect" parent="TeleportBlock" index="1"]
 offset_top = -143.0
