@@ -42,8 +42,14 @@ const ACTION_ATTACK_HEAVY: StringName = &"attack_heavy"
 const ACTION_DEFENSE: StringName = &"defense"
 const ACTION_ARROW: StringName = &"arrow"
 const ACTION_SPELL_VOICE: StringName = &"spell_voice"
+const ACTION_SPELL_VOICE_1: StringName = &"spell_voice_1"
+const ACTION_SPELL_VOICE_2: StringName = &"spell_voice_2"
+const ACTION_SPELL_VOICE_3: StringName = &"spell_voice_3"
 const ACTION_SPELL_CONJURE: StringName = &"spell_conjure"
 const ACTION_DASH: StringName = &"dash"
+
+## Limite máximo de Magias de Voz equipadas simultaneamente (Botões 1, 2 e 3).
+const MAX_VOICE_SPELLS: int = 3
 
 
 # =============================================================================
@@ -97,9 +103,9 @@ const ACTION_DASH: StringName = &"dash"
 # =============================================================================
 @export_group("Sistema de Upgrades")
 ## Maldições adquiridas pelo protagonista durante o jogo.
-## DETERMINA A QUANTIDADE DE SLOTS DE MAGIAS NA MENTE (atualmente inicia em 1).
+## DETERMINA A QUANTIDADE DE SLOTS DE MAGIAS NA MENTE (inicia em 2 slots).
 ## Conforme o jogador ganha novas maldições, slots adicionais são liberados na Mente.
-@export var curses: int = 1
+@export var curses: int = 2
 
 ## Pontos de Melhorias.
 ## Recursos acumulados pelo protagonista para adquirir MELHORIAS PASSIVAS
@@ -114,6 +120,9 @@ const ACTION_DASH: StringName = &"dash"
 
 ## Magias equipadas na Mente (capacidade máxima regida pela quantidade de Maldições)
 @export var mind_spells: Array[Upgrade] = []
+
+## Magias de Símbolos desbloqueadas pelo protagonista (exibidas no Glossário à esquerda)
+@export var unlocked_symbol_spells: Array[Upgrade] = []
 
 ## Melhorias passivas ativas desbloqueadas
 @export var active_perks: Array[Upgrade] = []
@@ -223,7 +232,9 @@ var is_defending: bool = false
 var is_parrying: bool = false
 var _parry_timer: float = 0.0
 
-# Recargas de Magias
+# Recargas de Magias (por ID de magia e timers de compatibilidade)
+var _spell_cooldowns: Dictionary = {}
+var _spell_cooldown_max: Dictionary = {}
 var _voice_cooldown_timer: float = 0.0
 var _voice_cooldown_max: float = 4.0
 var _conjuration_cooldown_timer: float = 0.0
@@ -279,8 +290,20 @@ func _setup_default_upgrades() -> void:
 		arm_left = catalog["sword"]
 	if arm_right == null and catalog.has("shield"):
 		arm_right = catalog["shield"]
-	if mind_spells.is_empty() and catalog.has("spell_voice_wind"):
-		mind_spells.append(catalog["spell_voice_wind"])
+
+	# Inicialmente temos 2 slots de Mente com 2 magias equipadas
+	if mind_spells.is_empty():
+		if catalog.has("spell_voice_wind"):
+			mind_spells.append(catalog["spell_voice_wind"])
+		if catalog.has("spell_conjure_fire"):
+			mind_spells.append(catalog["spell_conjure_fire"])
+
+	while mind_spells.size() < curses:
+		mind_spells.append(null)
+
+	# Todas as magias de símbolos desbloqueadas para o Glossário à esquerda
+	if unlocked_symbol_spells.is_empty():
+		unlocked_symbol_spells = Upgrade.get_symbol_spells()
 
 
 func _setup_hud_and_overlays() -> void:
@@ -301,15 +324,17 @@ func _deferred_setup_hud() -> void:
 			else:
 				get_parent().add_child(hud_inst)
 
-	# Conjuration Overlay
+	# Conjuration Overlay (Glossário de Magias de Símbolos à Esquerda)
 	var current_overlay: Node = null
 	if get_tree() != null and get_tree().current_scene != null:
 		current_overlay = get_tree().current_scene.find_child("ConjurationOverlay", true, false)
 	if current_overlay != null and current_overlay is ConjurationOverlay:
 		conjuration_overlay = current_overlay as ConjurationOverlay
+		conjuration_overlay.bind_player(self)
 	elif conjuration_overlay_scene != null:
 		conjuration_overlay = conjuration_overlay_scene.instantiate() as ConjurationOverlay
 		if conjuration_overlay != null:
+			conjuration_overlay.bind_player(self)
 			if get_tree().current_scene != null:
 				get_tree().current_scene.add_child(conjuration_overlay)
 			else:
@@ -340,7 +365,12 @@ func _physics_process(delta: float) -> void:
 	if _invulnerability_timer > 0.0:
 		_invulnerability_timer = maxf(0.0, _invulnerability_timer - delta)
 
-	# Cooldowns de Habilidades
+	# Cooldowns individuais de Magias e Habilidades
+	for s_id in _spell_cooldowns.keys():
+		var rem: float = float(_spell_cooldowns[s_id])
+		if rem > 0.0:
+			_spell_cooldowns[s_id] = maxf(0.0, rem - delta)
+
 	if _voice_cooldown_timer > 0.0:
 		_voice_cooldown_timer = maxf(0.0, _voice_cooldown_timer - delta)
 	if _conjuration_cooldown_timer > 0.0:
@@ -350,6 +380,14 @@ func _physics_process(delta: float) -> void:
 
 	# Durante diálogos, congela comandos
 	if is_dialogue_active or (Dialogic != null and Dialogic.current_timeline != null):
+		velocity.x = move_toward(velocity.x, 0.0, friction * delta)
+		if use_gravity and not is_on_floor():
+			velocity.y = minf(velocity.y + _default_gravity * gravity_scale * delta, max_fall_speed)
+		move_and_slide()
+		return
+
+	# Enquanto estiver digitando símbolos no ritual [R], desacelera movimento horizontal para que as setas digitem o ritual
+	if conjuration_overlay != null and is_instance_valid(conjuration_overlay) and conjuration_overlay.is_active:
 		velocity.x = move_toward(velocity.x, 0.0, friction * delta)
 		if use_gravity and not is_on_floor():
 			velocity.y = minf(velocity.y + _default_gravity * gravity_scale * delta, max_fall_speed)
@@ -487,13 +525,17 @@ func _process_platformer_movement(delta: float) -> void:
 		_arrow_timer = arrow_cooldown
 
 	# -------------------------------------------------------------------------
-	# COMBATE: MAGIA DE VOZ [1]
+	# COMBATE: MAGIAS DE VOZ [1], [2], [3] (Limite máximo: 3 magias de voz)
 	# -------------------------------------------------------------------------
-	if Input.is_action_just_pressed(ACTION_SPELL_VOICE):
-		cast_voice_spell()
+	if Input.is_action_just_pressed(ACTION_SPELL_VOICE_1) or Input.is_action_just_pressed(ACTION_SPELL_VOICE):
+		cast_voice_spell(0)
+	if Input.is_action_just_pressed(ACTION_SPELL_VOICE_2):
+		cast_voice_spell(1)
+	if Input.is_action_just_pressed(ACTION_SPELL_VOICE_3):
+		cast_voice_spell(2)
 
 	# -------------------------------------------------------------------------
-	# COMBATE: MAGIA DE CONJURAÇÃO [R]
+	# COMBATE: MAGIA DE CONJURAÇÃO / SÍMBOLOS [R]
 	# -------------------------------------------------------------------------
 	if Input.is_action_just_pressed(ACTION_SPELL_CONJURE):
 		open_conjuration_ritual()
@@ -633,19 +675,75 @@ func shoot_arrow() -> void:
 	get_parent().add_child(arrow_inst)
 
 
-## Conjuração Imediata da Magia de VOZ [1]
-func cast_voice_spell() -> void:
-	if _voice_cooldown_timer > 0.0:
+## Retorna as Magias de Voz equipadas na Mente (respeitando o limite máximo de 3)
+func get_equipped_voice_spells() -> Array[Upgrade]:
+	var result: Array[Upgrade] = []
+	var max_slots: int = mini(curses, mind_spells.size())
+	for i in range(max_slots):
+		var sp: Upgrade = mind_spells[i]
+		if sp != null and sp.spell_type == Upgrade.SpellType.VOICE:
+			result.append(sp)
+			if result.size() >= MAX_VOICE_SPELLS:
+				break
+	return result
+
+
+## Retorna qual número de botão (1, 2 ou 3) corresponde à magia de voz no slot `slot_index` da Mente
+func get_voice_button_for_slot(slot_index: int) -> int:
+	var voice_count: int = 0
+	var max_slots: int = mini(curses, mind_spells.size())
+	for i in range(max_slots):
+		var sp: Upgrade = mind_spells[i]
+		if sp != null and sp.spell_type == Upgrade.SpellType.VOICE:
+			voice_count += 1
+			if i == slot_index:
+				return mini(voice_count, MAX_VOICE_SPELLS)
+	return 1
+
+
+## Verifica se uma magia específica (por ID) está atualmente equipada em algum slot ativo da Mente
+func is_spell_in_mind(spell_id: String) -> bool:
+	var max_slots: int = mini(curses, mind_spells.size())
+	for i in range(max_slots):
+		var sp: Upgrade = mind_spells[i]
+		if sp != null and sp.id == spell_id:
+			return true
+	return false
+
+
+## Retorna o tempo restante de recarga (cooldown) de uma magia específica
+func get_spell_cooldown_remaining(spell_id: String) -> float:
+	if _spell_cooldowns.has(spell_id):
+		return float(_spell_cooldowns[spell_id])
+	return 0.0
+
+
+## Retorna o tempo máximo de recarga de uma magia específica
+func get_spell_cooldown_max(spell_id: String, fallback: float = 4.0) -> float:
+	if _spell_cooldown_max.has(spell_id):
+		return float(_spell_cooldown_max[spell_id])
+	return fallback
+
+
+## Conjuração Imediata da Magia de VOZ pelos botões [1], [2] ou [3] (voice_index = 0, 1 ou 2)
+func cast_voice_spell(voice_index: int = 0) -> void:
+	if voice_index < 0 or voice_index >= MAX_VOICE_SPELLS:
 		return
 
-	# Busca magia de voz nos slots de mente
-	var voice_spell: Upgrade = null
-	for sp in mind_spells:
-		if sp != null and sp.spell_type == Upgrade.SpellType.VOICE:
-			voice_spell = sp
-			break
+	var voice_spells: Array[Upgrade] = get_equipped_voice_spells()
+	if voice_index >= voice_spells.size():
+		return
 
-	var cd: float = voice_spell.cooldown if voice_spell != null else 4.0
+	var voice_spell: Upgrade = voice_spells[voice_index]
+	if voice_spell == null:
+		return
+
+	if get_spell_cooldown_remaining(voice_spell.id) > 0.0:
+		return
+
+	var cd: float = voice_spell.cooldown if voice_spell.cooldown > 0.0 else 4.0
+	_spell_cooldowns[voice_spell.id] = cd
+	_spell_cooldown_max[voice_spell.id] = cd
 	_voice_cooldown_timer = cd
 	_voice_cooldown_max = cd
 
@@ -653,6 +751,7 @@ func cast_voice_spell() -> void:
 		var blast := voice_blast_scene.instantiate() as VoiceBlast
 		if blast != null:
 			blast.owner_body = self
+			blast.spell_id = voice_spell.id
 			var origin_pos: Vector2 = global_position
 			if sprite != null:
 				origin_pos = sprite.global_position
@@ -660,11 +759,8 @@ func cast_voice_spell() -> void:
 			get_parent().add_child(blast)
 
 
-## Ritual de Magia de CONJURAÇÃO [R] (Câmera lenta + setas)
+## Ritual de Magia de CONJURAÇÃO / SÍMBOLOS [R] (Câmera lenta + Glossário à esquerda)
 func open_conjuration_ritual() -> void:
-	if _conjuration_cooldown_timer > 0.0:
-		return
-
 	if conjuration_overlay == null or not is_instance_valid(conjuration_overlay):
 		_deferred_setup_hud()
 		if conjuration_overlay == null:
@@ -674,25 +770,15 @@ func open_conjuration_ritual() -> void:
 		conjuration_overlay.cancel_conjuration()
 		return
 
-	var conj_spell: Upgrade = null
-	var is_in_mind: bool = false
-	for sp in mind_spells:
-		if sp != null and sp.spell_type == Upgrade.SpellType.CONJURATION:
-			conj_spell = sp
-			is_in_mind = true
-			break
-
-	if conj_spell == null:
-		var catalog: Dictionary = Upgrade.get_catalog()
-		if catalog.has("spell_conjure_fire"):
-			conj_spell = catalog["spell_conjure_fire"]
-
-	conjuration_overlay.start_conjuration(self, conj_spell, is_in_mind)
+	conjuration_overlay.start_conjuration(self)
 
 
-## Executado pelo ConjurationOverlay após acerto completo da combinação
+## Executado pelo ConjurationOverlay após acerto completo da combinação de qualquer magia de símbolos desbloqueada
 func cast_conjuration_spell(spell: Upgrade) -> void:
-	var cd: float = spell.cooldown if spell != null else 6.0
+	var s_id: String = spell.id if spell != null else "spell_conjure_fire"
+	var cd: float = spell.cooldown if spell != null and spell.cooldown > 0.0 else 6.0
+	_spell_cooldowns[s_id] = cd
+	_spell_cooldown_max[s_id] = cd
 	_conjuration_cooldown_timer = cd
 	_conjuration_cooldown_max = cd
 
@@ -700,6 +786,7 @@ func cast_conjuration_spell(spell: Upgrade) -> void:
 		var proj := conjuration_projectile_scene.instantiate() as ConjurationProjectile
 		if proj != null:
 			proj.owner_body = self
+			proj.spell_id = s_id
 			proj.direction = Vector2(facing, 0)
 			var origin_pos: Vector2 = global_position
 			if sprite != null:
@@ -834,9 +921,12 @@ func _setup_input_actions() -> void:
 	_register_action(ACTION_DEFENSE, [KEY_E], [JOY_BUTTON_LEFT_SHOULDER])
 	# A: Arco e Flecha
 	_register_action(ACTION_ARROW, [KEY_A], [JOY_BUTTON_B], -1, 0.0, [MOUSE_BUTTON_RIGHT])
-	# 1: Magia de Voz
+	# 1, 2 e 3: Magias de Voz (máximo 3 magias de voz)
 	_register_action(ACTION_SPELL_VOICE, [KEY_1], [JOY_BUTTON_RIGHT_SHOULDER])
-	# R: Magia de Conjuração
+	_register_action(ACTION_SPELL_VOICE_1, [KEY_1], [JOY_BUTTON_RIGHT_SHOULDER])
+	_register_action(ACTION_SPELL_VOICE_2, [KEY_2])
+	_register_action(ACTION_SPELL_VOICE_3, [KEY_3])
+	# R: Magia de Conjuração / Símbolos
 	_register_action(ACTION_SPELL_CONJURE, [KEY_R], [JOY_BUTTON_RIGHT_STICK])
 	# Shift: Dash
 	_register_action(ACTION_DASH, [KEY_SHIFT], [JOY_BUTTON_LEFT_STICK])

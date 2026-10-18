@@ -1,18 +1,21 @@
 ## ============================================================================
-## INTERFACE: SpellsHUD (HUD de Magias Equipadas)
+## INTERFACE: SpellsHUD (HUD de Slots de Mente Equipados)
 ## ============================================================================
 ## RESPONSABILIDADE:
 ## - Exibe no canto inferior da tela os slots de magias de Mente equipadas.
 ## - A quantidade de slots exibidos é baseada dinamicamente na variável
-##   `curses` (Maldições) do protagonista (inicialmente 1 slot).
-## - Exibe o atalho da magia ([1] para Voz, [R] para Conjuração).
-## - Exibe o tempo de recarga (Cooldown) das magias com barra e texto numérico.
+##   `curses` (Maldições) do protagonista (inicialmente 2 slots).
+## - Magias de Voz utilizam os botões [1], [2] e [3] (limite máximo de 3).
+## - Magias de Símbolos (Conjuração) utilizam [R] e liberam a visualização
+##   dos seus comandos ao lado do nome no Glossário à esquerda.
+## - Exibe o tempo de recarga (Cooldown) individual de cada magia.
 ## ============================================================================
 class_name SpellsHUD
 extends CanvasLayer
 
 @export var player: Node2D = null
 
+@onready var margin_container: MarginContainer = $MarginContainer
 @onready var slots_container: HBoxContainer = $MarginContainer/SlotsContainer
 
 # Slot UI template criado programaticamente para cada maldição/slot
@@ -38,8 +41,12 @@ func _process(_delta: float) -> void:
 		_find_player()
 		return
 
+	var in_dialogue: bool = (Dialogic != null and Dialogic.current_timeline != null)
+	if margin_container != null:
+		margin_container.visible = not in_dialogue
+
 	# Verifica se a quantidade de maldições mudou para redimensionar slots
-	var expected_slots: int = 1
+	var expected_slots: int = 2
 	if "curses" in player:
 		expected_slots = player.curses
 
@@ -58,7 +65,7 @@ func rebuild_slots() -> void:
 		child.queue_free()
 	_slot_nodes.clear()
 
-	var num_slots: int = 1
+	var num_slots: int = 2
 	if player != null and is_instance_valid(player) and "curses" in player:
 		num_slots = player.curses
 
@@ -72,7 +79,7 @@ func rebuild_slots() -> void:
 
 func _create_slot_panel(index: int) -> Control:
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(110, 85)
+	panel.custom_minimum_size = Vector2(130, 88)
 
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.08, 0.08, 0.14, 0.9)
@@ -94,14 +101,14 @@ func _create_slot_panel(index: int) -> Control:
 
 	var key_label := Label.new()
 	key_label.name = "KeyLabel"
-	key_label.text = "[1]" if index == 0 else "[M%d]" % (index + 1)
+	key_label.text = "[%d]" % (index + 1)
 	key_label.add_theme_font_size_override("font_size", 14)
 	key_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.2))
 	header_box.add_child(key_label)
 
 	var type_label := Label.new()
 	type_label.name = "TypeLabel"
-	type_label.text = "VOZ"
+	type_label.text = "MENTE"
 	type_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	type_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	type_label.add_theme_font_size_override("font_size", 11)
@@ -146,6 +153,8 @@ func _update_slot_status() -> void:
 	if "mind_spells" in player:
 		spells = player.mind_spells
 
+	var voice_counter: int = 0
+
 	for i in range(_slot_nodes.size()):
 		var slot: Control = _slot_nodes[i]
 		var key_label: Label = slot.find_child("KeyLabel", true, false) as Label
@@ -158,33 +167,38 @@ func _update_slot_status() -> void:
 			var sp: Upgrade = spells[i] as Upgrade
 			if sp != null:
 				name_label.text = sp.name
+				name_label.modulate = Color(1, 1, 1)
 				if sp.spell_type == Upgrade.SpellType.VOICE:
+					voice_counter += 1
+					var btn_num: int = mini(voice_counter, 3)
+					if player.has_method("get_voice_button_for_slot"):
+						btn_num = player.get_voice_button_for_slot(i)
 					type_label.text = "VOZ"
-					key_label.text = "[1]"
-					_handle_voice_cooldown(pbar, cd_label)
+					key_label.text = "[%d]" % btn_num
+					_handle_spell_cooldown(sp, pbar, cd_label)
 				elif sp.spell_type == Upgrade.SpellType.CONJURATION:
-					type_label.text = "RITUAL"
+					type_label.text = "SÍMBOLO"
 					key_label.text = "[R]"
-					_handle_conjuration_cooldown(pbar, cd_label)
+					_handle_spell_cooldown(sp, pbar, cd_label)
 				else:
 					type_label.text = "MAGIA"
-					key_label.text = "[1]"
+					key_label.text = "[%d]" % (i + 1)
 					pbar.value = 1.0
 					cd_label.text = "PRONTO"
 					cd_label.modulate = Color(0.4, 1.0, 0.5)
 			else:
-				_set_empty_slot(name_label, type_label, pbar, cd_label)
+				_set_empty_slot(i, key_label, name_label, type_label, pbar, cd_label)
 		else:
-			_set_empty_slot(name_label, type_label, pbar, cd_label)
+			_set_empty_slot(i, key_label, name_label, type_label, pbar, cd_label)
 
 
-func _handle_voice_cooldown(pbar: ProgressBar, cd_label: Label) -> void:
+func _handle_spell_cooldown(sp: Upgrade, pbar: ProgressBar, cd_label: Label) -> void:
 	var cd_remaining: float = 0.0
-	var max_cd: float = 4.0
-	if "_voice_cooldown_timer" in player:
-		cd_remaining = player._voice_cooldown_timer
-	if "_voice_cooldown_max" in player:
-		max_cd = player._voice_cooldown_max
+	var max_cd: float = sp.cooldown if sp != null and sp.cooldown > 0.0 else 4.0
+
+	if player != null and player.has_method("get_spell_cooldown_remaining"):
+		cd_remaining = player.get_spell_cooldown_remaining(sp.id)
+		max_cd = player.get_spell_cooldown_max(sp.id, max_cd)
 
 	if cd_remaining > 0.0:
 		pbar.value = 1.0 - (cd_remaining / maxf(0.1, max_cd))
@@ -196,25 +210,8 @@ func _handle_voice_cooldown(pbar: ProgressBar, cd_label: Label) -> void:
 		cd_label.modulate = Color(0.4, 1.0, 0.5)
 
 
-func _handle_conjuration_cooldown(pbar: ProgressBar, cd_label: Label) -> void:
-	var cd_remaining: float = 0.0
-	var max_cd: float = 6.0
-	if "_conjuration_cooldown_timer" in player:
-		cd_remaining = player._conjuration_cooldown_timer
-	if "_conjuration_cooldown_max" in player:
-		max_cd = player._conjuration_cooldown_max
-
-	if cd_remaining > 0.0:
-		pbar.value = 1.0 - (cd_remaining / maxf(0.1, max_cd))
-		cd_label.text = "%.1fs" % cd_remaining
-		cd_label.modulate = Color(1.0, 0.4, 0.4)
-	else:
-		pbar.value = 1.0
-		cd_label.text = "PRONTO"
-		cd_label.modulate = Color(0.4, 1.0, 0.5)
-
-
-func _set_empty_slot(n_lbl: Label, t_lbl: Label, pbar: ProgressBar, cd_lbl: Label) -> void:
+func _set_empty_slot(idx: int, k_lbl: Label, n_lbl: Label, t_lbl: Label, pbar: ProgressBar, cd_lbl: Label) -> void:
+	k_lbl.text = "[M%d]" % (idx + 1)
 	n_lbl.text = "[Slot Vazio]"
 	n_lbl.modulate = Color(0.6, 0.6, 0.7)
 	t_lbl.text = "MENTE"

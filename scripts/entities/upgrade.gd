@@ -80,7 +80,7 @@ static func create(
 	return up
 
 
-## Catálogo padrão com 1 exemplo de cada tipo pedido pelo usuário para testes
+	## Catálogo padrão de equipamentos, magias de voz, magias de símbolos e melhorias
 static func get_catalog() -> Dictionary:
 	var catalog: Dictionary = {
 		# BRAÇOS (Equipamentos)
@@ -94,7 +94,7 @@ static func get_catalog() -> Dictionary:
 		"shield": create(
 			"shield",
 			"Escudo Roxo",
-			"Cubo de defesa mística. Segure [E] para bloquear dano ou solte no momento exato para dar Parry!",
+			"Cubo de defesa mística. Segure [E] para bloquear dano ou acione no momento exato para dar Parry!",
 			Category.ARMS,
 			ArmType.SHIELD
 		),
@@ -113,25 +113,65 @@ static func get_catalog() -> Dictionary:
 			ArmType.CONJURATION
 		),
 
-		# MENTE (Magias baseadas em Maldições)
+		# MENTE - MAGIAS DE VOZ (Limite de 3 equipadas: Botões 1, 2 e 3)
 		"spell_voice_wind": create(
 			"spell_voice_wind",
 			"Voz do Vento",
-			"Grito arcano imediato [1] que repele inimigos ao redor com onda de impacto.",
+			"Grito arcano imediato que repele inimigos ao redor com onda de impacto.",
 			Category.MIND,
 			ArmType.NONE,
 			SpellType.VOICE,
-			4.0 # 4 segundos de recarga (Cowdown)
+			4.0
 		),
+		"spell_voice_thunder": create(
+			"spell_voice_thunder",
+			"Voz do Trovão",
+			"Brado ensurdecedor que atordoa (Stun) inimigos e chefes próximos.",
+			Category.MIND,
+			ArmType.NONE,
+			SpellType.VOICE,
+			6.0
+		),
+		"spell_voice_fury": create(
+			"spell_voice_fury",
+			"Voz da Fúria",
+			"Pulso sonoro carmesim de alto impacto ao redor do conjurador.",
+			Category.MIND,
+			ArmType.NONE,
+			SpellType.VOICE,
+			5.0
+		),
+
+		# MENTE - MAGIAS DE SÍMBOLOS / CONJURAÇÃO (Ativadas no [R] com sequência de setas)
 		"spell_conjure_fire": create(
 			"spell_conjure_fire",
 			"Chama Ancestral",
-			"Canalização rítmica [R]. Desacelera o tempo e requer a sequência: CIMA, BAIXO, CIMA, BAIXO.",
+			"Canalização rítmica [R]. Dispara esfera flamejante ancestral.",
 			Category.MIND,
 			ArmType.NONE,
 			SpellType.CONJURATION,
 			6.0,
 			["UP", "DOWN", "UP", "DOWN"]
+		),
+		"spell_conjure_sword": create(
+			"spell_conjure_sword",
+			"Espada Mágica",
+			"Canalização rítmica [R]. Invoca uma lâmina espectral perfurante.",
+			Category.MIND,
+			ArmType.NONE,
+			SpellType.CONJURATION,
+			7.0,
+			["LEFT", "RIGHT", "UP", "DOWN"]
+		),
+		"spell_conjure_gravity": create(
+			"spell_conjure_gravity",
+			"Levitação Arcana",
+			"Canalização rítmica [R]. Dispara pulso gravitacional que desacelera o alvo.",
+			Category.MIND,
+			ArmType.NONE,
+			SpellType.CONJURATION,
+			8.0,
+			["DOWN", "UP", "LEFT", "RIGHT"]
 		),
 
 		# MELHORIAS (Passivas por Pontos de Melhoria)
@@ -163,3 +203,26 @@ static func get_catalog() -> Dictionary:
 		)
 	}
 	return catalog
+
+
+## Retorna a lista ordenada de todas as Magias de Símbolos (Conjuração) desbloqueadas
+static func get_symbol_spells() -> Array[Upgrade]:
+	var catalog: Dictionary = get_catalog()
+	var keys: Array[String] = ["spell_conjure_fire", "spell_conjure_sword", "spell_conjure_gravity"]
+	var result: Array[Upgrade] = []
+	for k in keys:
+		if catalog.has(k):
+			result.append(catalog[k])
+	return result
+
+
+## Retorna a lista ordenada de todas as Magias de Voz disponíveis
+static func get_voice_spells() -> Array[Upgrade]:
+	var catalog: Dictionary = get_catalog()
+	var keys: Array[String] = ["spell_voice_wind", "spell_voice_thunder", "spell_voice_fury"]
+	var result: Array[Upgrade] = []
+	for k in keys:
+		if catalog.has(k):
+			result.append(catalog[k])
+	return result
+

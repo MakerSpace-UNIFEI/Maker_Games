@@ -194,7 +194,7 @@ text = "🔮 MENTE (Magias)"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.8, 0.9, 0.8)
 theme_override_font_sizes/font_size = 12
-text = "Maldições Atuais: 1 (1 slot por maldição)"
+text = "Maldições Atuais: 2 (2 slots | Limite Voz: 3 [1, 2, 3])"
 
 [node name="MindSlotsContainer" type="VBoxContainer" parent="Backdrop/WindowPanel/VBoxContainer/ContentArea/Columns/ColMind"]
 layout_mode = 2

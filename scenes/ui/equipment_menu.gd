@@ -40,7 +40,14 @@ var player: PlayerMovement = null
 
 var _catalog: Dictionary = {}
 var _arm_keys: Array[String] = ["sword", "shield", "bow", "catalyst"]
-var _spell_keys: Array[String] = ["spell_voice_wind", "spell_conjure_fire"]
+var _spell_keys: Array[String] = [
+	"spell_voice_wind",
+	"spell_voice_thunder",
+	"spell_voice_fury",
+	"spell_conjure_fire",
+	"spell_conjure_sword",
+	"spell_conjure_gravity"
+]
 var _perk_keys: Array[String] = ["perk_vitality", "perk_swiftness"]
 
 
@@ -135,7 +142,7 @@ func _refresh_ui() -> void:
 	# 1. Braços
 	_sync_arms_selection()
 
-	# 2. Mente (baseado em Maldições)
+	# 2. Mente (baseado em Maldições e limite de 3 Magias de Voz)
 	_sync_mind_slots()
 
 	# 3. Melhorias (baseado em Pontos de Melhoria)
@@ -187,13 +194,33 @@ func _on_arm_right_selected(idx: int) -> void:
 
 
 # =============================================================================
-# SEÇÃO MENTE (MAGIAS E MALDIÇÕES)
+# SEÇÃO MENTE (MAGIAS, MALDIÇÕES E GLOSSÁRIO DE SÍMBOLOS)
 # =============================================================================
-func _sync_mind_slots() -> void:
-	if lbl_curses_info != null and player != null:
-		lbl_curses_info.text = "Maldições Atuais: %d (1 slot por maldição)" % player.curses
+func _count_equipped_voice_spells() -> int:
+	if player == null:
+		return 0
+	var count: int = 0
+	var max_slots: int = mini(player.curses, player.mind_spells.size())
+	for i in range(max_slots):
+		var sp: Upgrade = player.mind_spells[i]
+		if sp != null and sp.spell_type == Upgrade.SpellType.VOICE:
+			count += 1
+	return count
 
-	if mind_slots_container == null or player == null:
+
+func _sync_mind_slots() -> void:
+	if player == null:
+		return
+
+	var voice_count: int = _count_equipped_voice_spells()
+	if lbl_curses_info != null:
+		lbl_curses_info.text = "Slots de Mente: %d | Magias de Voz: %d/%d [Botões 1, 2, 3]" % [
+			player.curses,
+			voice_count,
+			PlayerMovement.MAX_VOICE_SPELLS
+		]
+
+	if mind_slots_container == null:
 		return
 
 	for child in mind_slots_container.get_children():
@@ -217,14 +244,21 @@ func _sync_mind_slots() -> void:
 		opt.add_item("[Vazio]")
 
 		var current_spell: Upgrade = player.mind_spells[i] if i < player.mind_spells.size() else null
+		var current_is_voice: bool = (current_spell != null and current_spell.spell_type == Upgrade.SpellType.VOICE)
 		var selected_idx: int = 0
 
 		var item_idx: int = 1
 		for s_key in _spell_keys:
 			var sp: Upgrade = _catalog.get(s_key, null)
 			if sp != null:
-				var label_txt: String = "%s (%s)" % [sp.name, "VOZ [1]" if sp.spell_type == Upgrade.SpellType.VOICE else "RITUAL [R]"]
+				var type_tag: String = "VOZ" if sp.spell_type == Upgrade.SpellType.VOICE else "SÍMBOLO [R]"
+				var label_txt: String = "%s (%s)" % [sp.name, type_tag]
 				opt.add_item(label_txt)
+
+				# Limite de 3 magias de voz: desabilita novas magias de voz se já houver 3 em outros slots
+				if sp.spell_type == Upgrade.SpellType.VOICE and not current_is_voice and voice_count >= PlayerMovement.MAX_VOICE_SPELLS:
+					opt.set_item_disabled(item_idx, true)
+
 				if current_spell != null and current_spell.id == sp.id:
 					selected_idx = item_idx
 				item_idx += 1
@@ -248,26 +282,55 @@ func _on_mind_spell_selected(slot_index: int, selected_index: int) -> void:
 	else:
 		var key_idx: int = selected_index - 1
 		if key_idx >= 0 and key_idx < _spell_keys.size():
-			player.mind_spells[slot_index] = _catalog.get(_spell_keys[key_idx], null)
+			var chosen: Upgrade = _catalog.get(_spell_keys[key_idx], null)
+			if chosen != null and chosen.spell_type == Upgrade.SpellType.VOICE:
+				# Verifica limite de 3 Magias de Voz
+				var current_in_slot: Upgrade = player.mind_spells[slot_index]
+				var already_voice: bool = (current_in_slot != null and current_in_slot.spell_type == Upgrade.SpellType.VOICE)
+				if not already_voice and _count_equipped_voice_spells() >= PlayerMovement.MAX_VOICE_SPELLS:
+					_sync_mind_slots()
+					return
+			player.mind_spells[slot_index] = chosen
 
-	_update_mind_description()
+	_sync_mind_slots()
+
+
+func _format_arrow_symbols(seq: Array[String]) -> String:
+	var parts: Array[String] = []
+	for dir in seq:
+		match dir:
+			"UP": parts.append("▲")
+			"DOWN": parts.append("▼")
+			"LEFT": parts.append("◀")
+			"RIGHT": parts.append("▶")
+			_: parts.append("?")
+	return " ".join(parts)
 
 
 func _update_mind_description() -> void:
 	if lbl_mind_desc == null or player == null:
 		return
 
-	var text: String = "Magias Sintonizadas:\n"
+	var text: String = "Magias Equipadas na Mente:\n"
+	var voice_btn: int = 0
 	for i in range(player.curses):
 		if i < player.mind_spells.size() and player.mind_spells[i] != null:
 			var sp: Upgrade = player.mind_spells[i]
-			text += "• Slot %d: %s\n" % [i + 1, sp.name]
 			if sp.spell_type == Upgrade.SpellType.VOICE:
-				text += "  (Voz [1]: Conjuração imediata, recarga %.1fs)\n" % sp.cooldown
+				voice_btn += 1
+				text += "• Slot %d: %s — Botão [%d] (Recarga %.1fs)\n" % [i + 1, sp.name, mini(voice_btn, 3), sp.cooldown]
 			elif sp.spell_type == Upgrade.SpellType.CONJURATION:
-				text += "  (Ritual [R]: Desacelera tempo. Código: %s)\n" % " -> ".join(sp.arrow_sequence)
+				text += "• Slot %d: %s — Símbolo [R]  [ %s ]\n" % [i + 1, sp.name, _format_arrow_symbols(sp.arrow_sequence)]
 		else:
 			text += "• Slot %d: [Vazio]\n" % (i + 1)
+
+	text += "\nGlossário de Símbolos Desbloqueados:\n"
+	for sym_sp in Upgrade.get_symbol_spells():
+		var in_mind: bool = player.is_spell_in_mind(sym_sp.id)
+		if in_mind:
+			text += "• %s:   [ %s ]\n" % [sym_sp.name, _format_arrow_symbols(sym_sp.arrow_sequence)]
+		else:
+			text += "• %s:   [ ?  ?  ?  ? ] (Equipe na Mente)\n" % sym_sp.name
 
 	lbl_mind_desc.text = text
 
