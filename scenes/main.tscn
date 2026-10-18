@@ -11,6 +11,8 @@
 [ext_resource type="Texture2D" uid="uid://d2vgy2hcskxgr" path="res://assets/sprites/Pierro/barra de vida_under.png" id="9_barra_under"]
 [ext_resource type="Texture2D" uid="uid://cewqtgocc3uhb" path="res://assets/sprites/Pierro/vidaProgress.png" id="10_choun"]
 [ext_resource type="PackedScene" uid="uid://t2tkpvrxuy0n" path="res://scenes/player/sword.tscn" id="11_sword"]
+[ext_resource type="PackedScene" uid="uid://b5t8haragon01" path="res://scenes/entities/tharagon.tscn" id="12_tharagon"]
+[ext_resource type="PackedScene" uid="uid://cbosshealthbar01" path="res://scenes/ui/boss_health_bar.tscn" id="13_boss_bar"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_tipki"]
 texture = ExtResource("3_sugp2")
@@ -106,3 +108,10 @@ theme_override_font_sizes/font_size = 22
 text = "100/100"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Tharagon" parent="." unique_id=987162534 instance=ExtResource("12_tharagon")]
+position = Vector2(0, 715)
+
+[node name="BossHealthBar" parent="." unique_id=987162535 instance=ExtResource("13_boss_bar")]
+boss = NodePath("../Tharagon")
+

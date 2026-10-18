@@ -1,0 +1,141 @@
+[gd_scene format=3 uid="uid://cbosshealthbar01"]
+
+[ext_resource type="Script" uid="uid://dbossbarscrpt" path="res://scripts/ui/boss_health_bar.gd" id="1_script"]
+[ext_resource type="FontFile" uid="uid://cfe353q7a353c" path="res://assets/fonts/Pixelify_Sans/static/PixelifySans-Bold.ttf" id="2_bold"]
+[ext_resource type="FontFile" uid="uid://ta32vdwuxuw6" path="res://assets/fonts/Pixelify_Sans/static/PixelifySans-SemiBold.ttf" id="3_semibold"]
+[ext_resource type="FontFile" uid="uid://bmhlx4gkbd0xt" path="res://assets/fonts/Pixelify_Sans/static/PixelifySans-Medium.ttf" id="4_medium"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_name"]
+font = ExtResource("2_bold")
+font_size = 24
+font_color = Color(0.98, 0.85, 0.55, 1)
+outline_size = 5
+outline_color = Color(0.06, 0.04, 0.1, 1)
+shadow_size = 6
+shadow_color = Color(0, 0, 0, 0.8)
+
+[sub_resource type="LabelSettings" id="LabelSettings_title"]
+font = ExtResource("3_semibold")
+font_size = 17
+font_color = Color(0.8, 0.72, 0.85, 0.75)
+outline_size = 3
+outline_color = Color(0.06, 0.04, 0.1, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_hp"]
+font = ExtResource("4_medium")
+font_size = 17
+font_color = Color(1, 1, 1, 0.9)
+outline_size = 3
+outline_color = Color(0.06, 0.04, 0.1, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_bg"]
+bg_color = Color(0.07, 0.05, 0.1, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.75, 0.58, 0.28, 0.95)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+shadow_color = Color(0, 0, 0, 0.75)
+shadow_size = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_damage_fill"]
+bg_color = Color(0.92, 0.68, 0.22, 0.85)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_clear"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_fill"]
+bg_color = Color(0.85, 0.15, 0.24, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="BossHealthBar" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_script")
+
+[node name="BarContainer" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -400.0
+offset_top = -120.0
+offset_right = 400.0
+offset_bottom = -35.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="BarContainer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 6
+
+[node name="HeaderBox" type="HBoxContainer" parent="BarContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="NameLabel" type="Label" parent="BarContainer/VBoxContainer/HeaderBox"]
+layout_mode = 2
+text = "THARAGON"
+label_settings = SubResource("LabelSettings_name")
+
+[node name="TitleLabel" type="Label" parent="BarContainer/VBoxContainer/HeaderBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "— O Flagelo da Catedral —"
+label_settings = SubResource("LabelSettings_title")
+vertical_alignment = 2
+
+[node name="HpLabel" type="Label" parent="BarContainer/VBoxContainer/HeaderBox"]
+layout_mode = 2
+text = "1000 / 1000"
+label_settings = SubResource("LabelSettings_hp")
+horizontal_alignment = 2
+vertical_alignment = 2
+
+[node name="BarsOverlay" type="Control" parent="BarContainer/VBoxContainer"]
+custom_minimum_size = Vector2(800, 24)
+layout_mode = 2
+
+[node name="DamageBar" type="ProgressBar" parent="BarContainer/VBoxContainer/BarsOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_damage_fill")
+max_value = 1.0
+step = 0.001
+value = 1.0
+show_percentage = false
+
+[node name="HealthBar" type="ProgressBar" parent="BarContainer/VBoxContainer/BarsOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/background = SubResource("StyleBoxEmpty_clear")
+theme_override_styles/fill = SubResource("StyleBoxFlat_health_fill")
+max_value = 1.0
+step = 0.001
+value = 1.0
+show_percentage = false

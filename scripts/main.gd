@@ -55,15 +55,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif GameManager.current_state == GameManager.GameState.PAUSED:
 			GameManager.set_paused(false)
 
-	# [TESTE DE BARRA DE VIDA]: Pressione 'K' para perder vida (-10) e 'L' para curar (+10)
+	# [TESTE DE BARRA DE VIDA]: '8' causa dano em Pierro (-10), '9' cura Pierro (+10) e '0' causa dano no Boss (-100)
 	if event is InputEventKey and event.is_pressed() and not event.is_echo():
-		if event.physical_keycode == KEY_K or event.keycode == KEY_K:
+		if event.physical_keycode == KEY_8 or event.keycode == KEY_8:
 			var player_body: CharacterBody2D = get_node_or_null("Pierro") as CharacterBody2D
 			if player_body == null:
 				player_body = get_node_or_null("CharacterBody2D") as CharacterBody2D
 			if player_body != null and player_body.has_method("take_damage"):
 				player_body.take_damage(10)
-		elif event.physical_keycode == KEY_L or event.keycode == KEY_L:
+		elif event.physical_keycode == KEY_9 or event.keycode == KEY_9:
 			var player_body: CharacterBody2D = get_node_or_null("Pierro") as CharacterBody2D
 			if player_body == null:
 				player_body = get_node_or_null("CharacterBody2D") as CharacterBody2D
@@ -72,6 +72,10 @@ func _unhandled_input(event: InputEvent) -> void:
 					player_body.reset_stats()
 				elif player_body.has_method("heal"):
 					player_body.heal(10)
+		elif event.physical_keycode == KEY_0 or event.keycode == KEY_0:
+			var boss_body: CharacterBody2D = get_node_or_null("Tharagon") as CharacterBody2D
+			if boss_body != null and boss_body.has_method("take_damage"):
+				boss_body.take_damage(100)
 
 
 # =============================================================================

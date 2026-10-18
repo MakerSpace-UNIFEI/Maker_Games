@@ -92,6 +92,8 @@ Todo o código do projeto é separado em **Sistemas** independentes que se comun
    - **`EquipmentMenu`** (`scenes/ui/equipment_menu.gd`): Janela de interface sobreposta para equipamentos, com fundo translúcido e fechamento por tecla ESC ou botão X.
    - **`Sylvia`** (`scenes/sylvia.gd`) / **`Caytil`** (`scenes/caytil.gd`): Entidades NPC interativas (`CharacterBody2D`) que detectam a aproximação do jogador (`Area2D`), exibem dica `[E]` e disparam suas respectivas timelines do `Dialogic`.
    - **`MainMenu`** (`scenes/mainmenu.gd`): Interface inicial com botões Jogar (cutscene + transição), Controles (painel modal dedicado para consulta dos controles do jogo), Configurações (volume) e Sair.
+   - **`Tharagon`** (`scripts/entities/tharagon.gd`, `scenes/entities/tharagon.tscn`): Chefe monumental da Catedral (`class_name Tharagon extends CharacterBody2D`) presente na cena `Main`. Possui 10x a vida máxima de Pierro (1000 HP), porte 1.5x maior (sprite 96x96), física e gravidade, IA de perseguição e golpe pesado com espada, feedback visual de impacto (hit flash) e sequência de morte.
+   - **`BossHealthBarUI`** (`scripts/ui/boss_health_bar.gd`, `scenes/ui/boss_health_bar.tscn`): Interface monumental de chefe exibida no centro inferior da tela, com nome "THARAGON", subtítulo, contagem numérica de HP (1000/1000) e sistema Souls de barra dupla (barra principal carmesim com barra fantasma de dano retardada via Tween).
 
 ### Fluxo de Comunicação entre Sistemas
 
@@ -103,11 +105,17 @@ flowchart LR
 	Main -->|"Contém"| PI["Pierro (Protagonista)"]
 	Main -->|"Contém"| HB["HealthBarUI (CanvasLayer + ProgressBar)"]
 	Main -->|"Contém"| SY["Sylvia (NPC Interativa)"]
+	Main -->|"Contém"| TH["Tharagon (Chefe 1000 HP)"]
+	Main -->|"Contém"| BH["BossHealthBarUI (Barra de Vida do Chefe)"]
 	CS -->|"Segue posição (follow_target)"| PI
 	PI -->|"Colide com"| TM
+	TH -->|"Colide com"| TM
+	PI -->|"Ataca com espada/arco/magias"| TH
 	SY -->|"Inicia timeline [E]"| DG["Dialogic"]
 	DG -->|"Pausa/Retoma controle"| PI
 	PI -->|"Emite vida/alvo/movimento/pulo"| EB["EventBus"]
+	TH -->|"Emite vida/morte"| EB
+	EB -->|"Atualiza barra do chefe"| BH
 	GM -->|"Emite sinais"| EB
 	SS["SceneSystem"] -->|"Emite sinais"| EB
 	Base["Sistemas Modulares (BaseSystem)"] -->|"Emite / Escuta"| EB

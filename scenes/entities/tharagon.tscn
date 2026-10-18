@@ -1,0 +1,32 @@
+[gd_scene format=3 uid="uid://b5t8haragon01"]
+
+[ext_resource type="Script" uid="uid://dtharagonscrpt" path="res://scripts/entities/tharagon.gd" id="1_tharagon"]
+[ext_resource type="Texture2D" uid="uid://ctharagonsprt" path="res://assets/sprites/Tharagon.png" id="2_sprite"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(68, 90)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_attack"]
+size = Vector2(55, 75)
+
+[node name="Tharagon" type="CharacterBody2D" groups=["boss", "enemies"]]
+z_index = 1
+collision_layer = 5
+collision_mask = 3
+script = ExtResource("1_tharagon")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_sprite")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 3)
+shape = SubResource("RectangleShape2D_body")
+
+[node name="AttackArea" type="Area2D" parent="."]
+position = Vector2(-45, 0)
+collision_layer = 0
+collision_mask = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackArea"]
+position = Vector2(0, 5)
+shape = SubResource("RectangleShape2D_attack")
