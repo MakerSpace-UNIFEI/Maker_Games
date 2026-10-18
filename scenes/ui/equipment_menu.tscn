@@ -238,11 +238,6 @@ theme_override_constants/separation = 8
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="BtnAddPoint" type="Button" parent="Backdrop/WindowPanel/VBoxContainer/ContentArea/Columns/ColPerks"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 12
-text = "+1 Ponto de Teste"
-
 [node name="Footer" type="HBoxContainer" parent="Backdrop/WindowPanel/VBoxContainer"]
 layout_mode = 2
 alignment = 2
@@ -252,3 +247,4 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.55, 0.65, 0.8)
 theme_override_font_sizes/font_size = 14
 text = "[ESC] ou [X] para fechar"
+

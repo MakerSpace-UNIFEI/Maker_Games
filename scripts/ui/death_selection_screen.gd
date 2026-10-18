@@ -40,57 +40,80 @@ enum Step {
 
 # =============================================================================
 # [CUSTOMIZÁVEL PELO USUÁRIO] - OPÇÕES DE MALDIÇÕES
-# O usuário pode alterar livremente nomes, descrições, ícones e IDs abaixo.
+# Todas são acumulativas, exceto as definitivas (cumulative: false).
 # =============================================================================
 var curse_options: Array[Dictionary] = [
 	{
-		"id": "curse_1",
-		"name": "Maldição I",
-		"tag": "+1 Slot Mente & +1 Ponto Cabana",
-		"description": "Espaço reservado para a primeira Maldição.\nAmplia a Mente e concede +1 Ponto para a Cabana.",
-		"icon": "🔮"
+		"id": "curse_less_vision",
+		"name": "Névoa da Cegueira",
+		"tag": "Acumulativa | +1 Ponto Cabana",
+		"description": "Diminui a área que você vê dando zoom na câmera (+35% zoom por acúmulo).",
+		"icon": "👁️",
+		"cumulative": true
 	},
 	{
-		"id": "curse_2",
-		"name": "Maldição II",
-		"tag": "+1 Slot Mente & +1 Ponto Cabana",
-		"description": "Espaço reservado para a segunda Maldição.\nAmplia a Mente e concede +1 Ponto para a Cabana.",
-		"icon": "🩸"
+		"id": "curse_no_shield",
+		"name": "Voto Sem Escudo",
+		"tag": "Definitiva | +1 Ponto Cabana",
+		"description": "Impede permanentemente você de usar ou equipar Escudos.",
+		"icon": "🛡️",
+		"cumulative": false
 	},
 	{
-		"id": "curse_3",
-		"name": "Maldição III",
-		"tag": "+1 Slot Mente & +1 Ponto Cabana",
-		"description": "Espaço reservado para a terceira Maldição.\nAmplia a Mente e concede +1 Ponto para a Cabana.",
-		"icon": "👁️"
+		"id": "curse_no_voice_magic",
+		"name": "Silêncio Profano",
+		"tag": "Definitiva | +1 Ponto Cabana",
+		"description": "Impede permanentemente você de usar Magias de Voz [1, 2, 3].",
+		"icon": "🔇",
+		"cumulative": false
+	},
+	{
+		"id": "curse_no_symbol_magic",
+		"name": "Mente Selada",
+		"tag": "Definitiva | +1 Ponto Cabana",
+		"description": "Impede permanentemente você de usar Magias de Símbolos [R].",
+		"icon": "🚫",
+		"cumulative": false
+	},
+	{
+		"id": "curse_less_health",
+		"name": "Sangue Drenado",
+		"tag": "Acumulativa | +1 Ponto Cabana",
+		"description": "Diminui sua Vida Máxima em 20 pontos por acúmulo.",
+		"icon": "🩸",
+		"cumulative": true
 	}
 ]
 
 # =============================================================================
 # [CUSTOMIZÁVEL PELO USUÁRIO] - OPÇÕES DE MELHORIAS
-# O usuário pode alterar livremente nomes, descrições, ícones e IDs abaixo.
+# Acumulativas, sendo o Braço Extra limitado a no máximo 2 braços extras.
 # =============================================================================
 var improvement_options: Array[Dictionary] = [
 	{
-		"id": "improvement_1",
-		"name": "Melhoria I",
-		"tag": "Dádiva Passiva",
-		"description": "Espaço reservado para a primeira Melhoria.\nFortalece o protagonista para a próxima run.",
-		"icon": "⚔️"
+		"id": "imp_phys_damage",
+		"name": "Força Brutal",
+		"tag": "Acumulativa (+50% Dano Físico)",
+		"description": "Causa +50% mais dano físico (Arco e Espada) por acúmulo.",
+		"icon": "⚔️",
+		"cumulative": true
 	},
 	{
-		"id": "improvement_2",
-		"name": "Melhoria II",
-		"tag": "Dádiva Passiva",
-		"description": "Espaço reservado para a segunda Melhoria.\nFortalece o protagonista para a próxima run.",
-		"icon": "🛡️"
+		"id": "imp_magic_damage",
+		"name": "Poder Arcano",
+		"tag": "Acumulativa (+100% Dano Mágico)",
+		"description": "Aumenta em +100% o dano mágico (Voz e Símbolos) por acúmulo.",
+		"icon": "✨",
+		"cumulative": true
 	},
 	{
-		"id": "improvement_3",
-		"name": "Melhoria III",
-		"tag": "Dádiva Passiva",
-		"description": "Espaço reservado para a terceira Melhoria.\nFortalece o protagonista para a próxima run.",
-		"icon": "✨"
+		"id": "imp_extra_arm",
+		"name": "Braço Extra",
+		"tag": "Máx. 2 Braços Extras",
+		"description": "Aumenta +1 espaço de braço (máx. 2 extras). Usar mais espadas aumenta o dano e permite equipar mais itens de uma vez.",
+		"icon": "🦾",
+		"cumulative": true,
+		"max_stacks": 2
 	}
 ]
 
@@ -195,7 +218,7 @@ func _find_player() -> void:
 func _setup_curses_step() -> void:
 	current_step = Step.CURSES
 	var run_count: int = player.get("run") if player != null and "run" in player else 1
-	var current_curses_count: int = player.get("curses") if player != null and "curses" in player else 2
+	var total_acquired_curses: int = player.acquired_curses.size() if player != null and "acquired_curses" in player else 0
 
 	if badge_label != null:
 		badge_label.text = "✦ SACRIFÍCIO PROFANO — MORTE #%d PARA THARAGON ✦" % run_count
@@ -206,7 +229,7 @@ func _setup_curses_step() -> void:
 		title_label.modulate = Color(1.0, 0.85, 0.85)
 
 	if step_label != null:
-		step_label.text = "Etapa 1 de 2: Maldições (Possui %d de %d)" % [current_curses_count, MAX_CURSES]
+		step_label.text = "Etapa 1 de 2: Maldições (Maldições acumuladas: %d)" % total_acquired_curses
 		step_label.modulate = Color(0.9, 0.5, 0.6)
 
 	if btn_cancel_swap != null:
@@ -214,16 +237,10 @@ func _setup_curses_step() -> void:
 
 	if btn_skip_or_keep != null:
 		btn_skip_or_keep.visible = true
-		if current_curses_count >= MAX_CURSES:
-			btn_skip_or_keep.text = "⏭️ Manter Maldições Atuais (Pular Troca)"
-		else:
-			btn_skip_or_keep.text = "⏭️ Pular Escolha de Maldição"
+		btn_skip_or_keep.text = "⏭️ Pular Escolha de Maldição"
 
 	if subtitle_label != null:
-		if current_curses_count >= MAX_CURSES:
-			subtitle_label.text = "Limite de %d Maldições atingido! Substitua uma das suas atuais por uma nova e ganhe +1 Ponto de Melhoria da Cabana." % MAX_CURSES
-		else:
-			subtitle_label.text = "Toda maldição concede +1 Slot de Mente e +1 Ponto de Melhoria da Cabana (Limite: %d maldições)." % MAX_CURSES
+		subtitle_label.text = "Toda maldição concede +1 Ponto de Melhoria da Cabana (e +1 Slot de Mente até 3). Maldições acumulativas somam seus efeitos; definitivas só podem ser escolhidas 1 vez."
 
 	_populate_cards(curse_options)
 
@@ -269,7 +286,7 @@ func _setup_improvements_step() -> void:
 		title_label.modulate = Color(1.0, 0.95, 0.8)
 
 	if step_label != null:
-		step_label.text = "Etapa 2 de 2: Melhorias (Possui %d de %d)" % [current_improvements_count, MAX_IMPROVEMENTS]
+		step_label.text = "Etapa 2 de 2: Melhorias (Melhorias acumuladas: %d)" % current_improvements_count
 		step_label.modulate = Color(0.4, 0.85, 1.0)
 
 	if btn_cancel_swap != null:
@@ -277,16 +294,10 @@ func _setup_improvements_step() -> void:
 
 	if btn_skip_or_keep != null:
 		btn_skip_or_keep.visible = true
-		if current_improvements_count >= MAX_IMPROVEMENTS:
-			btn_skip_or_keep.text = "⏭️ Manter Melhorias Atuais (Pular Troca)"
-		else:
-			btn_skip_or_keep.text = "⏭️ Pular Escolha de Melhoria"
+		btn_skip_or_keep.text = "⏭️ Pular Escolha de Melhoria"
 
 	if subtitle_label != null:
-		if current_improvements_count >= MAX_IMPROVEMENTS:
-			subtitle_label.text = "Limite de %d Melhorias atingido! Escolha uma nova melhoria abaixo para SUBSTITUIR uma das suas atuais, ou mantenha as atuais." % MAX_IMPROVEMENTS
-		else:
-			subtitle_label.text = "A perseverança diante de Tharagon revela novos dons. Selecione uma melhoria para fortalecer Pierro (Limite: %d)." % MAX_IMPROVEMENTS
+		subtitle_label.text = "A perseverança diante de Tharagon revela novos dons. Melhorias de dano são acumulativas; Braço Extra acumula até 2 braços extras."
 
 	_populate_cards(improvement_options)
 
@@ -317,8 +328,42 @@ func _setup_swap_improvement_step() -> void:
 	_populate_cards(current_cards, true)
 
 
-## Preenche o conteúdo dos 3 cards com a lista de dados passada
+func _ensure_card_buttons(count: int) -> void:
+	if cards_container == null or btn_card_0 == null:
+		return
+	while _buttons.size() < count:
+		var new_idx: int = _buttons.size()
+		var clone: Button = btn_card_0.duplicate(0) as Button
+		clone.name = "Card%d" % new_idx
+		for conn in clone.pressed.get_connections():
+			clone.pressed.disconnect(conn["callable"])
+		cards_container.add_child(clone)
+		clone.pressed.connect(_on_card_pressed.bind(new_idx))
+		_buttons.append(clone)
+
+
+func _is_item_locked(item: Dictionary) -> bool:
+	if player == null:
+		return false
+	var item_id: String = str(item.get("id", ""))
+	if current_step == Step.CURSES:
+		var is_cumulative: bool = item.get("cumulative", true)
+		var stacks: int = player.count_curse_id(item_id) if player.has_method("count_curse_id") else 0
+		if not is_cumulative and stacks > 0:
+			return true
+	elif current_step == Step.IMPROVEMENTS:
+		var max_stacks: int = int(item.get("max_stacks", 0))
+		var stacks: int = player.count_improvement_id(item_id) if player.has_method("count_improvement_id") else 0
+		if max_stacks > 0 and stacks >= max_stacks:
+			return true
+	return false
+
+
+## Preenche o conteúdo dos cards com a lista de dados passada
 func _populate_cards(items: Array[Dictionary], is_swap_mode: bool = false) -> void:
+	_ensure_card_buttons(items.size())
+	var card_min_width: float = 175.0 if items.size() > 3 else 250.0
+
 	for i in range(_buttons.size()):
 		var btn: Button = _buttons[i]
 		if btn == null:
@@ -326,8 +371,11 @@ func _populate_cards(items: Array[Dictionary], is_swap_mode: bool = false) -> vo
 
 		if i < items.size():
 			btn.visible = true
-			btn.disabled = false
+			btn.custom_minimum_size = Vector2(card_min_width, 220.0)
 			var item: Dictionary = items[i]
+			var item_id: String = str(item.get("id", ""))
+			var locked: bool = (not is_swap_mode) and _is_item_locked(item)
+			btn.disabled = locked
 
 			var icon_lbl: Label = btn.find_child("IconLabel", true, false) as Label
 			var title_lbl: Label = btn.find_child("TitleLabel", true, false) as Label
@@ -342,8 +390,25 @@ func _populate_cards(items: Array[Dictionary], is_swap_mode: bool = false) -> vo
 				if is_swap_mode:
 					tag_lbl.text = "⚠️ Clique para Substituir"
 					tag_lbl.modulate = Color(1.0, 0.6, 0.4)
+				elif locked:
+					if current_step == Step.CURSES:
+						tag_lbl.text = "✓ Definitiva (Já Ativa)"
+					else:
+						var max_s: int = int(item.get("max_stacks", 2))
+						tag_lbl.text = "✓ Máximo Atingido (%d/%d)" % [max_s, max_s]
+					tag_lbl.modulate = Color(0.55, 0.9, 0.55)
 				else:
-					tag_lbl.text = item.get("tag", "")
+					var base_tag: String = item.get("tag", "")
+					var stacks: int = 0
+					if player != null:
+						if current_step == Step.CURSES and player.has_method("count_curse_id"):
+							stacks = player.count_curse_id(item_id)
+						elif current_step == Step.IMPROVEMENTS and player.has_method("count_improvement_id"):
+							stacks = player.count_improvement_id(item_id)
+					if stacks > 0:
+						tag_lbl.text = "%s [x%d]" % [base_tag, stacks]
+					else:
+						tag_lbl.text = base_tag
 					tag_lbl.modulate = Color(1.0, 1.0, 1.0)
 			if desc_lbl != null:
 				desc_lbl.text = item.get("description", "")
@@ -351,7 +416,7 @@ func _populate_cards(items: Array[Dictionary], is_swap_mode: bool = false) -> vo
 			btn.visible = false
 
 
-## Manipula o clique em um dos 3 cards de acordo com o passo atual
+## Manipula o clique em um dos cards de acordo com o passo atual
 func _on_card_pressed(idx: int) -> void:
 	if _is_animating:
 		return
@@ -360,19 +425,13 @@ func _on_card_pressed(idx: int) -> void:
 		Step.CURSES:
 			if idx >= 0 and idx < curse_options.size():
 				var selected: Dictionary = curse_options[idx]
-				var current_curses_count: int = player.get("curses") if player != null and "curses" in player else 2
-
-				if current_curses_count >= MAX_CURSES:
-					# Limite atingido: entra na etapa de escolha de qual maldição atual substituir
-					pending_new_curse = selected
-					_animate_transition(Callable(self, "_setup_swap_curse_step"))
-				else:
-					# Adiciona a maldição diretamente
-					_is_animating = true
-					chosen_curse = selected
-					_apply_curse(chosen_curse, -1)
-					curse_selected.emit(chosen_curse)
-					_animate_transition(Callable(self, "_setup_improvements_step"))
+				if _is_item_locked(selected):
+					return
+				_is_animating = true
+				chosen_curse = selected
+				_apply_curse(chosen_curse, -1)
+				curse_selected.emit(chosen_curse)
+				_animate_transition(Callable(self, "_setup_improvements_step"))
 
 		Step.SWAP_CURSE:
 			var active_curses: Array = player.get("acquired_curses") if player != null and "acquired_curses" in player else []
@@ -386,19 +445,13 @@ func _on_card_pressed(idx: int) -> void:
 		Step.IMPROVEMENTS:
 			if idx >= 0 and idx < improvement_options.size():
 				var selected: Dictionary = improvement_options[idx]
-				var current_improvements_count: int = _get_player_improvements_count()
-
-				if current_improvements_count >= MAX_IMPROVEMENTS:
-					# Limite atingido: entra na etapa de escolha de qual melhoria atual substituir
-					pending_new_improvement = selected
-					_animate_transition(Callable(self, "_setup_swap_improvement_step"))
-				else:
-					# Adiciona a melhoria diretamente
-					_is_animating = true
-					chosen_improvement = selected
-					_apply_improvement(chosen_improvement, -1)
-					improvement_selected.emit(chosen_improvement)
-					_animate_finish_selection(idx)
+				if _is_item_locked(selected):
+					return
+				_is_animating = true
+				chosen_improvement = selected
+				_apply_improvement(chosen_improvement, -1)
+				improvement_selected.emit(chosen_improvement)
+				_animate_finish_selection(idx)
 
 		Step.SWAP_IMPROVEMENT:
 			var active_imps: Array = player.get("acquired_improvements") if player != null and "acquired_improvements" in player else []
@@ -485,8 +538,10 @@ func _animate_finish_selection(selected_idx: int) -> void:
 
 
 func _focus_first_button() -> void:
-	if btn_card_0 != null and btn_card_0.is_inside_tree() and btn_card_0.visible:
-		btn_card_0.grab_focus()
+	for btn in _buttons:
+		if btn != null and btn.is_inside_tree() and btn.visible and not btn.disabled:
+			btn.grab_focus()
+			return
 
 
 # =============================================================================
@@ -566,69 +621,58 @@ func _get_player_improvements_count() -> int:
 
 
 # =============================================================================
-# MÉTODOS DE APLICAÇÃO (ONDE O USUÁRIO PODE COMPLEMENTAR)
+# MÉTODOS DE APLICAÇÃO DE MALDIÇÕES E MELHORIAS
 # =============================================================================
 
 ## Aplica ou substitui a maldição no jogador.
-## Se replaced_index >= 0, substitui a maldição na posição especificada.
+## Maldições definitivas (cumulative == false) não se acumulam se já estiverem ativas.
 func _apply_curse(curse: Dictionary, replaced_index: int = -1) -> void:
 	if player == null:
 		_find_player()
-	if player == null:
+	if player == null or not ("acquired_curses" in player):
 		return
 
-	if not ("acquired_curses" in player):
+	var c_id: String = str(curse.get("id", ""))
+	var is_cumulative: bool = curse.get("cumulative", true)
+	if not is_cumulative and player.has_method("has_curse_id") and player.has_curse_id(c_id):
 		return
 
 	if replaced_index >= 0 and replaced_index < player.acquired_curses.size():
-		# Substitui uma maldição ativa existente
-		player.acquired_curses[replaced_index] = curse
+		player.acquired_curses[replaced_index] = curse.duplicate()
 	else:
-		# Adiciona uma nova maldição respeitando o limite de 3
-		player.acquired_curses.append(curse)
+		player.acquired_curses.append(curse.duplicate())
 		player.curses = mini(MAX_CURSES, player.curses + 1)
 
 	# Ao escolher uma maldição, o jogador também ganha +1 Ponto de Melhoria da Cabana/Barraca
 	if "upgrade_points" in player:
 		player.upgrade_points += 1
-		EventBus.player_stats_changed.emit(player)
 
-	# [ONDE O USUÁRIO PODE COMPLEMENTAR A LÓGICA DE CADA MALDIÇÃO]:
-	match curse.get("id", ""):
-		"curse_1":
-			pass
-		"curse_2":
-			pass
-		"curse_3":
-			pass
+	if player.has_method("recalculate_stats"):
+		player.recalculate_stats(true)
+	else:
+		EventBus.player_stats_changed.emit(player)
 
 
 ## Aplica ou substitui a melhoria no jogador.
-## Se replaced_index >= 0, substitui a melhoria na posição especificada.
+## Respeita limite de acúmulos quando definido (ex: imp_extra_arm = máx. 2 braços extras).
 func _apply_improvement(imp: Dictionary, replaced_index: int = -1) -> void:
 	if player == null:
 		_find_player()
-	if player == null:
+	if player == null or not ("acquired_improvements" in player):
 		return
 
-	if not ("acquired_improvements" in player):
+	var imp_id: String = str(imp.get("id", ""))
+	var max_stacks: int = int(imp.get("max_stacks", 0))
+	if max_stacks > 0 and player.has_method("count_improvement_id") and player.count_improvement_id(imp_id) >= max_stacks:
 		return
 
 	if replaced_index >= 0 and replaced_index < player.acquired_improvements.size():
-		# Substitui uma melhoria ativa existente
-		player.acquired_improvements[replaced_index] = imp
+		player.acquired_improvements[replaced_index] = imp.duplicate()
 	else:
-		# Adiciona uma nova melhoria respeitando o limite de 3
-		if player.acquired_improvements.size() < MAX_IMPROVEMENTS:
-			player.acquired_improvements.append(imp)
-		else:
-			player.acquired_improvements[0] = imp
+		player.acquired_improvements.append(imp.duplicate())
 
-	# [ONDE O USUÁRIO PODE COMPLEMENTAR A LÓGICA DE CADA MELHORIA]:
-	match imp.get("id", ""):
-		"improvement_1":
-			pass
-		"improvement_2":
-			pass
-		"improvement_3":
-			pass
+	if player.has_method("recalculate_stats"):
+		player.recalculate_stats(true)
+	else:
+		EventBus.player_stats_changed.emit(player)
+

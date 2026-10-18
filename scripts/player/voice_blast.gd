@@ -8,22 +8,37 @@ class_name VoiceBlast
 extends Area2D
 
 @export var damage: int = 15
-@export var max_radius: float = 90.0
+## Raio máximo aumentado em +200% (3x o raio original de 90 -> 270)
+@export var max_radius: float = 270.0
 @export var duration: float = 0.35
 
 var spell_id: String = "spell_voice_wind"
-var _radius: float = 10.0
+var damage_multiplier: float = 1.0
+var _radius: float = 30.0
 var _already_hit: Array = []
 var owner_body: Node = null
+var _circle_shape: CircleShape2D = null
+
+
+func setup(id: String) -> void:
+	spell_id = id
 
 
 func _ready() -> void:
 	if spell_id == "spell_voice_thunder":
 		damage = 18
-		max_radius = 115.0
+		max_radius = 345.0 # 115.0 * 3 (+200%)
 	elif spell_id == "spell_voice_fury":
 		damage = 24
-		max_radius = 100.0
+		max_radius = 300.0 # 100.0 * 3 (+200%)
+
+	damage = maxi(1, int(round(float(damage) * damage_multiplier)))
+
+	var col_node: CollisionShape2D = get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if col_node != null and col_node.shape is CircleShape2D:
+		_circle_shape = (col_node.shape as CircleShape2D).duplicate() as CircleShape2D
+		_circle_shape.radius = max_radius
+		col_node.shape = _circle_shape
 
 	monitoring = true
 	body_entered.connect(_on_body_entered)
@@ -52,8 +67,8 @@ func _draw() -> void:
 		inner_col = Color(1.0, 0.7, 0.6, 0.7)
 
 	draw_circle(Vector2.ZERO, _radius, fill_col)
-	draw_arc(Vector2.ZERO, _radius, 0.0, TAU, 32, outer_col, 3.0)
-	draw_arc(Vector2.ZERO, _radius * 0.6, 0.0, TAU, 24, inner_col, 2.0)
+	draw_arc(Vector2.ZERO, _radius, 0.0, TAU, 48, outer_col, 3.5)
+	draw_arc(Vector2.ZERO, _radius * 0.6, 0.0, TAU, 36, inner_col, 2.5)
 
 
 func _on_body_entered(body: Node) -> void:
@@ -66,6 +81,5 @@ func _on_body_entered(body: Node) -> void:
 			body.take_damage(damage, global_position)
 		else:
 			body.take_damage(damage)
-		queue_free()
 
 

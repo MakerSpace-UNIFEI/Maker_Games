@@ -114,9 +114,10 @@ const MAX_VOICE_SPELLS: int = 3
 		if is_inside_tree():
 			EventBus.player_stats_changed.emit(self)
 
-## Limite máximo de Maldições e Melhorias que o protagonista pode possuir simultaneamente.
+## Limite máximo de Maldições, Melhorias e Braços Extras que o protagonista pode possuir.
 const MAX_CURSES: int = 3
 const MAX_IMPROVEMENTS: int = 3
+const MAX_EXTRA_ARMS: int = 2
 
 ## Maldições adquiridas pelo protagonista durante o jogo (Limite: 3).
 ## DETERMINA A QUANTIDADE DE SLOTS DE MAGIAS NA MENTE (inicia em 2 slots, máximo 3).
@@ -139,7 +140,7 @@ const MAX_IMPROVEMENTS: int = 3
 
 ## Pontos de Melhorias.
 ## Recursos acumulados pelo protagonista para adquirir MELHORIAS PASSIVAS
-## na barraca de equipamentos (ex: aumento permanente de Vida e Velocidade).
+## na barraca de equipamentos (ex: aumento permanente de Vida e Dano).
 @export var upgrade_points: int = 0
 
 ## Equipamento no Braço 1 (Esquerdo)
@@ -147,6 +148,19 @@ const MAX_IMPROVEMENTS: int = 3
 
 ## Equipamento no Braço 2 (Direito)
 @export var arm_right: Upgrade = null
+
+## Quantidade de espaços de braços extras desbloqueados (máx. 2 braços extras -> até 4 braços no total)
+@export var extra_arm_slots: int = 0
+
+## Equipamentos nos Braços Extras (Braço 3 e Braço 4)
+@export var extra_arms: Array[Upgrade] = []
+
+## Multiplicadores acumulativos de dano físico (Espada e Arco) e mágico (Voz e Símbolos)
+@export var physical_damage_multiplier: float = 1.0
+@export var magic_damage_multiplier: float = 1.0
+
+var _base_max_health: int = 100
+var _base_speed: float = 300.0
 
 ## Magias equipadas na Mente (capacidade máxima regida pela quantidade de Maldições)
 @export var mind_spells: Array[Upgrade] = []
@@ -248,8 +262,8 @@ var min_jump_velocity: float = -450.0:
 
 var _default_gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity", 980.0)
 
-@onready var sprite: Node2D = get_node_or_null("Sprite2D")
 @onready var anim_sprite: AnimatedSprite2D = _setup_animated_sprite()
+@onready var sprite: Node2D = get_node_or_null("Sprite2D") if get_node_or_null("Sprite2D") != null else anim_sprite
 @onready var bow_anim: AnimatedSprite2D = anim_sprite
 @onready var collision_shape: CollisionShape2D = _find_collision_shape()
 @onready var sword: Node2D = get_node_or_null("sword")
@@ -396,26 +410,198 @@ func _update_shield_position() -> void:
 	shield_node.z_index = 2
 
 
-## Verifica se uma determinada categoria de arma está equipada em algum dos dois braços
-func has_equipped_arm(type: Upgrade.ArmType) -> bool:
+## Retorna quantos braços possuem um determinado tipo de arma equipado
+func count_equipped_arm(type: Upgrade.ArmType) -> int:
+	if type == Upgrade.ArmType.SHIELD and is_shield_forbidden():
+		return 0
+	var count: int = 0
 	if arm_left != null and arm_left.arm_type == type:
-		return true
+		count += 1
 	if arm_right != null and arm_right.arm_type == type:
-		return true
-	return false
+		count += 1
+	var max_extra: int = mini(extra_arm_slots, extra_arms.size())
+	for i in range(max_extra):
+		var ex: Upgrade = extra_arms[i]
+		if ex != null and ex.arm_type == type:
+			count += 1
+	return count
 
 
-## Verifica se um ID específico de equipamento está equipado nos braços
+## Verifica se uma determinada categoria de arma está equipada em algum dos braços ativos
+func has_equipped_arm(type: Upgrade.ArmType) -> bool:
+	return count_equipped_arm(type) > 0
+
+
+## Verifica se um ID específico de equipamento está equipado nos braços ativos
 func has_equipped_arm_id(arm_id: String) -> bool:
+	if arm_id == "shield" and is_shield_forbidden():
+		return false
 	if arm_left != null and arm_left.id == arm_id:
 		return true
 	if arm_right != null and arm_right.id == arm_id:
 		return true
+	var max_extra: int = mini(extra_arm_slots, extra_arms.size())
+	for i in range(max_extra):
+		var ex: Upgrade = extra_arms[i]
+		if ex != null and ex.id == arm_id:
+			return true
 	return false
+
+
+## Retorna o número total de espaços de braço disponíveis (2 base + até 2 extras)
+func get_total_arm_slots() -> int:
+	return 2 + clampi(extra_arm_slots, 0, MAX_EXTRA_ARMS)
+
+
+## Verifica quantas instâncias de uma maldição específica estão ativas
+func count_curse_id(c_id: String) -> int:
+	var count: int = 0
+	for item in acquired_curses:
+		if item is Dictionary and item.get("id", "") == c_id:
+			count += 1
+		elif str(item) == c_id:
+			count += 1
+	return count
+
+
+func has_curse_id(c_id: String) -> bool:
+	return count_curse_id(c_id) > 0
+
+
+## Verifica quantas instâncias de uma melhoria pós-morte específica estão ativas
+func count_improvement_id(imp_id: String) -> int:
+	var count: int = 0
+	for item in acquired_improvements:
+		if item is Dictionary and item.get("id", "") == imp_id:
+			count += 1
+		elif str(item) == imp_id:
+			count += 1
+	return count
+
+
+func has_improvement_id(imp_id: String) -> bool:
+	return count_improvement_id(imp_id) > 0
+
+
+## Verifica quantas instâncias de uma melhoria da Cabana (Perk) específica foram adquiridas
+func count_perk_id(perk_id: String) -> int:
+	var count: int = 0
+	for p in active_perks:
+		if p != null and p.id == perk_id:
+			count += 1
+	return count
+
+
+## Restrições definitivas de Maldições
+func is_shield_forbidden() -> bool:
+	return has_curse_id("curse_no_shield")
+
+
+func is_voice_magic_forbidden() -> bool:
+	return has_curse_id("curse_no_voice_magic")
+
+
+func is_symbol_magic_forbidden() -> bool:
+	return has_curse_id("curse_no_symbol_magic")
+
+
+func get_physical_damage_multiplier() -> float:
+	return physical_damage_multiplier
+
+
+func get_magic_damage_multiplier() -> float:
+	return magic_damage_multiplier
+
+
+## Multiplicador final de dano da Espada: combina bônus de dano físico + quantidade de espadas equipadas
+func get_sword_damage_multiplier() -> float:
+	var sword_count: int = maxi(1, count_equipped_arm(Upgrade.ArmType.SWORD))
+	return physical_damage_multiplier * float(sword_count)
+
+
+## Recalcula todos os status, limites de braços, restrições e zoom da câmera a partir das Maldições, Melhorias e Perks
+func recalculate_stats(heal_to_full: bool = false) -> void:
+	var catalog: Dictionary = Upgrade.get_catalog()
+
+	# 1. Espaços de braço extras (máx. 2 braços extras)
+	extra_arm_slots = clampi(count_improvement_id("imp_extra_arm"), 0, MAX_EXTRA_ARMS)
+	while extra_arms.size() < extra_arm_slots:
+		extra_arms.append(catalog.get("sword", null))
+	while extra_arms.size() > MAX_EXTRA_ARMS:
+		extra_arms.pop_back()
+
+	# 2. Multiplicadores acumulativos de dano físico e mágico
+	physical_damage_multiplier = 1.0 + 0.50 * float(count_improvement_id("imp_phys_damage")) + 0.25 * float(count_perk_id("perk_phys_damage"))
+	magic_damage_multiplier = 1.0 + 1.00 * float(count_improvement_id("imp_magic_damage")) + 0.25 * float(count_perk_id("perk_magic_damage"))
+
+	# 3. Velocidade acumulativa da Cabana
+	speed = _base_speed + 40.0 * float(count_perk_id("perk_swiftness"))
+
+	# 4. Vida Máxima (base 100 + 25 por Vitalidade da Cabana - 20 por Maldição de Sangue Drenado, mínimo 20)
+	var target_max_hp: int = maxi(20, _base_max_health + 25 * count_perk_id("perk_vitality") - 20 * count_curse_id("curse_less_health"))
+	var prev_max_hp: int = max_health
+	max_health = target_max_hp
+	if heal_to_full:
+		current_health = max_health
+	elif target_max_hp > prev_max_hp:
+		current_health = mini(max_health, current_health + (target_max_hp - prev_max_hp))
+	else:
+		current_health = mini(current_health, max_health)
+
+	# 5. Aplica restrição da maldição de proibição de escudos
+	if is_shield_forbidden():
+		if arm_left != null and arm_left.arm_type == Upgrade.ArmType.SHIELD:
+			arm_left = catalog.get("sword", null)
+		if arm_right != null and arm_right.arm_type == Upgrade.ArmType.SHIELD:
+			arm_right = catalog.get("bow", null)
+		for i in range(extra_arms.size()):
+			if extra_arms[i] != null and extra_arms[i].arm_type == Upgrade.ArmType.SHIELD:
+				extra_arms[i] = catalog.get("sword", null)
+		if is_defending or is_parrying:
+			is_defending = false
+			is_parrying = false
+			if shield_node != null:
+				shield_node.deactivate()
+
+	# 6. Aplica restrições de magias de voz e de símbolos nos slots de Mente
+	if is_voice_magic_forbidden():
+		for i in range(mind_spells.size()):
+			if mind_spells[i] != null and mind_spells[i].spell_type == Upgrade.SpellType.VOICE:
+				mind_spells[i] = null
+	if is_symbol_magic_forbidden():
+		for i in range(mind_spells.size()):
+			if mind_spells[i] != null and mind_spells[i].spell_type == Upgrade.SpellType.CONJURATION:
+				mind_spells[i] = null
+		if conjuration_overlay != null and conjuration_overlay.is_active:
+			conjuration_overlay.cancel_conjuration()
+
+	# 7. Aplica zoom na câmera caso possua a maldição que diminui a área de visão
+	var vision_curse_stacks: int = count_curse_id("curse_less_vision")
+	var zoom_factor: float = 1.0 + 0.35 * float(vision_curse_stacks)
+	var zoom_vec := Vector2(zoom_factor, zoom_factor)
+	if is_inside_tree():
+		_apply_camera_zoom(zoom_vec)
+		call_deferred(&"_apply_camera_zoom", zoom_vec)
+		EventBus.player_stats_changed.emit(self)
+
+
+func _apply_camera_zoom(zoom_vec: Vector2) -> void:
+	if not is_inside_tree():
+		return
+	EventBus.camera_zoom_changed.emit(zoom_vec)
+	var vp: Viewport = get_viewport()
+	if vp != null:
+		var cam: Camera2D = vp.get_camera_2d()
+		if cam != null:
+			cam.zoom = zoom_vec
 
 
 ## Verifica se uma magia do tipo especificado está equipada nos slots de mente
 func has_equipped_mind_spell(spell_t: Upgrade.SpellType) -> bool:
+	if spell_t == Upgrade.SpellType.VOICE and is_voice_magic_forbidden():
+		return false
+	if spell_t == Upgrade.SpellType.CONJURATION and is_symbol_magic_forbidden():
+		return false
 	for sp in mind_spells:
 		if sp != null and sp.spell_type == spell_t:
 			return true
@@ -423,8 +609,12 @@ func has_equipped_mind_spell(spell_t: Upgrade.SpellType) -> bool:
 
 
 func _setup_default_upgrades() -> void:
+	_base_max_health = max_health
+	_base_speed = speed
+
 	if GameManager != null and GameManager.has_saved_data:
 		GameManager.load_player_data(self)
+		recalculate_stats(true)
 		return
 
 	var catalog: Dictionary = Upgrade.get_catalog()
@@ -443,28 +633,11 @@ func _setup_default_upgrades() -> void:
 	while mind_spells.size() < curses:
 		mind_spells.append(null)
 
-	# Inicializa as 2 maldições primordiais correspondentes aos 2 slots de mente iniciais
-	if acquired_curses.is_empty():
-		acquired_curses = [
-			{
-				"id": "curse_primordial_1",
-				"name": "Maldição Primordial I",
-				"tag": "Slot de Mente 1",
-				"description": "Desbloqueia o 1º slot de Mente.",
-				"icon": "🔮"
-			},
-			{
-				"id": "curse_primordial_2",
-				"name": "Maldição Primordial II",
-				"tag": "Slot de Mente 2",
-				"description": "Desbloqueia o 2º slot de Mente.",
-				"icon": "🩸"
-			}
-		]
-
 	# Todas as magias de símbolos desbloqueadas para o Glossário à esquerda
 	if unlocked_symbol_spells.is_empty():
 		unlocked_symbol_spells = Upgrade.get_symbol_spells()
+
+	recalculate_stats(true)
 
 
 func _setup_hud_and_overlays() -> void:
@@ -986,6 +1159,9 @@ func _spawn_arrow_projectile() -> void:
 		arrow_inst.direction = Vector2(facing, 0)
 	if "owner_body" in arrow_inst:
 		arrow_inst.owner_body = self
+	if "damage" in arrow_inst:
+		var bow_count: int = maxi(1, count_equipped_arm(Upgrade.ArmType.BOW))
+		arrow_inst.damage = maxi(1, int(round(float(arrow_inst.damage) * get_physical_damage_multiplier() * float(bow_count))))
 
 	var origin_pos: Vector2 = global_position
 	if anim_sprite != null:
@@ -1000,9 +1176,11 @@ func _spawn_arrow_projectile() -> void:
 	get_parent().add_child(arrow_inst)
 
 
-## Retorna as Magias de Voz equipadas na Mente (respeitando o limite máximo de 3)
+## Retorna as Magias de Voz equipadas na Mente (respeitando o limite máximo de 3 e maldições)
 func get_equipped_voice_spells() -> Array[Upgrade]:
 	var result: Array[Upgrade] = []
+	if is_voice_magic_forbidden():
+		return result
 	var max_slots: int = mini(curses, mind_spells.size())
 	for i in range(max_slots):
 		var sp: Upgrade = mind_spells[i]
@@ -1032,6 +1210,10 @@ func is_spell_in_mind(spell_id: String) -> bool:
 	for i in range(max_slots):
 		var sp: Upgrade = mind_spells[i]
 		if sp != null and sp.id == spell_id:
+			if sp.spell_type == Upgrade.SpellType.VOICE and is_voice_magic_forbidden():
+				return false
+			if sp.spell_type == Upgrade.SpellType.CONJURATION and is_symbol_magic_forbidden():
+				return false
 			return true
 	return false
 
@@ -1052,6 +1234,8 @@ func get_spell_cooldown_max(spell_id: String, fallback: float = 4.0) -> float:
 
 ## Conjuração Imediata da Magia de VOZ pelos botões [1], [2] ou [3] (voice_index = 0, 1 ou 2)
 func cast_voice_spell(voice_index: int = 0) -> void:
+	if is_voice_magic_forbidden():
+		return
 	if voice_index < 0 or voice_index >= MAX_VOICE_SPELLS:
 		return
 
@@ -1077,6 +1261,7 @@ func cast_voice_spell(voice_index: int = 0) -> void:
 		if blast != null:
 			blast.owner_body = self
 			blast.spell_id = voice_spell.id
+			blast.damage_multiplier = get_magic_damage_multiplier()
 			var origin_pos: Vector2 = global_position
 			if anim_sprite != null:
 				origin_pos = anim_sprite.global_position
@@ -1090,6 +1275,8 @@ func cast_voice_spell(voice_index: int = 0) -> void:
 
 ## Ritual de Magia de CONJURAÇÃO / SÍMBOLOS [R] (Câmera lenta + Glossário à esquerda)
 func open_conjuration_ritual() -> void:
+	if is_symbol_magic_forbidden():
+		return
 	if conjuration_overlay == null or not is_instance_valid(conjuration_overlay):
 		_deferred_setup_hud()
 		if conjuration_overlay == null:
@@ -1104,6 +1291,8 @@ func open_conjuration_ritual() -> void:
 
 ## Executado pelo ConjurationOverlay após acerto completo da combinação de qualquer magia de símbolos desbloqueada
 func cast_conjuration_spell(spell: Upgrade) -> void:
+	if is_symbol_magic_forbidden():
+		return
 	var s_id: String = spell.id if spell != null else "spell_conjure_fire"
 	var cd: float = spell.cooldown if spell != null and spell.cooldown > 0.0 else 6.0
 	_spell_cooldowns[s_id] = cd
@@ -1116,6 +1305,7 @@ func cast_conjuration_spell(spell: Upgrade) -> void:
 		if proj != null:
 			proj.owner_body = self
 			proj.spell_id = s_id
+			proj.damage_multiplier = get_magic_damage_multiplier()
 			proj.direction = Vector2(facing, 0)
 			var origin_pos: Vector2 = global_position
 			if anim_sprite != null:

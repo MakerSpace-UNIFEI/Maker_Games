@@ -20,7 +20,8 @@ signal menu_closed
 @onready var btn_close: Button = $Backdrop/WindowPanel/VBoxContainer/Header/BtnClose
 @onready var window_panel: PanelContainer = $Backdrop/WindowPanel
 
-# Nós da Coluna Braços
+@onready var col_arms: VBoxContainer = $Backdrop/WindowPanel/VBoxContainer/ContentArea/Columns/ColArms
+@onready var arm_right_box: VBoxContainer = $Backdrop/WindowPanel/VBoxContainer/ContentArea/Columns/ColArms/ArmRightBox
 @onready var opt_arm_left: OptionButton = $Backdrop/WindowPanel/VBoxContainer/ContentArea/Columns/ColArms/ArmLeftBox/OptArmLeft
 @onready var opt_arm_right: OptionButton = $Backdrop/WindowPanel/VBoxContainer/ContentArea/Columns/ColArms/ArmRightBox/OptArmRight
 @onready var lbl_arms_desc: Label = $Backdrop/WindowPanel/VBoxContainer/ContentArea/Columns/ColArms/ArmsDescLabel
@@ -33,13 +34,14 @@ signal menu_closed
 # Nós da Coluna Melhorias
 @onready var lbl_points_info: Label = $Backdrop/WindowPanel/VBoxContainer/ContentArea/Columns/ColPerks/PointsInfoLabel
 @onready var perks_container: VBoxContainer = $Backdrop/WindowPanel/VBoxContainer/ContentArea/Columns/ColPerks/PerksListContainer
-@onready var btn_add_test_point: Button = $Backdrop/WindowPanel/VBoxContainer/ContentArea/Columns/ColPerks/BtnAddPoint
 
 var is_open: bool = false
 var player: Pierro = null
 
 var _catalog: Dictionary = {}
 var _arm_keys: Array[String] = ["sword", "shield", "bow", "catalyst"]
+var _extra_arm_boxes: Array[VBoxContainer] = []
+var _extra_arm_opts: Array[OptionButton] = []
 var _spell_keys: Array[String] = [
 	"spell_voice_wind",
 	"spell_voice_thunder",
@@ -48,7 +50,12 @@ var _spell_keys: Array[String] = [
 	"spell_conjure_sword",
 	"spell_conjure_gravity"
 ]
-var _perk_keys: Array[String] = ["perk_vitality", "perk_swiftness"]
+var _perk_keys: Array[String] = [
+	"perk_vitality",
+	"perk_phys_damage",
+	"perk_magic_damage",
+	"perk_swiftness"
+]
 
 
 func _ready() -> void:
@@ -58,9 +65,6 @@ func _ready() -> void:
 
 	if btn_close != null:
 		btn_close.pressed.connect(close)
-
-	if btn_add_test_point != null:
-		btn_add_test_point.pressed.connect(_on_add_test_point_pressed)
 
 	_setup_arms_options()
 
@@ -119,18 +123,30 @@ func toggle() -> void:
 # =============================================================================
 # CONFIGURAÇÃO E ATUALIZAÇÃO DA UI
 # =============================================================================
+func _populate_arm_option_button(opt: OptionButton) -> void:
+	if opt == null:
+		return
+	opt.clear()
+	var shield_forbidden: bool = player != null and player.has_method("is_shield_forbidden") and player.is_shield_forbidden()
+	var idx: int = 0
+	for key in _arm_keys:
+		if _catalog.has(key):
+			var up: Upgrade = _catalog[key]
+			var item_text: String = up.name
+			if key == "shield" and shield_forbidden:
+				item_text += " (Proibido - Maldição)"
+			opt.add_item(item_text)
+			if key == "shield" and shield_forbidden:
+				opt.set_item_disabled(idx, true)
+			idx += 1
+
+
 func _setup_arms_options() -> void:
 	if opt_arm_left == null or opt_arm_right == null:
 		return
 
-	opt_arm_left.clear()
-	opt_arm_right.clear()
-
-	for key in _arm_keys:
-		if _catalog.has(key):
-			var up: Upgrade = _catalog[key]
-			opt_arm_left.add_item(up.name)
-			opt_arm_right.add_item(up.name)
+	_populate_arm_option_button(opt_arm_left)
+	_populate_arm_option_button(opt_arm_right)
 
 	if not opt_arm_left.item_selected.is_connected(_on_arm_left_selected):
 		opt_arm_left.item_selected.connect(_on_arm_left_selected)
@@ -138,9 +154,47 @@ func _setup_arms_options() -> void:
 		opt_arm_right.item_selected.connect(_on_arm_right_selected)
 
 
+func _ensure_extra_arm_ui() -> void:
+	if col_arms == null or player == null:
+		return
+
+	var extra_count: int = clampi(player.extra_arm_slots, 0, Pierro.MAX_EXTRA_ARMS)
+	while _extra_arm_boxes.size() < Pierro.MAX_EXTRA_ARMS:
+		var slot_idx: int = _extra_arm_boxes.size()
+		var box := VBoxContainer.new()
+		box.name = "ExtraArmBox%d" % slot_idx
+
+		var lbl := Label.new()
+		lbl.add_theme_font_size_override("font_size", 13)
+		lbl.text = "Braço %d (Extra %d):" % [slot_idx + 3, slot_idx + 1]
+		box.add_child(lbl)
+
+		var opt := OptionButton.new()
+		opt.name = "OptExtraArm%d" % slot_idx
+		var bound_idx: int = slot_idx
+		opt.item_selected.connect(func(sel: int): _on_extra_arm_selected(bound_idx, sel))
+		box.add_child(opt)
+
+		col_arms.add_child(box)
+		if arm_right_box != null:
+			col_arms.move_child(box, arm_right_box.get_index() + 1 + slot_idx)
+
+		_extra_arm_boxes.append(box)
+		_extra_arm_opts.append(opt)
+
+	for i in range(_extra_arm_boxes.size()):
+		var is_unlocked: bool = i < extra_count
+		_extra_arm_boxes[i].visible = is_unlocked
+		if is_unlocked:
+			_populate_arm_option_button(_extra_arm_opts[i])
+
+
 func _refresh_ui() -> void:
 	if player == null:
 		return
+
+	if player.has_method("recalculate_stats"):
+		player.recalculate_stats(false)
 
 	# 1. Braços
 	_sync_arms_selection()
@@ -153,8 +207,12 @@ func _refresh_ui() -> void:
 
 
 func _sync_arms_selection() -> void:
-	if opt_arm_left == null or opt_arm_right == null:
+	if opt_arm_left == null or opt_arm_right == null or player == null:
 		return
+
+	_populate_arm_option_button(opt_arm_left)
+	_populate_arm_option_button(opt_arm_right)
+	_ensure_extra_arm_ui()
 
 	# Braço Esquerdo
 	var left_id: String = player.arm_left.id if player.arm_left != null else "sword"
@@ -168,6 +226,14 @@ func _sync_arms_selection() -> void:
 	if right_idx >= 0:
 		opt_arm_right.select(right_idx)
 
+	# Braços Extras (até 2 extras)
+	for i in range(mini(player.extra_arm_slots, _extra_arm_opts.size())):
+		var extra_up: Upgrade = player.extra_arms[i] if i < player.extra_arms.size() else null
+		var extra_id: String = extra_up.id if extra_up != null else "sword"
+		var extra_idx: int = _arm_keys.find(extra_id)
+		if extra_idx >= 0:
+			_extra_arm_opts[i].select(extra_idx)
+
 	_update_arms_description()
 
 
@@ -177,13 +243,35 @@ func _update_arms_description() -> void:
 
 	var left_text: String = player.arm_left.name if player.arm_left != null else "Vazio"
 	var right_text: String = player.arm_right.name if player.arm_right != null else "Vazio"
-	lbl_arms_desc.text = "Equipado:\n• Braço 1: %s\n• Braço 2: %s\n\nControles:\n• Espada: [Botão Esquerdo] / [J] | [Q] / [K]\n• Escudo: Segurar [E] / [F] / [C] / [Botão Meio]\n• Arco: [Botão Direito]\n• Catalisador: [R] (Conjuração)" % [left_text, right_text]
+	var lines: Array[String] = [
+		"Equipado (%d braços):" % player.get_total_arm_slots(),
+		"• Braço 1: %s" % left_text,
+		"• Braço 2: %s" % right_text
+	]
+	for i in range(player.extra_arm_slots):
+		var ex_up: Upgrade = player.extra_arms[i] if i < player.extra_arms.size() else null
+		var ex_name: String = ex_up.name if ex_up != null else "Vazio"
+		lines.append("• Braço %d (Extra): %s" % [i + 3, ex_name])
+
+	var sword_count: int = player.count_equipped_arm(Upgrade.ArmType.SWORD)
+	if sword_count > 1:
+		lines.append("⚔ Espadas Equipadas: %dx (Dano Espada x%.2f)" % [sword_count, player.get_sword_damage_multiplier()])
+
+	lines.append("\nControles:")
+	lines.append("• Espada: [Botão Esquerdo] / [J] | [Q] / [K]")
+	lines.append("• Escudo: Segurar [E] / [F] / [C] / [Botão Meio]")
+	lines.append("• Arco: [Botão Direito]")
+	lines.append("• Catalisador: [R] (Conjuração)")
+	lbl_arms_desc.text = "\n".join(lines)
 
 
 func _on_arm_left_selected(idx: int) -> void:
 	if player == null or idx < 0 or idx >= _arm_keys.size():
 		return
 	var id: String = _arm_keys[idx]
+	if id == "shield" and player.is_shield_forbidden():
+		_sync_arms_selection()
+		return
 	player.arm_left = _catalog.get(id, null)
 	_update_arms_description()
 	if GameManager != null:
@@ -194,7 +282,27 @@ func _on_arm_right_selected(idx: int) -> void:
 	if player == null or idx < 0 or idx >= _arm_keys.size():
 		return
 	var id: String = _arm_keys[idx]
+	if id == "shield" and player.is_shield_forbidden():
+		_sync_arms_selection()
+		return
 	player.arm_right = _catalog.get(id, null)
+	_update_arms_description()
+	if GameManager != null:
+		GameManager.save_player_data(player)
+
+
+func _on_extra_arm_selected(extra_slot_idx: int, item_idx: int) -> void:
+	if player == null or extra_slot_idx < 0 or extra_slot_idx >= player.extra_arm_slots:
+		return
+	if item_idx < 0 or item_idx >= _arm_keys.size():
+		return
+	var id: String = _arm_keys[item_idx]
+	if id == "shield" and player.is_shield_forbidden():
+		_sync_arms_selection()
+		return
+	while player.extra_arms.size() <= extra_slot_idx:
+		player.extra_arms.append(_catalog.get("sword", null))
+	player.extra_arms[extra_slot_idx] = _catalog.get(id, null)
 	_update_arms_description()
 	if GameManager != null:
 		GameManager.save_player_data(player)
@@ -222,7 +330,7 @@ func _sync_mind_slots() -> void:
 	var voice_count: int = _count_equipped_voice_spells()
 	var run_count: int = player.run if "run" in player else 0
 	if lbl_curses_info != null:
-		lbl_curses_info.text = "Run (Mortes Tharagon): %d | Maldições: %d (Slots de Mente) | Voz: %d/%d" % [
+		lbl_curses_info.text = "Run (Mortes Tharagon): %d | Slots Mente: %d | Voz: %d/%d" % [
 			run_count,
 			player.curses,
 			voice_count,
@@ -238,6 +346,9 @@ func _sync_mind_slots() -> void:
 	# Garante que o array de magias tenha tamanho compatível com `curses`
 	while player.mind_spells.size() < player.curses:
 		player.mind_spells.append(null)
+
+	var voice_forbidden: bool = player.is_voice_magic_forbidden()
+	var symbol_forbidden: bool = player.is_symbol_magic_forbidden()
 
 	for i in range(player.curses):
 		var slot_box := HBoxContainer.new()
@@ -261,14 +372,19 @@ func _sync_mind_slots() -> void:
 			var sp: Upgrade = _catalog.get(s_key, null)
 			if sp != null:
 				var type_tag: String = "VOZ" if sp.spell_type == Upgrade.SpellType.VOICE else "SÍMBOLO [R]"
+				var is_blocked_by_curse: bool = (sp.spell_type == Upgrade.SpellType.VOICE and voice_forbidden) or (sp.spell_type == Upgrade.SpellType.CONJURATION and symbol_forbidden)
 				var label_txt: String = "%s (%s)" % [sp.name, type_tag]
+				if is_blocked_by_curse:
+					label_txt += " [Proibido]"
 				opt.add_item(label_txt)
 
-				# Limite de 3 magias de voz: desabilita novas magias de voz se já houver 3 em outros slots
-				if sp.spell_type == Upgrade.SpellType.VOICE and not current_is_voice and voice_count >= Pierro.MAX_VOICE_SPELLS:
+				# Desabilita se bloqueada por maldição ou se exceder limite de 3 magias de voz
+				if is_blocked_by_curse:
+					opt.set_item_disabled(item_idx, true)
+				elif sp.spell_type == Upgrade.SpellType.VOICE and not current_is_voice and voice_count >= Pierro.MAX_VOICE_SPELLS:
 					opt.set_item_disabled(item_idx, true)
 
-				if current_spell != null and current_spell.id == sp.id:
+				if current_spell != null and current_spell.id == sp.id and not is_blocked_by_curse:
 					selected_idx = item_idx
 				item_idx += 1
 
@@ -292,13 +408,20 @@ func _on_mind_spell_selected(slot_index: int, selected_index: int) -> void:
 		var key_idx: int = selected_index - 1
 		if key_idx >= 0 and key_idx < _spell_keys.size():
 			var chosen: Upgrade = _catalog.get(_spell_keys[key_idx], null)
-			if chosen != null and chosen.spell_type == Upgrade.SpellType.VOICE:
-				# Verifica limite de 3 Magias de Voz
-				var current_in_slot: Upgrade = player.mind_spells[slot_index]
-				var already_voice: bool = (current_in_slot != null and current_in_slot.spell_type == Upgrade.SpellType.VOICE)
-				if not already_voice and _count_equipped_voice_spells() >= Pierro.MAX_VOICE_SPELLS:
+			if chosen != null:
+				if chosen.spell_type == Upgrade.SpellType.VOICE and player.is_voice_magic_forbidden():
 					_sync_mind_slots()
 					return
+				if chosen.spell_type == Upgrade.SpellType.CONJURATION and player.is_symbol_magic_forbidden():
+					_sync_mind_slots()
+					return
+				if chosen.spell_type == Upgrade.SpellType.VOICE:
+					# Verifica limite de 3 Magias de Voz
+					var current_in_slot: Upgrade = player.mind_spells[slot_index]
+					var already_voice: bool = (current_in_slot != null and current_in_slot.spell_type == Upgrade.SpellType.VOICE)
+					if not already_voice and _count_equipped_voice_spells() >= Pierro.MAX_VOICE_SPELLS:
+						_sync_mind_slots()
+						return
 			player.mind_spells[slot_index] = chosen
 
 	_sync_mind_slots()
@@ -348,7 +471,7 @@ func _update_mind_description() -> void:
 
 
 # =============================================================================
-# SEÇÃO MELHORIAS (PASSIVAS E PONTOS)
+# SEÇÃO MELHORIAS DA CABANA (ACUMULATIVAS)
 # =============================================================================
 func _sync_perks() -> void:
 	if lbl_points_info != null and player != null:
@@ -365,33 +488,26 @@ func _sync_perks() -> void:
 		if perk == null:
 			continue
 
-		var is_active: bool = false
-		for act in player.active_perks:
-			if act != null and act.id == perk.id:
-				is_active = true
-				break
+		var stack_count: int = player.count_perk_id(perk.id)
 
 		var box := HBoxContainer.new()
 		box.add_theme_constant_override("separation", 8)
 
 		var lbl := Label.new()
-		lbl.text = "%s\n(Custo: %d ponto)" % [perk.name, perk.point_cost]
+		var stack_suffix: String = " [x%d]" % stack_count if stack_count > 0 else ""
+		lbl.text = "%s%s\n%s (Custo: %d pt)" % [perk.name, stack_suffix, perk.description, perk.point_cost]
 		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		lbl.add_theme_font_size_override("font_size", 13)
+		lbl.add_theme_font_size_override("font_size", 12)
 		box.add_child(lbl)
 
 		var btn := Button.new()
 		btn.custom_minimum_size = Vector2(95, 34)
-
-		if is_active:
-			btn.text = "Ativo ✓"
-			btn.disabled = true
-			btn.modulate = Color(0.4, 1.0, 0.5)
-		else:
-			btn.text = "Adquirir"
-			btn.disabled = (player.upgrade_points < perk.point_cost)
-			var cur_perk: Upgrade = perk
-			btn.pressed.connect(func(): _unlock_perk(cur_perk))
+		btn.text = "Adquirir (+1)" if stack_count > 0 else "Adquirir"
+		btn.disabled = (player.upgrade_points < perk.point_cost)
+		if stack_count > 0 and not btn.disabled:
+			btn.modulate = Color(0.65, 1.0, 0.7)
+		var cur_perk: Upgrade = perk
+		btn.pressed.connect(func(): _unlock_perk(cur_perk))
 
 		box.add_child(btn)
 		perks_container.add_child(box)
@@ -404,18 +520,10 @@ func _unlock_perk(perk: Upgrade) -> void:
 	player.upgrade_points -= perk.point_cost
 	player.active_perks.append(perk)
 
-	# Aplica o bônus permanente de status no protagonista
-	if perk.stat_type == "max_health":
-		player.set_max_health(player.max_health + int(perk.stat_value), true)
-	elif perk.stat_type == "speed":
-		player.set_move_speed(player.speed + perk.stat_value)
+	if player.has_method("recalculate_stats"):
+		player.recalculate_stats(false)
 
 	_refresh_ui()
 	if GameManager != null:
 		GameManager.save_player_data(player)
 
-
-func _on_add_test_point_pressed() -> void:
-	if player != null:
-		player.upgrade_points += 1
-		_refresh_ui()

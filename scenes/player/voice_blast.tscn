@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/player/voice_blast.gd" id="1_vblast"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_vb"]
-radius = 80.0
+radius = 240.0
 
 [node name="VoiceBlast" type="Area2D"]
 collision_layer = 0

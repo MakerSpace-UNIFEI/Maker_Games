@@ -38,7 +38,6 @@ directories/dtl_directory={
 "fourthcaytil": "res://resources/dialogues/timelines/caytil/fourthcaytil.dtl",
 "scndcaytil": "res://resources/dialogues/timelines/caytil/scndcaytil.dtl",
 "sylvia/firstsylvia": "res://resources/dialogues/timelines/sylvia/firstsylvia.dtl",
-"tharagon/firstdeath": "res://resources/dialogues/timelines/tharagon/firstdeath.dtl",
 "thirdcaytil": "res://resources/dialogues/timelines/caytil/thirdcaytil.dtl"
 }
 layout/style_directory={

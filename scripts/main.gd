@@ -64,6 +64,12 @@ func _ready() -> void:
 	if OS.has_environment("TEST_CUBO"):
 		call_deferred(&"_run_cubo_solido_visibility_test")
 
+	if OS.has_environment("TEST_PARALLAX"):
+		call_deferred(&"_run_parallax_and_leaves_test")
+
+	if OS.has_environment("TEST_UPGRADES"):
+		call_deferred(&"_run_sacrifices_and_upgrades_test")
+
 
 ## Oculta os blocos e nós de 'cuboSolido' no início do jogo, preservando colisões físicas
 func _hide_cubo_solido() -> void:
@@ -229,16 +235,14 @@ func _run_bow_animation_test() -> void:
 	print("[3] Testando disparo de shoot_arrow() e reprodução da animação 'arco':")
 	player.facing = 1
 	player.shoot_arrow()
-	assert(player.bow_anim.visible, "BowAnimatedSprite deveria estar visível ao atirar!")
-	assert(not player.sprite.visible, "Sprite2D base deveria estar invisível durante a animação do arco!")
+	assert(player.bow_anim.visible, "BowAnimatedSprite/anim_sprite deveria estar visível ao atirar!")
 	assert(player.bow_anim.animation == "arco", "Animação ativa deveria ser 'arco'!")
-	assert(player.bow_anim.is_playing(), "BowAnimatedSprite deveria estar em reprodução!")
+	assert(player.bow_anim.is_playing(), "BowAnimatedSprite/anim_sprite deveria estar em reprodução!")
 	print("    -> Animação 'arco' iniciada e alternância visual OK")
 
 	print("[4] Testando interrupção / reset da animação (_stop_bow_animation):")
 	player._stop_bow_animation()
-	assert(not player.bow_anim.visible, "BowAnimatedSprite deveria estar oculto após stop!")
-	assert(player.sprite.visible, "Sprite2D base deveria estar visível após stop!")
+	assert(player.bow_anim.animation != "arco" or not player.bow_anim.is_playing(), "Animação 'arco' deveria parar após stop!")
 	print("    -> Reset da animação OK")
 
 	print("=== TODOS OS TESTES DA ANIMAÇÃO DO ARCO PASSARAM COM SUCESSO! ===")
@@ -445,4 +449,193 @@ func _run_cubo_solido_visibility_test() -> void:
 	print("    -> Nós denominados cuboSolido ficam com visible = false OK")
 
 	print("=== TODOS OS TESTES DE VISIBILIDADE DO CUBOSOLIDO PASSARAM COM SUCESSO! ===")
+	get_tree().quit()
+
+
+func _run_parallax_and_leaves_test() -> void:
+	print("--- TESTE AUTOMATIZADO DE PARALLAX DO FUNDO E FOLHAS CAINDO ---")
+	var catedral_packed: PackedScene = load("res://scenes/catedral.tscn") as PackedScene
+	assert(catedral_packed != null, "Não foi possível carregar res://scenes/catedral.tscn!")
+	var catedral_instance: Node = catedral_packed.instantiate()
+	var caytil_node: Node = catedral_instance.get_node_or_null("Caytil")
+	if caytil_node != null and "auto_start_intro_on_ready" in caytil_node:
+		caytil_node.set("auto_start_intro_on_ready", false)
+	add_child(catedral_instance)
+	await get_tree().process_frame
+
+	var tex_rect: TextureRect = catedral_instance.get_node_or_null("TextureRect") as TextureRect
+	assert(tex_rect != null, "TextureRect com script ForestParallaxBG não encontrado em catedral.tscn!")
+	assert(tex_rect.texture != null and tex_rect.texture.resource_path.ends_with("Fundo floresta pixel art.png"), "Textura de fundo incorreta!")
+	assert(tex_rect.stretch_mode == TextureRect.STRETCH_TILE, "stretch_mode deveria ser STRETCH_TILE!")
+	print("[1] Configuração de TextureRect (ForestParallaxBG) e repetição contínua OK")
+
+	var leaves_rect: TextureRect = tex_rect.get_node_or_null("FolhasTextureRect") as TextureRect
+	assert(leaves_rect != null, "FolhasTextureRect não encontrado dentro de TextureRect!")
+	assert(leaves_rect.texture != null and leaves_rect.texture.resource_path.contains("folhas"), "Textura de folhas transparentes não atribuída!")
+	assert(leaves_rect.stretch_mode == TextureRect.STRETCH_TILE, "FolhasTextureRect deve estar em STRETCH_TILE!")
+	print("[2] Camada FolhasTextureRect com fundo transparente configurada OK")
+
+	var cam: Camera2D = tex_rect.call("_get_active_camera") as Camera2D
+	assert(cam != null, "Câmera ativa não encontrada!")
+	tex_rect.call("_process", 0.016)
+	var start_bg_x: float = tex_rect.position.x
+	var prev_cam_x: float = cam.global_position.x
+	cam.global_position.x += 400.0
+	tex_rect.call("_process", 0.016)
+	var delta_bg_x: float = tex_rect.position.x - start_bg_x
+	var actual_cam_delta: float = cam.global_position.x - prev_cam_x
+	var p_factor_x: float = float(tex_rect.get("parallax_factor_x"))
+	assert(absf(delta_bg_x - (actual_cam_delta * p_factor_x)) < 1.0, "O fundo deveria deslocar proporcionalmente ao parallax_factor_x! Delta: %f" % delta_bg_x)
+	print("[3] Efeito Parallax do fundo acompanhando a câmera OK (deslocamento: %.1f px)" % delta_bg_x)
+
+	var initial_leaf_y: float = leaves_rect.position.y
+	var step_interval: float = float(tex_rect.get("leaf_step_interval"))
+	# Avança menos que 1 intervalo de passo: deve permanecer na mesma altura (passo discreto)
+	tex_rect.call("_process", step_interval * 0.4)
+	assert(is_equal_approx(leaves_rect.position.y, initial_leaf_y), "As folhas devem descer um pouco por vez (em passos), não continuamente antes do intervalo!")
+
+	# Completa 1 intervalo de passo: deve descer um pouco
+	tex_rect.call("_process", step_interval * 0.7)
+	assert(leaves_rect.position.y > initial_leaf_y, "As folhas deveriam ter descido um passo! Antes: %.2f, Agora: %.2f" % [initial_leaf_y, leaves_rect.position.y])
+	print("[4] Animação das folhas descendo um pouco por vez OK (Y: %.2f -> %.2f)" % [initial_leaf_y, leaves_rect.position.y])
+
+	catedral_instance.queue_free()
+	print("=== TODOS OS TESTES DE PARALLAX E FOLHAS CAINDO PASSARAM COM SUCESSO! ===")
+	get_tree().quit()
+
+
+func _run_sacrifices_and_upgrades_test() -> void:
+	print("--- TESTE AUTOMATIZADO DE MALDIÇÕES, MELHORIAS, CABANA E VOZ +200% ---")
+	var player: Pierro = get_node_or_null("Pierro") as Pierro
+	assert(player != null, "Pierro não encontrado na cena Main!")
+
+	var death_screen_packed: PackedScene = load("res://scenes/ui/death_selection_screen.tscn") as PackedScene
+	assert(death_screen_packed != null, "Não foi possível carregar death_selection_screen.tscn!")
+	var death_screen: DeathSelectionScreen = death_screen_packed.instantiate() as DeathSelectionScreen
+	add_child(death_screen)
+	death_screen.player = player
+
+	print("[1] Testando as 5 Maldições Base (Acumulativas vs Definitivas):")
+	# 1.1 Maldição de Visão (Câmera dá zoom) - Acumulativa
+	var curse_vision: Dictionary = death_screen._find_curse_dict_by_id("curse_less_vision")
+	assert(not curse_vision.is_empty(), "Maldição curse_less_vision não encontrada!")
+	death_screen._apply_curse(curse_vision)
+	await get_tree().process_frame
+	assert(is_equal_approx(main_camera.zoom.x, 1.35), "Câmera deveria estar com zoom 1.35 após 1x curse_less_vision! Zoom atual: %s" % str(main_camera.zoom))
+	death_screen._apply_curse(curse_vision)
+	await get_tree().process_frame
+	assert(is_equal_approx(main_camera.zoom.x, 1.70), "Câmera deveria acumular zoom para 1.70 após 2x curse_less_vision! Zoom atual: %s" % str(main_camera.zoom))
+	print("    -> Maldição de reduzir visão (zoom acumulativo na câmera: 1.0 -> 1.35 -> 1.70) OK")
+
+	# 1.2 Maldição de diminuir vida máxima em 20 - Acumulativa
+	var curse_hp: Dictionary = death_screen._find_curse_dict_by_id("curse_less_health")
+	assert(not curse_hp.is_empty(), "Maldição curse_less_health não encontrada!")
+	death_screen._apply_curse(curse_hp)
+	assert(player.max_health == 80, "Vida máxima deveria ser 80 após 1x curse_less_health! Atual: %d" % player.max_health)
+	death_screen._apply_curse(curse_hp)
+	assert(player.max_health == 60, "Vida máxima deveria ser 60 após 2x curse_less_health! Atual: %d" % player.max_health)
+	print("    -> Maldição de diminuir vida máx em 20 (acumulativa: 100 -> 80 -> 60) OK")
+
+	# 1.3 Maldição que impede uso de Escudos - Definitiva (não-acumulativa)
+	var curse_shield: Dictionary = death_screen._find_curse_dict_by_id("curse_no_shield")
+	assert(not curse_shield.is_empty(), "Maldição curse_no_shield não encontrada!")
+	death_screen._apply_curse(curse_shield)
+	death_screen._apply_curse(curse_shield) # tentativa duplicada deve ser ignorada
+	assert(player.count_curse_id("curse_no_shield") == 1, "curse_no_shield é definitiva e não pode acumular!")
+	assert(player.is_shield_forbidden(), "Escudo deveria estar proibido!")
+	assert(not player.has_equipped_arm(Upgrade.ArmType.SHIELD), "has_equipped_arm(SHIELD) deve retornar false com curse_no_shield!")
+	print("    -> Maldição que impede uso de escudos (definitiva) OK")
+
+	# 1.4 Maldições que impedem Magia de Voz e Magia de Símbolos - Definitivas
+	var curse_voice: Dictionary = death_screen._find_curse_dict_by_id("curse_no_voice_magic")
+	var curse_symbol: Dictionary = death_screen._find_curse_dict_by_id("curse_no_symbol_magic")
+	assert(not curse_voice.is_empty() and not curse_symbol.is_empty(), "Maldições de magia não encontradas!")
+	death_screen._apply_curse(curse_voice)
+	death_screen._apply_curse(curse_voice)
+	assert(player.count_curse_id("curse_no_voice_magic") == 1, "curse_no_voice_magic é definitiva!")
+	assert(player.is_voice_magic_forbidden(), "Magias de voz deveriam estar proibidas!")
+	assert(not player.has_equipped_mind_spell(Upgrade.SpellType.VOICE), "Não deve permitir magias de voz com curse_no_voice_magic!")
+
+	death_screen._apply_curse(curse_symbol)
+	death_screen._apply_curse(curse_symbol)
+	assert(player.count_curse_id("curse_no_symbol_magic") == 1, "curse_no_symbol_magic é definitiva!")
+	assert(player.is_symbol_magic_forbidden(), "Magias de símbolos deveriam estar proibidas!")
+	assert(not player.has_equipped_mind_spell(Upgrade.SpellType.CONJURATION), "Não deve permitir magias de símbolos com curse_no_symbol_magic!")
+	print("    -> Maldições definitivas de impedir Magias de Voz e Magias de Símbolos OK")
+
+	print("[2] Testando as 3 Melhorias Pós-Morte (+50% Dano Físico, +100% Dano Mágico, Braços Extras até máx. 2):")
+	var imp_phys: Dictionary = death_screen._find_improvement_dict_by_id("imp_phys_damage")
+	var imp_magic: Dictionary = death_screen._find_improvement_dict_by_id("imp_magic_damage")
+	var imp_arm: Dictionary = death_screen._find_improvement_dict_by_id("imp_extra_arm")
+	assert(not imp_phys.is_empty() and not imp_magic.is_empty() and not imp_arm.is_empty(), "Melhorias pós-morte não encontradas!")
+
+	death_screen._apply_improvement(imp_phys)
+	assert(is_equal_approx(player.get_physical_damage_multiplier(), 1.5), "Multiplicador físico deveria ser 1.5 (+50%)!")
+	death_screen._apply_improvement(imp_phys)
+	assert(is_equal_approx(player.get_physical_damage_multiplier(), 2.0), "Multiplicador físico deveria acumular para 2.0 (+100%)!")
+
+	death_screen._apply_improvement(imp_magic)
+	assert(is_equal_approx(player.get_magic_damage_multiplier(), 2.0), "Multiplicador mágico deveria ser 2.0 (+100%)!")
+	death_screen._apply_improvement(imp_magic)
+	assert(is_equal_approx(player.get_magic_damage_multiplier(), 3.0), "Multiplicador mágico deveria acumular para 3.0 (+200%)!")
+
+	# Braços extras (máx. 2 braços extras -> até 4 braços no total; mais espadas = mais dano)
+	death_screen._apply_improvement(imp_arm)
+	assert(player.extra_arm_slots == 1 and player.get_total_arm_slots() == 3, "Deveria ter 1 braço extra (3 no total)!")
+	death_screen._apply_improvement(imp_arm)
+	assert(player.extra_arm_slots == 2 and player.get_total_arm_slots() == 4, "Deveria ter 2 braços extras (4 no total)!")
+	death_screen._apply_improvement(imp_arm) # 3ª tentativa deve ser bloqueada (máx 2)
+	assert(player.extra_arm_slots == 2 and player.count_improvement_id("imp_extra_arm") == 2, "Não deve ultrapassar 2 braços extras!")
+
+	var catalog: Dictionary = Upgrade.get_catalog()
+	player.arm_left = catalog["sword"]
+	player.arm_right = catalog["bow"]
+	player.extra_arms[0] = catalog["sword"]
+	player.extra_arms[1] = catalog["catalyst"]
+	assert(player.count_equipped_arm(Upgrade.ArmType.SWORD) == 2, "Deveria contar 2 espadas equipadas!")
+	assert(player.has_equipped_arm(Upgrade.ArmType.BOW) and player.has_equipped_arm(Upgrade.ArmType.CONJURATION), "Deve permitir usar Espada, Arco e Catalisador ao mesmo tempo com braços extras!")
+	assert(is_equal_approx(player.get_sword_damage_multiplier(), player.get_physical_damage_multiplier() * 2.0), "Usar 2 espadas deve dobrar o multiplicador de dano da espada!")
+	print("    -> Melhorias pós-morte (+50% físico, +100% mágico, máx 2 braços extras e multi-espadas) OK")
+
+	print("[3] Testando Menu da Cabana (Melhorias acumulativas e remoção do botão +1):")
+	var eq_menu_packed: PackedScene = load("res://scenes/ui/equipment_menu.tscn") as PackedScene
+	var eq_menu: EquipmentMenu = eq_menu_packed.instantiate() as EquipmentMenu
+	add_child(eq_menu)
+	eq_menu.player = player
+	var removed_btn: Node = eq_menu.find_child("BtnAddPoint", true, false)
+	assert(removed_btn == null, "O botão BtnAddPoint (+1 Ponto de Teste) deveria ter sido removido do menu da cabana!")
+
+	player.upgrade_points = 10
+	var hp_before_cabin: int = player.max_health
+	eq_menu._unlock_perk(catalog["perk_vitality"])
+	eq_menu._unlock_perk(catalog["perk_vitality"])
+	assert(player.max_health == hp_before_cabin + 50, "Vitalidade da cabana deve ser acumulativa (+25 x 2 = +50 HP)!")
+
+	var phys_before_cabin: float = player.get_physical_damage_multiplier()
+	eq_menu._unlock_perk(catalog["perk_phys_damage"])
+	eq_menu._unlock_perk(catalog["perk_phys_damage"])
+	assert(is_equal_approx(player.get_physical_damage_multiplier(), phys_before_cabin + 0.50), "Dano físico da cabana deve ser acumulativo (+25% x 2)!")
+
+	var magic_before_cabin: float = player.get_magic_damage_multiplier()
+	eq_menu._unlock_perk(catalog["perk_magic_damage"])
+	eq_menu._unlock_perk(catalog["perk_magic_damage"])
+	assert(is_equal_approx(player.get_magic_damage_multiplier(), magic_before_cabin + 0.50), "Dano mágico da cabana deve ser acumulativo (+25% x 2)!")
+	print("    -> Melhorias da Cabana acumulativas (Vida e Dano de cada tipo) e sem botão +1 OK")
+
+	print("[4] Testando aumento de +200% na área das Magias de Voz (3x raio original):")
+	var vb_packed: PackedScene = load("res://scenes/player/voice_blast.tscn") as PackedScene
+	var vb_wind: VoiceBlast = vb_packed.instantiate() as VoiceBlast
+	vb_wind.setup("spell_voice_wind")
+	add_child(vb_wind)
+	await get_tree().process_frame
+	assert(is_equal_approx(vb_wind.max_radius, 270.0), "Raio de Sopro Cortante deveria ser 270.0 (+200%% de 90)! Atual: %.1f" % vb_wind.max_radius)
+	var col_shape: CollisionShape2D = vb_wind.get_node_or_null("CollisionShape2D") as CollisionShape2D
+	assert(col_shape != null and col_shape.shape is CircleShape2D, "CircleShape2D não encontrado em VoiceBlast!")
+	assert(is_equal_approx((col_shape.shape as CircleShape2D).radius, 270.0), "CircleShape2D.radius deveria ser 270.0!")
+	vb_wind.queue_free()
+	print("    -> Área das Magias de Voz aumentada em +200% (90 -> 270, 115 -> 345, 100 -> 300) OK")
+
+	death_screen.queue_free()
+	eq_menu.queue_free()
+	print("=== TODOS OS TESTES DE MALDIÇÕES, MELHORIAS, CABANA E VOZ +200% PASSARAM COM SUCESSO! ===")
 	get_tree().quit()

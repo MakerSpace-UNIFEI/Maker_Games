@@ -51,6 +51,8 @@ var pending_intro_timeline: String = ""
 var saved_run: int = 0
 var saved_arm_left: Upgrade = null
 var saved_arm_right: Upgrade = null
+var saved_extra_arm_slots: int = 0
+var saved_extra_arms: Array[Upgrade] = []
 var saved_mind_spells: Array[Upgrade] = []
 var saved_active_perks: Array[Upgrade] = []
 ## Maldições ativas (determina slots de Mente; padrão 2).
@@ -70,6 +72,10 @@ func save_player_data(player: Node) -> void:
 		saved_arm_left = player.arm_left
 	if "arm_right" in player:
 		saved_arm_right = player.arm_right
+	if "extra_arm_slots" in player:
+		saved_extra_arm_slots = player.extra_arm_slots
+	if "extra_arms" in player:
+		saved_extra_arms = player.extra_arms.duplicate()
 	if "mind_spells" in player:
 		saved_mind_spells = player.mind_spells.duplicate()
 	if "active_perks" in player:
@@ -94,6 +100,10 @@ func load_player_data(player: Node) -> void:
 		player.arm_left = saved_arm_left
 	if "arm_right" in player:
 		player.arm_right = saved_arm_right
+	if "extra_arm_slots" in player:
+		player.extra_arm_slots = saved_extra_arm_slots
+	if "extra_arms" in player:
+		player.extra_arms = saved_extra_arms.duplicate()
 	if "mind_spells" in player:
 		player.mind_spells = saved_mind_spells.duplicate()
 	if "active_perks" in player:
@@ -106,6 +116,8 @@ func load_player_data(player: Node) -> void:
 		player.acquired_improvements = saved_acquired_improvements.duplicate()
 	if "upgrade_points" in player:
 		player.upgrade_points = saved_upgrade_points
+	if player.has_method("recalculate_stats"):
+		player.recalculate_stats(true)
 
 
 ## Reseta completamente todos os dados salvos da run para começar do zero
@@ -113,6 +125,8 @@ func reset_run_data() -> void:
 	saved_run = 0
 	saved_arm_left = null
 	saved_arm_right = null
+	saved_extra_arm_slots = 0
+	saved_extra_arms.clear()
 	saved_mind_spells.clear()
 	saved_active_perks.clear()
 	saved_curses = 2

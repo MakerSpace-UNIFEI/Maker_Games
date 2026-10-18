@@ -23,7 +23,8 @@ enum ArmType {
 	SWORD,          ## Espada (Ataque fraco Q, Ataque forte W)
 	SHIELD,         ## Escudo (Cubo roxo, Defesa e Parry no E)
 	BOW,            ## Arco (Ataque à distância no A)
-	CONJURATION     ## Catalisador de magias de conjuração
+	CONJURATION,    ## Catalisador de magias de conjuração
+	CATALYST = 4    ## Alias para CONJURATION (Catalisador)
 }
 
 enum SpellType {
@@ -174,11 +175,11 @@ static func get_catalog() -> Dictionary:
 			["DOWN", "UP", "LEFT", "RIGHT"]
 		),
 
-		# MELHORIAS (Passivas por Pontos de Melhoria)
+		# MELHORIAS DA CABANA (Passivas Acumulativas por Pontos de Melhoria)
 		"perk_vitality": create(
 			"perk_vitality",
 			"Vitalidade Aumentada",
-			"Aumenta a Vida Máxima do protagonista em +25 pontos.",
+			"Aumenta a Vida Máxima em +25 pontos (Acumulativo).",
 			Category.PERK,
 			ArmType.NONE,
 			SpellType.NONE,
@@ -188,10 +189,36 @@ static func get_catalog() -> Dictionary:
 			"max_health",
 			25.0
 		),
+		"perk_phys_damage": create(
+			"perk_phys_damage",
+			"Maestria Física",
+			"Aumenta o Dano Físico (Espada e Arco) em +25% (Acumulativo).",
+			Category.PERK,
+			ArmType.NONE,
+			SpellType.NONE,
+			0.0,
+			[],
+			1,
+			"physical_damage",
+			0.25
+		),
+		"perk_magic_damage": create(
+			"perk_magic_damage",
+			"Sintonia Mística",
+			"Aumenta o Dano Mágico (Voz e Símbolos) em +25% (Acumulativo).",
+			Category.PERK,
+			ArmType.NONE,
+			SpellType.NONE,
+			0.0,
+			[],
+			1,
+			"magic_damage",
+			0.25
+		),
 		"perk_swiftness": create(
 			"perk_swiftness",
 			"Passo Veloz",
-			"Aumenta a Velocidade de corrida do protagonista em +60 px/s.",
+			"Aumenta a Velocidade de corrida em +40 px/s (Acumulativo).",
 			Category.PERK,
 			ArmType.NONE,
 			SpellType.NONE,
@@ -199,7 +226,7 @@ static func get_catalog() -> Dictionary:
 			[],
 			1,
 			"speed",
-			60.0
+			40.0
 		)
 	}
 	return catalog

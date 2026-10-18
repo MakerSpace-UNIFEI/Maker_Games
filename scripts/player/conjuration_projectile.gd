@@ -12,6 +12,7 @@ extends Area2D
 @export var lifetime: float = 3.0
 
 var spell_id: String = "spell_conjure_fire"
+var damage_multiplier: float = 1.0
 var direction: Vector2 = Vector2.RIGHT
 var owner_body: Node = null
 var _time_alive: float = 0.0
@@ -25,6 +26,8 @@ func _ready() -> void:
 	elif spell_id == "spell_conjure_gravity":
 		speed = 550.0
 		damage = 35
+
+	damage = maxi(1, int(round(float(damage) * damage_multiplier)))
 
 	monitoring = true
 	body_entered.connect(_on_body_entered)

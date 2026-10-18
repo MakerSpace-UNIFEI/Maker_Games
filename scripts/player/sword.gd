@@ -19,6 +19,7 @@ extends Node2D
 
 var attacking := false
 var already_hit: Array = []
+var damage_multiplier: float = 1.0
 var _current_damage: int = 10
 var _base_scale: Vector2 = Vector2.ONE
 
@@ -33,24 +34,31 @@ func _ready() -> void:
 		_base_scale = sprite.scale
 
 
+func _get_effective_multiplier() -> float:
+	var p: Node = get_parent()
+	if p != null and p.has_method("get_sword_damage_multiplier"):
+		return float(p.get_sword_damage_multiplier())
+	return damage_multiplier
+
+
 ## Ataque padrão (mantém compatibilidade)
 func attack(facing: int, attack_speed := 1.0) -> void:
 	attack_weak(facing, attack_speed)
 
 
-## Ataque Fraco [LMB / J]: Rápido, dano padrão (10)
+## Ataque Fraco [LMB / J]: Rápido, dano padrão (10) escalado por dano físico e nº de espadas equipadas
 func attack_weak(facing: int, attack_speed := 1.0) -> void:
 	if attacking:
 		return
-	_current_damage = damage
+	_current_damage = maxi(1, int(round(float(damage) * _get_effective_multiplier())))
 	_perform_swing(facing, 0.30 / maxf(0.1, attack_speed), -50.0, 130.0, 1.0)
 
 
-## Ataque Forte [Q / K]: Mais lento, dano aumentado (25)
+## Ataque Forte [Q / K]: Mais lento, dano aumentado (25) escalado por dano físico e nº de espadas equipadas
 func attack_heavy(facing: int, attack_speed := 1.0) -> void:
 	if attacking:
 		return
-	_current_damage = heavy_damage
+	_current_damage = maxi(1, int(round(float(heavy_damage) * _get_effective_multiplier())))
 	_perform_swing(facing, 0.60 / maxf(0.1, attack_speed), -75.0, 155.0, 1.25)
 
 
