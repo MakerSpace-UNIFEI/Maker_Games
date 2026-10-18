@@ -4,15 +4,16 @@
 ## RESPONSABILIDADE:
 ## - Controla a IA completa, física, movimentação e ataques do chefe Tharagon.
 ## - Suporta vida máxima de 1000 HP com hit-flash, barra de chefe monumental e vitória.
+## - Dano ao encostar desativado: o jogador só toma dano quando atacado ativamente.
 ## - Modos de Comportamento:
 ##     * DORMANT: Aguarda a chegada de Pierro à arena da catedral.
 ##     * CHASE: Persegue Pierro pelo chão da arena com gravidade e orientação visual.
 ##     * ATTACK_SWORD: Surge uma espada espectral gigante que avança e executa um
-##       golpe cortante em frente com checagem garantida de dano.
-##     * ATTACK_TELEPORT_DASH: Teleporta para perto do jogador (no alcance de ataque)
-##       5 vezes seguidas e executa um dash veloz diretamente contra Pierro.
+##       golpe cortante em frente.
+##     * ATTACK_TELEPORT_DASH: Teleporta para frente ou para trás do personagem principal
+##       e desfere um dash longo e veloz atravessando o jogador.
 ##     * ATTACK_LIGHTNING: Magia que invoca um raio vertical de cima para baixo na
-##       coordenada X de Pierro (com telégrafo e dano garantido caso não desvie).
+##       coordenada X de Pierro (com telégrafo e dano caso não desvie).
 ## ============================================================================
 class_name Tharagon
 extends CharacterBody2D
@@ -53,8 +54,8 @@ enum State {
 			if current_health <= 0 and not _is_dead:
 				_die()
 
-## Dano de colisão direta com o corpo do chefe.
-@export var contact_damage: int = 20
+## Dano ao apenas encostar no cubo do chefe (removido a pedido do usuário).
+@export var contact_damage: int = 0
 
 # =============================================================================
 # MOVIMENTAÇÃO E PARÂMETROS DE COMBATE
@@ -66,10 +67,13 @@ enum State {
 ## Dano do golpe cortante da espada espectral.
 @export var sword_damage: int = 25
 
-## Velocidade do dash durante o ataque de 5 telepartes.
-@export var dash_speed: float = 950.0
+## Quantidade de telepartes e dashes longos no ataque de dash.
+@export var teleport_dash_count: int = 3
 
-## Dano do impacto do dash no jogador.
+## Velocidade do dash longo.
+@export var dash_speed: float = 1100.0
+
+## Dano do impacto do dash longo no jogador.
 @export var dash_damage: int = 25
 
 ## Dano do impacto do raio mágico vertical.
@@ -123,8 +127,8 @@ func _ready() -> void:
 		contact_area.body_entered.connect(_on_contact_area_body_entered)
 
 	if sword_hitbox != null:
-		sword_hitbox.monitoring = true
-		sword_hitbox.monitorable = true
+		sword_hitbox.monitoring = false
+		sword_hitbox.monitorable = false
 		sword_hitbox.body_entered.connect(_on_sword_hit_body)
 
 	if boss_sword != null:
@@ -222,11 +226,6 @@ func _process_chase(delta: float) -> void:
 		sprite.rotation = sin(_walk_time * 7.0) * 0.035
 
 	move_and_slide()
-
-	# Dano de contato contínuo se colidir caminhando
-	if contact_area != null:
-		for b in contact_area.get_overlapping_bodies():
-			_on_contact_area_body_entered(b)
 
 	# Ataque imediato caso esteja bem próximo em corpo a corpo
 	var dist_x: float = absf(player.global_position.x - global_position.x)
@@ -379,7 +378,7 @@ func _execute_sword_attack() -> void:
 
 
 func _on_sword_hit_body(body: Node) -> void:
-	if _is_dead or body == self or body.is_in_group("boss") or body in _sword_hit_bodies:
+	if current_state != State.ATTACK_SWORD or _is_dead or body == self or body.is_in_group("boss") or body in _sword_hit_bodies:
 		return
 
 	_sword_hit_bodies.append(body)
@@ -393,7 +392,7 @@ func _on_sword_hit_body(body: Node) -> void:
 
 
 # =============================================================================
-# ATAQUE 2: TELEPORTE NO ALCANCE DO JOGADOR (5 VEZES) + DASH DIRETO EM PIERRO
+# ATAQUE 2: TELEPORTE (FRENTE / ATRÁS DO JOGADOR) + DASH LONGO
 # =============================================================================
 func _execute_teleport_dash_attack() -> void:
 	current_state = State.ATTACK_TELEPORT_DASH
@@ -401,10 +400,9 @@ func _execute_teleport_dash_attack() -> void:
 	if sprite != null:
 		sprite.rotation = 0.0
 
-	const TOTAL_DASHES: int = 5
 	var last_side: float = -1.0
 
-	for dash_i in range(TOTAL_DASHES):
+	for dash_i in range(teleport_dash_count):
 		if _is_dead or player == null or not is_instance_valid(player):
 			break
 
@@ -416,22 +414,28 @@ func _execute_teleport_dash_attack() -> void:
 		if _is_dead:
 			break
 
-		# 2. Escolha de posição de teleporte estritamente NO ALCANCE DO JOGADOR (~260-310px)
+		# 2. Escolha de posição: FRENTE ou ATRÁS do personagem principal
+		# Alterna os lados ou define com base na orientação de Pierro
 		var side: float = -last_side
 		last_side = side
 
-		var offset_x: float = side * randf_range(250.0, 310.0)
-		var offset_y: float = -160.0 if (dash_i % 2 == 1) else -10.0
-		var target_spot: Vector2 = player.global_position + Vector2(offset_x, offset_y)
+		# Distância para preparar o dash longo (~320 a 400 pixels)
+		var dist: float = randf_range(320.0, 400.0)
+		var target_x: float = player.global_position.x + (side * dist)
 
-		# Restringe para permanecer dentro dos limites visíveis da arena
-		target_spot.x = clampf(target_spot.x, arena_activation_x + 60.0, 1750.0)
-		target_spot.y = clampf(target_spot.y, 650.0, 1120.0)
+		# Se a posição calculada estiver fora dos limites da arena, inverte o lado
+		if target_x < arena_activation_x + 80.0:
+			target_x = player.global_position.x + dist
+		elif target_x > 1720.0:
+			target_x = player.global_position.x - dist
 
-		global_position = target_spot
+		target_x = clampf(target_x, arena_activation_x + 80.0, 1720.0)
+		var target_y: float = player.global_position.y
+
+		global_position = Vector2(target_x, target_y)
 		velocity = Vector2.ZERO
 
-		# 3. Reaparece no ponto próximo ao jogador
+		# 3. Reaparece na posição (em frente ou atrás de Pierro)
 		var tw_in := create_tween()
 		if sprite != null:
 			tw_in.tween_property(sprite, "modulate:a", 1.0, 0.10).set_trans(Tween.TRANS_QUAD)
@@ -448,16 +452,16 @@ func _execute_teleport_dash_attack() -> void:
 				sword_pivot.scale.x = facing
 				sword_pivot.position = Vector2(facing * 50.0, -10.0)
 
-		# 4. Telégrafo: brilho rubro intenso anunciando o bote iminente
+		# 4. Telégrafo: brilho rubro intenso anunciando o bote longo iminente
 		var tw_telegraph := create_tween()
 		if sprite != null:
-			sprite.modulate = Color(3.0, 0.25, 0.25, 1.0)
-			tw_telegraph.tween_property(sprite, "modulate", Color.WHITE, 0.20)
+			sprite.modulate = Color(3.5, 0.25, 0.25, 1.0)
+			tw_telegraph.tween_property(sprite, "modulate", Color.WHITE, 0.22)
 		await tw_telegraph.finished
 		if _is_dead or player == null or not is_instance_valid(player):
 			break
 
-		# 5. Executa o Dash em alta velocidade na direção de Pierro
+		# 5. Executa o Dash Longo em alta velocidade na direção de Pierro
 		var dash_dir: Vector2 = (player.global_position - global_position).normalized()
 		if dash_dir.length_squared() < 0.01:
 			dash_dir = Vector2(facing, 0.0)
@@ -465,7 +469,8 @@ func _execute_teleport_dash_attack() -> void:
 		_dash_hit_bodies.clear()
 		_is_dashing = true
 
-		var dash_duration: float = 0.40 # 950 * 0.40 = 380px de percurso, alcançando e ultrapassando Pierro
+		# Dash longo: velocidade 1100 px/s por 0.55s = ~600px de percurso, cruzando Pierro e indo além
+		var dash_duration: float = 0.55
 		var ghost_timer: float = 0.0
 
 		while dash_duration > 0.0 and not _is_dead:
@@ -475,11 +480,11 @@ func _execute_teleport_dash_attack() -> void:
 
 			# Efeito de rastro fantasma carmesim
 			ghost_timer += frame_delta
-			if ghost_timer >= 0.04:
+			if ghost_timer >= 0.035:
 				ghost_timer = 0.0
 				_spawn_ghost_afterimage()
 
-			# 1. Checagem direta de distância para o jogador
+			# 1. Checagem direta de contato/impacto com Pierro
 			if player != null and is_instance_valid(player) and player not in _dash_hit_bodies:
 				if global_position.distance_to(player.global_position) <= 150.0:
 					_on_dash_hit_body(player)
@@ -499,9 +504,9 @@ func _execute_teleport_dash_attack() -> void:
 		velocity = Vector2.ZERO
 
 		# Pausa tática entre cada repetição
-		await get_tree().create_timer(0.15).timeout
+		await get_tree().create_timer(0.20).timeout
 
-	# Recuperação após os 5 dashes
+	# Recuperação pós-dash longo
 	velocity = Vector2.ZERO
 	await get_tree().create_timer(0.35).timeout
 	if not _is_dead:
@@ -624,16 +629,12 @@ func _trigger_hit_flash() -> void:
 	_hit_flash_tween.tween_property(sprite, "modulate", Color.WHITE, 0.15)
 
 
+## Chamado quando um corpo toca a contact_area.
+## Sem dano passivo ao apenas encostar no cubo: dano somente durante o dash ativo!
 func _on_contact_area_body_entered(body: Node) -> void:
-	if _is_dead or body == self or body.is_in_group("boss"):
+	if not _is_dashing or _is_dead or body == self or body.is_in_group("boss"):
 		return
-
-	if body.has_method("take_damage"):
-		var callable: Callable = body.take_damage
-		if callable.get_argument_count() >= 2:
-			body.take_damage(contact_damage, global_position)
-		else:
-			body.take_damage(contact_damage)
+	_on_dash_hit_body(body)
 
 
 func _on_any_entity_died(entity: Node) -> void:

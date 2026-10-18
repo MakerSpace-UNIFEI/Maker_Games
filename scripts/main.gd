@@ -255,7 +255,19 @@ func _run_boss_behavior_test() -> void:
 	assert(boss.velocity.x < 0.0, "Tharagon deveria estar se movendo horizontalmente em direção ao jogador!")
 	print("    -> Detecção de jogador, orientação e perseguição (CHASE) OK")
 
-	print("[3] Testando Ataque 1 (Espada Espectral e Dano):")
+	print("[3] Testando que encostar no cubo de Tharagon NÃO causa dano passivo:")
+	player.current_health = 100
+	player._invulnerability_timer = 0.0
+	boss._attack_timer = 99.0
+	boss.global_position = Vector2(300.0, 1000.0)
+	player.global_position = Vector2(300.0, 1000.0)
+	boss._on_contact_area_body_entered(player)
+	for _f in range(4):
+		await get_tree().physics_frame
+	assert(player.current_health == 100, "Encostar no cubo de Tharagon NÃO deve causar dano!")
+	print("    -> Encostar no cubo de Tharagon não causa dano passivo OK")
+
+	print("[4] Testando Ataque 1 (Espada Espectral e Dano):")
 	player.current_health = 100
 	player._invulnerability_timer = 0.0
 	boss.global_position = Vector2(300.0, 1000.0)
@@ -271,7 +283,7 @@ func _run_boss_behavior_test() -> void:
 	assert(took_sword_dmg, "Pierro deveria receber dano da espada espectral de Tharagon!")
 	print("    -> Espada espectral causou dano em Pierro OK (Vida: %d)" % player.current_health)
 
-	print("[4] Testando Ataque 3 (Magia de Raio Vertical e Dano):")
+	print("[5] Testando Ataque 3 (Magia de Raio Vertical e Dano):")
 	player.current_health = 100
 	player._invulnerability_timer = 0.0
 	boss._execute_lightning_attack()
@@ -284,7 +296,7 @@ func _run_boss_behavior_test() -> void:
 	assert(took_lightning_dmg, "Pierro deveria receber dano do raio vertical na coluna!")
 	print("    -> Raio vertical causou dano em Pierro OK (Vida: %d)" % player.current_health)
 
-	print("[5] Testando Ataque 2 (Teleporte no Alcance + Dash com Dano):")
+	print("[6] Testando Ataque 2 (Teleporte Frente/Atrás + Dash Longo):")
 	player.current_health = 100
 	player._invulnerability_timer = 0.0
 	boss._execute_teleport_dash_attack()
@@ -294,10 +306,10 @@ func _run_boss_behavior_test() -> void:
 		if player.current_health < 100:
 			took_dash_dmg = true
 			break
-	assert(took_dash_dmg, "Pierro deveria receber dano do dash veloz no seu alcance!")
-	print("    -> Teleporte no alcance e dash causou dano em Pierro OK (Vida: %d)" % player.current_health)
+	assert(took_dash_dmg, "Pierro deveria receber dano do dash longo de Tharagon!")
+	print("    -> Teleporte frente/atrás e dash longo causou dano em Pierro OK (Vida: %d)" % player.current_health)
 
-	print("[6] Testando recebimento de dano e barra de vida do chefe:")
+	print("[7] Testando recebimento de dano e barra de vida do chefe:")
 	boss.take_damage(100)
 	assert(boss.current_health == 900, "Vida de Tharagon deveria ser 900 após 100 de dano!")
 	print("    -> Dano no chefe e atualização de HP OK")
