@@ -255,32 +255,49 @@ func _run_boss_behavior_test() -> void:
 	assert(boss.velocity.x < 0.0, "Tharagon deveria estar se movendo horizontalmente em direção ao jogador!")
 	print("    -> Detecção de jogador, orientação e perseguição (CHASE) OK")
 
-	print("[3] Testando Ataque 1 (Espada Espectral):")
+	print("[3] Testando Ataque 1 (Espada Espectral e Dano):")
+	player.current_health = 100
+	player._invulnerability_timer = 0.0
+	boss.global_position = Vector2(300.0, 1000.0)
+	player.global_position = Vector2(400.0, 1000.0)
+	boss.facing = 1
 	boss._execute_sword_attack()
-	await get_tree().physics_frame
-	await get_tree().physics_frame
-	assert(boss.current_state == Tharagon.State.ATTACK_SWORD, "Estado deveria ser ATTACK_SWORD!")
-	assert(boss.boss_sword != null and boss.boss_sword.visible, "A espada de Tharagon deveria estar visível durante o ataque!")
-	print("    -> Surgimento da espada e execução do ataque cortante OK")
-
-	print("[4] Testando Ataque 3 (Magia de Raio Vertical):")
-	boss._execute_lightning_attack()
-	await get_tree().physics_frame
-	assert(boss.current_state == Tharagon.State.ATTACK_LIGHTNING, "Estado deveria ser ATTACK_LIGHTNING!")
-	var found_lightning: bool = false
-	for child in get_children():
-		if child.name.begins_with("TharagonLightning") or child.has_method("_generate_lightning_geometry"):
-			found_lightning = true
+	var took_sword_dmg: bool = false
+	for _frame in range(35):
+		await get_tree().physics_frame
+		if player.current_health < 100:
+			took_sword_dmg = true
 			break
-	assert(found_lightning, "Instância de raio vertical deveria estar na cena!")
-	print("    -> Invocação do raio vertical onde o jogador está OK")
+	assert(took_sword_dmg, "Pierro deveria receber dano da espada espectral de Tharagon!")
+	print("    -> Espada espectral causou dano em Pierro OK (Vida: %d)" % player.current_health)
 
-	print("[5] Testando Ataque 2 (Teleporte em Cantos + Dash x5):")
-	assert(boss.ARENA_CORNERS.size() >= 5, "Devem existir ao menos 5 cantos/pontos na arena para teleporte!")
-	assert(boss.has_method("_execute_teleport_dash_attack"), "Método _execute_teleport_dash_attack deve existir!")
-	print("    -> Pontos de teleporte e rotina de dash configurados OK")
+	print("[4] Testando Ataque 3 (Magia de Raio Vertical e Dano):")
+	player.current_health = 100
+	player._invulnerability_timer = 0.0
+	boss._execute_lightning_attack()
+	var took_lightning_dmg: bool = false
+	for _frame in range(60):
+		await get_tree().physics_frame
+		if player.current_health < 100:
+			took_lightning_dmg = true
+			break
+	assert(took_lightning_dmg, "Pierro deveria receber dano do raio vertical na coluna!")
+	print("    -> Raio vertical causou dano em Pierro OK (Vida: %d)" % player.current_health)
 
-	print("[6] Testando recebimento de dano e barra de vida:")
+	print("[5] Testando Ataque 2 (Teleporte no Alcance + Dash com Dano):")
+	player.current_health = 100
+	player._invulnerability_timer = 0.0
+	boss._execute_teleport_dash_attack()
+	var took_dash_dmg: bool = false
+	for _frame in range(40):
+		await get_tree().physics_frame
+		if player.current_health < 100:
+			took_dash_dmg = true
+			break
+	assert(took_dash_dmg, "Pierro deveria receber dano do dash veloz no seu alcance!")
+	print("    -> Teleporte no alcance e dash causou dano em Pierro OK (Vida: %d)" % player.current_health)
+
+	print("[6] Testando recebimento de dano e barra de vida do chefe:")
 	boss.take_damage(100)
 	assert(boss.current_health == 900, "Vida de Tharagon deveria ser 900 após 100 de dano!")
 	print("    -> Dano no chefe e atualização de HP OK")

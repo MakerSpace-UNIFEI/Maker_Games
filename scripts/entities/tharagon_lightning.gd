@@ -4,8 +4,8 @@
 ## RESPONSABILIDADE:
 ## - Ataque de magia que invoca um raio de cima para baixo onde o jogador está.
 ## - Fase 1: Telégrafo vertical translúcido (aviso visual por ~0.55s).
-## - Fase 2: Raio elétrico vertical com Line2D procedural e clarão luminoso (~0.18s),
-##   ativando a área de colisão para causar dano ao protagonista.
+## - Fase 2: Raio elétrico vertical com Line2D procedural e clarão luminoso (~0.22s),
+##   ativando a área de colisão e checagem física direta para causar dano ao protagonista.
 ## - Fase 3: Dissipação e liberação de memória automática (queue_free).
 ## ============================================================================
 class_name TharagonLightning
@@ -19,10 +19,10 @@ extends Node2D
 @export var telegraph_duration: float = 0.55
 
 ## Duração em que o raio permanece ativo no chão causando dano (segundos).
-@export var strike_duration: float = 0.18
+@export var strike_duration: float = 0.22
 
 ## Largura da coluna de aviso e da hitbox do raio (pixels).
-@export var column_width: float = 75.0
+@export var column_width: float = 85.0
 
 ## Coordenada Y superior (céu) de onde o raio desce.
 @export var sky_y: float = -600.0
@@ -40,6 +40,7 @@ extends Node2D
 
 var _hit_bodies: Array[Node] = []
 var _is_striking: bool = false
+var _player_ref: CharacterBody2D = null
 
 
 func _ready() -> void:
@@ -61,7 +62,8 @@ func _setup_nodes() -> void:
 
 	# Configura a colisão vertical do raio
 	if damage_area != null:
-		damage_area.monitoring = false
+		damage_area.monitoring = true
+		damage_area.monitorable = true
 		damage_area.body_entered.connect(_on_body_entered)
 
 	if collision_shape != null:
@@ -73,6 +75,26 @@ func _setup_nodes() -> void:
 	# Linhas do raio iniciam ocultas
 	if bolt_container != null:
 		bolt_container.visible = false
+
+	# Busca referência do jogador para validação física direta
+	_player_ref = get_tree().get_first_node_in_group("player") as CharacterBody2D
+
+
+func _physics_process(_delta: float) -> void:
+	if not _is_striking:
+		return
+
+	# Checagem contínua via Area2D durante a queda do raio
+	if damage_area != null:
+		for b in damage_area.get_overlapping_bodies():
+			_on_body_entered(b)
+
+	# Checagem direta de coordenadas X para o protagonista
+	if _player_ref != null and is_instance_valid(_player_ref) and _player_ref not in _hit_bodies:
+		var dist_x: float = absf(_player_ref.global_position.x - global_position.x)
+		var player_y: float = _player_ref.global_position.y
+		if dist_x <= (column_width * 0.5) + 24.0 and player_y >= sky_y and player_y <= ground_y + 100.0:
+			_on_body_entered(_player_ref)
 
 
 func _start_telegraph() -> void:
@@ -101,11 +123,15 @@ func _strike() -> void:
 	if bolt_container != null:
 		bolt_container.visible = true
 
-	# Ativa a área de dano
+	# Checa imediatamente o acerto inicial
 	if damage_area != null:
-		damage_area.monitoring = true
 		for body in damage_area.get_overlapping_bodies():
 			_on_body_entered(body)
+
+	if _player_ref != null and is_instance_valid(_player_ref) and _player_ref not in _hit_bodies:
+		var dist_x: float = absf(_player_ref.global_position.x - global_position.x)
+		if dist_x <= (column_width * 0.5) + 24.0:
+			_on_body_entered(_player_ref)
 
 	# Duração do impacto e dissipação suave
 	var strike_tw := create_tween()
@@ -129,7 +155,6 @@ func _generate_lightning_geometry() -> void:
 
 	for i in range(1, steps):
 		var y: float = sky_y + (i * step_h)
-		# Zigue-zague elétrico imprevisível
 		var offset_x: float = randf_range(-22.0, 22.0)
 		points.append(Vector2(offset_x, y))
 
@@ -157,6 +182,7 @@ func _on_body_entered(body: Node) -> void:
 
 
 func _dissipate() -> void:
+	_is_striking = false
 	if damage_area != null:
 		damage_area.set_deferred("monitoring", false)
 

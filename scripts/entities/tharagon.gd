@@ -7,11 +7,12 @@
 ## - Modos de Comportamento:
 ##     * DORMANT: Aguarda a chegada de Pierro à arena da catedral.
 ##     * CHASE: Persegue Pierro pelo chão da arena com gravidade e orientação visual.
-##     * ATTACK_SWORD: Surge uma espada espectral gigante que executa um golpe cortante em frente.
-##     * ATTACK_TELEPORT_DASH: Teleporta para cantos estratégicos da arena 5 vezes seguidas
-##       e executa um dash em alta velocidade na direção do jogador com rastro carmesim.
-##     * ATTACK_LIGHTNING: Magia que invoca um raio vertical de cima para baixo na coordenada X
-##       onde o jogador se encontra (com telégrafo vertical prévio).
+##     * ATTACK_SWORD: Surge uma espada espectral gigante que avança e executa um
+##       golpe cortante em frente com checagem garantida de dano.
+##     * ATTACK_TELEPORT_DASH: Teleporta para perto do jogador (no alcance de ataque)
+##       5 vezes seguidas e executa um dash veloz diretamente contra Pierro.
+##     * ATTACK_LIGHTNING: Magia que invoca um raio vertical de cima para baixo na
+##       coordenada X de Pierro (com telégrafo e dano garantido caso não desvie).
 ## ============================================================================
 class_name Tharagon
 extends CharacterBody2D
@@ -60,13 +61,13 @@ enum State {
 # =============================================================================
 @export_group("Movimentação e Combate")
 ## Velocidade de caminhada horizontal durante perseguição.
-@export var walk_speed: float = 135.0
+@export var walk_speed: float = 140.0
 
 ## Dano do golpe cortante da espada espectral.
 @export var sword_damage: int = 25
 
 ## Velocidade do dash durante o ataque de 5 telepartes.
-@export var dash_speed: float = 850.0
+@export var dash_speed: float = 950.0
 
 ## Dano do impacto do dash no jogador.
 @export var dash_damage: int = 25
@@ -85,20 +86,6 @@ enum State {
 
 ## Cena do ataque de raio vertical.
 @export var lightning_scene: PackedScene = preload("res://scenes/entities/tharagon_lightning.tscn")
-
-# =============================================================================
-# PONTOS ESTRATÉGICOS DE TELEPORTE NA ARENA
-# =============================================================================
-const ARENA_CORNERS: Array[Vector2] = [
-	Vector2(150.0, 1100.0),   # Canto inferior esquerdo (chão)
-	Vector2(1650.0, 1100.0),  # Canto inferior direito (chão)
-	Vector2(200.0, 700.0),    # Canto superior esquerdo (ar)
-	Vector2(1500.0, 700.0),   # Canto superior direito (ar)
-	Vector2(418.0, 936.0),    # Plataforma esquerda
-	Vector2(1280.0, 880.0),   # Plataforma direita
-	Vector2(736.0, 700.0),    # Plataforma central alta
-	Vector2(900.0, 1100.0),   # Centro do chão
-]
 
 # =============================================================================
 # REFERÊNCIAS INTERNAS
@@ -136,7 +123,8 @@ func _ready() -> void:
 		contact_area.body_entered.connect(_on_contact_area_body_entered)
 
 	if sword_hitbox != null:
-		sword_hitbox.monitoring = false
+		sword_hitbox.monitoring = true
+		sword_hitbox.monitorable = true
 		sword_hitbox.body_entered.connect(_on_sword_hit_body)
 
 	if boss_sword != null:
@@ -158,7 +146,7 @@ func _physics_process(delta: float) -> void:
 		State.CHASE:
 			_process_chase(delta)
 		State.ATTACK_SWORD, State.ATTACK_TELEPORT_DASH, State.ATTACK_LIGHTNING:
-			# Movimentação e lógica gerenciadas pelas rotinas assíncronas de ataque
+			# Movimentação e lógica de acerto gerenciadas pelas rotinas assíncronas de ataque
 			pass
 
 
@@ -196,6 +184,7 @@ func _process_dormant(delta: float) -> void:
 				sprite.flip_h = (facing < 0)
 			if sword_pivot != null:
 				sword_pivot.scale.x = facing
+				sword_pivot.position = Vector2(facing * 50.0, -10.0)
 			_reset_attack_timer()
 
 
@@ -215,6 +204,7 @@ func _process_chase(delta: float) -> void:
 		sprite.flip_h = (facing < 0)
 	if sword_pivot != null:
 		sword_pivot.scale.x = facing
+		sword_pivot.position = Vector2(facing * 50.0, -10.0)
 
 	# Movimento horizontal em direção ao jogador
 	var target_vx: float = facing * walk_speed
@@ -233,10 +223,15 @@ func _process_chase(delta: float) -> void:
 
 	move_and_slide()
 
+	# Dano de contato contínuo se colidir caminhando
+	if contact_area != null:
+		for b in contact_area.get_overlapping_bodies():
+			_on_contact_area_body_entered(b)
+
 	# Ataque imediato caso esteja bem próximo em corpo a corpo
 	var dist_x: float = absf(player.global_position.x - global_position.x)
 	var dist_y: float = absf(player.global_position.y - global_position.y)
-	if dist_x < 170.0 and dist_y < 130.0 and _attack_timer <= 0.8:
+	if dist_x < 180.0 and dist_y < 130.0 and _attack_timer <= 0.8:
 		_execute_sword_attack()
 		return
 
@@ -304,6 +299,7 @@ func _execute_sword_attack() -> void:
 			sprite.flip_h = (facing < 0)
 		if sword_pivot != null:
 			sword_pivot.scale.x = facing
+			sword_pivot.position = Vector2(facing * 50.0, -10.0)
 
 	if boss_sword == null:
 		_end_attack()
@@ -313,44 +309,63 @@ func _execute_sword_attack() -> void:
 	boss_sword.visible = true
 	boss_sword.modulate.a = 0.0
 	boss_sword.scale = Vector2(0.2, 0.2)
-	boss_sword.rotation_degrees = -65.0
+	boss_sword.rotation_degrees = -70.0
 
 	var tw_appear := create_tween()
-	tw_appear.parallel().tween_property(boss_sword, "modulate:a", 1.0, 0.22).set_trans(Tween.TRANS_QUAD)
-	tw_appear.parallel().tween_property(boss_sword, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw_appear.parallel().tween_property(boss_sword, "modulate:a", 1.0, 0.20).set_trans(Tween.TRANS_QUAD)
+	tw_appear.parallel().tween_property(boss_sword, "scale", Vector2.ONE, 0.20).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	await tw_appear.finished
 	if _is_dead:
 		return
 
 	# 2. Breve recuo / preparação da lâmina
 	var tw_windup := create_tween()
-	tw_windup.tween_property(boss_sword, "rotation_degrees", -85.0, 0.14)
+	tw_windup.tween_property(boss_sword, "rotation_degrees", -90.0, 0.12)
 	await tw_windup.finished
 	if _is_dead:
 		return
 
-	# 3. Golpe cortante rápido em frente (Slash)
+	# 3. Golpe cortante rápido em frente (Slash) com avanço frontal
 	_sword_hit_bodies.clear()
 	if sword_hitbox != null:
 		sword_hitbox.monitoring = true
 
-	# Leve avanço frontal do corpo durante o golpe
-	velocity.x = facing * 200.0
-
+	var slash_time: float = 0.24
 	var tw_slash := create_tween()
-	tw_slash.tween_property(boss_sword, "rotation_degrees", 115.0, 0.18).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	await tw_slash.finished
-	if _is_dead:
-		return
+	tw_slash.tween_property(boss_sword, "rotation_degrees", 120.0, slash_time).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+
+	# A cada frame físico do corte, aplica velocidade e checa acerto garantido no jogador
+	while slash_time > 0.0 and not _is_dead:
+		var frame_dt: float = get_physics_process_delta_time()
+		velocity.x = facing * 240.0
+		move_and_slide()
+
+		# Checagem pela hitbox da espada
+		if sword_hitbox != null:
+			for b in sword_hitbox.get_overlapping_bodies():
+				_on_sword_hit_body(b)
+
+		# Checagem geométrica frontal direta no jogador (garante acerto no alcance)
+		if player != null and is_instance_valid(player) and player not in _sword_hit_bodies:
+			var dx: float = (player.global_position.x - global_position.x) * facing
+			var dy: float = absf(player.global_position.y - global_position.y)
+			if dx >= -20.0 and dx <= 280.0 and dy <= 140.0:
+				_on_sword_hit_body(player)
+
+		slash_time -= frame_dt
+		await get_tree().physics_frame
 
 	velocity.x = 0.0
 	if sword_hitbox != null:
 		sword_hitbox.monitoring = false
 
+	if _is_dead:
+		return
+
 	# 4. Desvanecimento e ocultação da espada
 	var tw_fade := create_tween()
-	tw_fade.parallel().tween_property(boss_sword, "modulate:a", 0.0, 0.16).set_trans(Tween.TRANS_QUAD)
-	tw_fade.parallel().tween_property(boss_sword, "scale", Vector2(0.3, 0.3), 0.16)
+	tw_fade.parallel().tween_property(boss_sword, "modulate:a", 0.0, 0.15).set_trans(Tween.TRANS_QUAD)
+	tw_fade.parallel().tween_property(boss_sword, "scale", Vector2(0.3, 0.3), 0.15)
 	await tw_fade.finished
 
 	boss_sword.visible = false
@@ -378,7 +393,7 @@ func _on_sword_hit_body(body: Node) -> void:
 
 
 # =============================================================================
-# ATAQUE 2: TELEPORTE PARA CANTO ALEATÓRIO DA ARENA (5 VEZES) + DASH NO PLAYER
+# ATAQUE 2: TELEPORTE NO ALCANCE DO JOGADOR (5 VEZES) + DASH DIRETO EM PIERRO
 # =============================================================================
 func _execute_teleport_dash_attack() -> void:
 	current_state = State.ATTACK_TELEPORT_DASH
@@ -387,37 +402,39 @@ func _execute_teleport_dash_attack() -> void:
 		sprite.rotation = 0.0
 
 	const TOTAL_DASHES: int = 5
-	var last_spot: Vector2 = global_position
+	var last_side: float = -1.0
 
-	for _i in range(TOTAL_DASHES):
+	for dash_i in range(TOTAL_DASHES):
 		if _is_dead or player == null or not is_instance_valid(player):
 			break
 
 		# 1. Desaparecimento no ponto atual
 		var tw_out := create_tween()
 		if sprite != null:
-			tw_out.tween_property(sprite, "modulate:a", 0.0, 0.12).set_trans(Tween.TRANS_QUAD)
+			tw_out.tween_property(sprite, "modulate:a", 0.0, 0.10).set_trans(Tween.TRANS_QUAD)
 		await tw_out.finished
 		if _is_dead:
 			break
 
-		# 2. Escolha de um canto aleatório distante do anterior
-		var candidate_spots: Array[Vector2] = ARENA_CORNERS.filter(
-			func(spot: Vector2) -> bool:
-				return spot.distance_to(last_spot) > 380.0
-		)
-		if candidate_spots.is_empty():
-			candidate_spots = ARENA_CORNERS
+		# 2. Escolha de posição de teleporte estritamente NO ALCANCE DO JOGADOR (~260-310px)
+		var side: float = -last_side
+		last_side = side
 
-		var chosen_spot: Vector2 = candidate_spots.pick_random()
-		last_spot = chosen_spot
-		global_position = chosen_spot
+		var offset_x: float = side * randf_range(250.0, 310.0)
+		var offset_y: float = -160.0 if (dash_i % 2 == 1) else -10.0
+		var target_spot: Vector2 = player.global_position + Vector2(offset_x, offset_y)
+
+		# Restringe para permanecer dentro dos limites visíveis da arena
+		target_spot.x = clampf(target_spot.x, arena_activation_x + 60.0, 1750.0)
+		target_spot.y = clampf(target_spot.y, 650.0, 1120.0)
+
+		global_position = target_spot
 		velocity = Vector2.ZERO
 
-		# 3. Reaparece no canto escolhido
+		# 3. Reaparece no ponto próximo ao jogador
 		var tw_in := create_tween()
 		if sprite != null:
-			tw_in.tween_property(sprite, "modulate:a", 1.0, 0.12).set_trans(Tween.TRANS_QUAD)
+			tw_in.tween_property(sprite, "modulate:a", 1.0, 0.10).set_trans(Tween.TRANS_QUAD)
 		await tw_in.finished
 		if _is_dead:
 			break
@@ -429,12 +446,13 @@ func _execute_teleport_dash_attack() -> void:
 				sprite.flip_h = (facing < 0)
 			if sword_pivot != null:
 				sword_pivot.scale.x = facing
+				sword_pivot.position = Vector2(facing * 50.0, -10.0)
 
 		# 4. Telégrafo: brilho rubro intenso anunciando o bote iminente
 		var tw_telegraph := create_tween()
 		if sprite != null:
-			sprite.modulate = Color(2.6, 0.3, 0.3, 1.0)
-			tw_telegraph.tween_property(sprite, "modulate", Color.WHITE, 0.22)
+			sprite.modulate = Color(3.0, 0.25, 0.25, 1.0)
+			tw_telegraph.tween_property(sprite, "modulate", Color.WHITE, 0.20)
 		await tw_telegraph.finished
 		if _is_dead or player == null or not is_instance_valid(player):
 			break
@@ -442,12 +460,12 @@ func _execute_teleport_dash_attack() -> void:
 		# 5. Executa o Dash em alta velocidade na direção de Pierro
 		var dash_dir: Vector2 = (player.global_position - global_position).normalized()
 		if dash_dir.length_squared() < 0.01:
-			dash_dir = Vector2(facing, 0)
+			dash_dir = Vector2(facing, 0.0)
 
 		_dash_hit_bodies.clear()
 		_is_dashing = true
 
-		var dash_duration: float = 0.30
+		var dash_duration: float = 0.40 # 950 * 0.40 = 380px de percurso, alcançando e ultrapassando Pierro
 		var ghost_timer: float = 0.0
 
 		while dash_duration > 0.0 and not _is_dead:
@@ -457,11 +475,16 @@ func _execute_teleport_dash_attack() -> void:
 
 			# Efeito de rastro fantasma carmesim
 			ghost_timer += frame_delta
-			if ghost_timer >= 0.045:
+			if ghost_timer >= 0.04:
 				ghost_timer = 0.0
 				_spawn_ghost_afterimage()
 
-			# Dano de contato ativo durante o dash
+			# 1. Checagem direta de distância para o jogador
+			if player != null and is_instance_valid(player) and player not in _dash_hit_bodies:
+				if global_position.distance_to(player.global_position) <= 150.0:
+					_on_dash_hit_body(player)
+
+			# 2. Checagem pela contact_area
 			if contact_area != null:
 				for b in contact_area.get_overlapping_bodies():
 					_on_dash_hit_body(b)
@@ -476,7 +499,7 @@ func _execute_teleport_dash_attack() -> void:
 		velocity = Vector2.ZERO
 
 		# Pausa tática entre cada repetição
-		await get_tree().create_timer(0.16).timeout
+		await get_tree().create_timer(0.15).timeout
 
 	# Recuperação após os 5 dashes
 	velocity = Vector2.ZERO
