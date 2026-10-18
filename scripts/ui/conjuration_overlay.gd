@@ -38,20 +38,20 @@ var _row_nodes: Dictionary = {}
 
 
 func _ready() -> void:
-	visible = true
+	visible = false
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if backdrop != null:
 		backdrop.visible = false
 	_find_player_if_needed()
 	_rebuild_glossary_rows()
-	_update_glossary_visuals()
 
 
 func bind_player(p_player: Node) -> void:
 	_player = p_player
 	if is_inside_tree():
 		_rebuild_glossary_rows()
-		_update_glossary_visuals()
+		if is_active:
+			_update_glossary_visuals()
 
 
 func _find_player_if_needed() -> void:
@@ -64,30 +64,29 @@ func _find_player_if_needed() -> void:
 
 
 func _process(delta: float) -> void:
+	if not is_active:
+		if visible:
+			visible = false
+		return
+
 	_find_player_if_needed()
 
-	# Oculta durante diálogos para manter a tela limpa
+	# Cancela e oculta caso um diálogo inicie
 	var in_dialogue: bool = (Dialogic != null and Dialogic.current_timeline != null)
 	if in_dialogue:
-		if is_active:
-			cancel_conjuration()
-		if glossary_panel != null:
-			glossary_panel.visible = false
+		cancel_conjuration()
 		return
-	else:
-		if glossary_panel != null:
-			glossary_panel.visible = true
 
 	if _error_flash_timer > 0.0:
 		_error_flash_timer = maxf(0.0, _error_flash_timer - (delta / maxf(0.05, Engine.time_scale)))
 		if _error_flash_timer <= 0.0 and feedback_label != null and is_active:
-			feedback_label.text = "Pressione [ESC] ou [R] para cancelar"
+			feedback_label.text = "Use as Setas [▲ ▼ ◀ ▶] | [R] ou [ESC] para cancelar"
 			feedback_label.modulate = Color(0.85, 0.85, 0.95, 0.9)
 
 	_update_glossary_visuals()
 
 
-## Inicia o modo ritual em câmera lenta ao pressionar [R]
+## Inicia o modo ritual em câmera lenta e exibe o Glossário à esquerda ao pressionar [R]
 func start_conjuration(player: Node, _legacy_spell: Upgrade = null, _legacy_in_mind: bool = false) -> void:
 	if player != null:
 		_player = player
@@ -96,6 +95,8 @@ func start_conjuration(player: Node, _legacy_spell: Upgrade = null, _legacy_in_m
 	_error_flash_timer = 0.0
 	is_active = true
 	visible = true
+	if glossary_panel != null:
+		glossary_panel.visible = true
 	Engine.time_scale = slow_time_scale
 
 	if backdrop != null:
@@ -423,6 +424,9 @@ func _complete_success(spell: Upgrade) -> void:
 	is_active = false
 	_input_buffer.clear()
 	Engine.time_scale = 1.0
+	visible = false
+	if glossary_panel != null:
+		glossary_panel.visible = false
 	if backdrop != null:
 		backdrop.visible = false
 	if feedback_label != null:
@@ -431,7 +435,6 @@ func _complete_success(spell: Upgrade) -> void:
 	if _player != null and _player.has_method("cast_conjuration_spell"):
 		_player.cast_conjuration_spell(spell)
 
-	_update_glossary_visuals()
 	conjuration_completed.emit(spell)
 
 
@@ -447,9 +450,11 @@ func cancel_conjuration() -> void:
 	is_active = false
 	_input_buffer.clear()
 	Engine.time_scale = 1.0
+	visible = false
+	if glossary_panel != null:
+		glossary_panel.visible = false
 	if backdrop != null:
 		backdrop.visible = false
 	if feedback_label != null:
 		feedback_label.visible = false
-	_update_glossary_visuals()
 	conjuration_cancelled.emit()

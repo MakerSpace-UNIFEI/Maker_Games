@@ -23,7 +23,7 @@ shadow_size = 10
 [node name="ConjurationOverlay" type="CanvasLayer"]
 process_mode = 3
 layer = 20
-visible = true
+visible = false
 script = ExtResource("1_coverlay")
 
 [node name="Backdrop" type="ColorRect" parent="."]

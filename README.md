@@ -127,10 +127,10 @@ Maker_Games/
 │   ├── player/                          # Cenas de combate (sword, shield, arrow, magias)
 │   └── ui/                              # Interfaces (equipment_menu, spells_hud, conjuration_overlay)
 └── scripts/
-    ├── main.gd                          # Controlador da cena main.tscn
-    ├── teleport_block.gd                # Lógica do portal de teletransporte
-    ├── entities/upgrade.gd              # Classe e catálogo de Upgrades
-    ├── player/                          # Lógica de espada, escudo, flecha e magias
-    ├── systems/                         # Sistemas principais (player_movement, camera, health_bar, autoloads)
-    └── ui/                              # Scripts de HUD de magias e ritual de conjuração
+	├── main.gd                          # Controlador da cena main.tscn
+	├── teleport_block.gd                # Lógica do portal de teletransporte
+	├── entities/upgrade.gd              # Classe e catálogo de Upgrades
+	├── player/                          # Lógica de espada, escudo, flecha e magias
+	├── systems/                         # Sistemas principais (player_movement, camera, health_bar, autoloads)
+	└── ui/                              # Scripts de HUD de magias e ritual de conjuração
 ```
