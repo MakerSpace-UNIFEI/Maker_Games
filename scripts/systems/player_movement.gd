@@ -220,9 +220,21 @@ const MAX_IMPROVEMENTS: int = 3
 @export var conjuration_projectile_scene: PackedScene = preload("res://scenes/player/conjuration_projectile.tscn")
 @export var conjuration_overlay_scene: PackedScene = preload("res://scenes/ui/conjuration_overlay.tscn")
 @export var spells_hud_scene: PackedScene = preload("res://scenes/ui/spells_hud.tscn")
+@export_group("Animações do Pierro")
+@export var pierro_frames: SpriteFrames = preload("res://resources/animations/pierro_frames.tres")
 @export var bow_frames: SpriteFrames = preload("res://resources/animations/pierro_bow_frames.tres")
 @export var bow_scale: Vector2 = Vector2(0.0354, 0.0354)
-@export var bow_animation_speed: float = 10.0
+@export var bow_animation_speed: float = 12.0
+
+## Escalas proporcionais calculadas para cada animação manter o Pierro em ~64px de altura
+const ANIMATION_SCALES: Dictionary = {
+	&"idle": Vector2(0.0467, 0.0467),
+	&"run_walk": Vector2(0.047, 0.047),
+	&"shield": Vector2(0.057, 0.057),
+	&"spell": Vector2(0.0451, 0.0451),
+	&"sword": Vector2(0.053, 0.053),
+	&"arco": Vector2(0.0354, 0.0354),
+}
 
 
 # =============================================================================
@@ -237,12 +249,14 @@ var min_jump_velocity: float = -450.0:
 var _default_gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity", 980.0)
 
 @onready var sprite: Node2D = get_node_or_null("Sprite2D")
-@onready var bow_anim: AnimatedSprite2D = get_node_or_null("BowAnimatedSprite")
+@onready var anim_sprite: AnimatedSprite2D = _setup_animated_sprite()
+@onready var bow_anim: AnimatedSprite2D = anim_sprite
 @onready var collision_shape: CollisionShape2D = _find_collision_shape()
 @onready var sword: Node2D = get_node_or_null("sword")
 var shield_node: PlayerShield = null
 var conjuration_overlay: ConjurationOverlay = null
 var _arrow_spawned_this_shot: bool = false
+var _current_action_anim: StringName = &""
 
 var _is_jumping: bool = false
 var _is_dead: bool = false
@@ -292,7 +306,10 @@ func _ready() -> void:
 	z_index = 1
 
 	_setup_shield_node()
-	_setup_bow_animation()
+	if anim_sprite == null:
+		anim_sprite = _setup_animated_sprite()
+	bow_anim = anim_sprite
+	_play_animation(&"idle")
 	_setup_default_upgrades()
 	_setup_hud_and_overlays()
 
@@ -308,42 +325,48 @@ func _ready() -> void:
 
 
 func _setup_bow_animation() -> void:
-	if bow_anim == null:
-		bow_anim = get_node_or_null("BowAnimatedSprite") as AnimatedSprite2D
+	if anim_sprite == null:
+		anim_sprite = _setup_animated_sprite()
+	bow_anim = anim_sprite
 
-	if bow_anim == null and sprite is AnimatedSprite2D:
-		bow_anim = sprite as AnimatedSprite2D
-		if bow_anim.sprite_frames == null and bow_frames != null:
-			bow_anim.sprite_frames = bow_frames
-		bow_anim.scale = bow_scale
-	elif bow_anim == null:
-		bow_anim = AnimatedSprite2D.new()
-		bow_anim.name = "BowAnimatedSprite"
-		bow_anim.z_index = 1
-		add_child(bow_anim)
-		if bow_frames != null:
-			bow_anim.sprite_frames = bow_frames
-		bow_anim.scale = bow_scale
-		bow_anim.centered = true
+
+func _setup_animated_sprite() -> AnimatedSprite2D:
+	var node: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
+	if node == null:
+		node = get_node_or_null("BowAnimatedSprite") as AnimatedSprite2D
+	if node == null and sprite is AnimatedSprite2D:
+		node = sprite as AnimatedSprite2D
+	if node == null:
+		node = AnimatedSprite2D.new()
+		node.name = "AnimatedSprite2D"
+		node.z_index = 1
+		add_child(node)
 		var base_pos: Vector2 = Vector2.ZERO
 		if sprite != null:
 			base_pos = sprite.position
 		elif collision_shape != null:
 			base_pos = collision_shape.position
-		bow_anim.position = base_pos
-		bow_anim.visible = false
-	else:
-		if bow_anim.sprite_frames == null and bow_frames != null:
-			bow_anim.sprite_frames = bow_frames
-		bow_anim.scale = bow_scale
-		bow_anim.centered = true
-		bow_anim.visible = false
+		node.position = base_pos
 
-	if bow_anim != null:
-		if not bow_anim.animation_finished.is_connected(_on_bow_animation_finished):
-			bow_anim.animation_finished.connect(_on_bow_animation_finished)
-		if not bow_anim.frame_changed.is_connected(_on_bow_frame_changed):
-			bow_anim.frame_changed.connect(_on_bow_frame_changed)
+	if pierro_frames != null:
+		node.sprite_frames = pierro_frames
+	elif bow_frames != null and node.sprite_frames == null:
+		node.sprite_frames = bow_frames
+
+	node.centered = true
+	node.visible = true
+	var base_scale: Vector2 = ANIMATION_SCALES.get(&"idle", Vector2(0.0467, 0.0467))
+	node.scale = base_scale
+
+	if sprite != null and sprite != node:
+		sprite.visible = false
+
+	if not node.animation_finished.is_connected(_on_animation_finished):
+		node.animation_finished.connect(_on_animation_finished)
+	if not node.frame_changed.is_connected(_on_animation_frame_changed):
+		node.frame_changed.connect(_on_animation_frame_changed)
+
+	return node
 
 
 func _setup_shield_node() -> void:
@@ -363,7 +386,9 @@ func _update_shield_position() -> void:
 	if shield_node == null:
 		return
 	var base_pos: Vector2 = Vector2.ZERO
-	if sprite != null:
+	if anim_sprite != null:
+		base_pos = anim_sprite.position
+	elif sprite != null:
 		base_pos = sprite.position
 	elif collision_shape != null:
 		base_pos = collision_shape.position
@@ -485,7 +510,9 @@ func _on_dialogue_started() -> void:
 	is_parrying = false
 	if shield_node != null:
 		shield_node.deactivate()
+	_current_action_anim = &""
 	_stop_bow_animation()
+	_play_animation(&"idle")
 
 
 func _on_dialogue_ended() -> void:
@@ -521,6 +548,7 @@ func _physics_process(delta: float) -> void:
 		if use_gravity and not is_on_floor():
 			velocity.y = minf(velocity.y + _default_gravity * gravity_scale * delta, max_fall_speed)
 		move_and_slide()
+		_update_animation(delta)
 		return
 
 	# Enquanto estiver digitando símbolos no ritual [R], desacelera movimento horizontal para que as setas digitem o ritual
@@ -529,6 +557,7 @@ func _physics_process(delta: float) -> void:
 		if use_gravity and not is_on_floor():
 			velocity.y = minf(velocity.y + _default_gravity * gravity_scale * delta, max_fall_speed)
 		move_and_slide()
+		_update_animation(delta)
 		return
 
 	# Execução ativa do DASH (avança rápido e desacelera instantaneamente)
@@ -540,6 +569,7 @@ func _physics_process(delta: float) -> void:
 			is_dashing = false
 			velocity.x = 0.0 # Desaceleração instantânea
 		move_and_slide()
+		_update_animation(delta)
 		return
 
 	if use_gravity:
@@ -552,6 +582,8 @@ func _physics_process(delta: float) -> void:
 
 	if global_position.distance_squared_to(previous_position) > 0.01:
 		EventBus.player_moved.emit(self, velocity)
+
+	_update_animation(delta)
 
 
 # =============================================================================
@@ -633,10 +665,12 @@ func _process_platformer_movement(delta: float) -> void:
 		if Input.is_action_just_pressed(ACTION_ATTACK_WEAK):
 			if sword != null and sword.has_method("attack_weak"):
 				sword.attack_weak(facing, attack_speed)
+			_play_action(&"sword", maxf(0.8, attack_speed))
 
 		if Input.is_action_just_pressed(ACTION_ATTACK_HEAVY):
 			if sword != null and sword.has_method("attack_heavy"):
 				sword.attack_heavy(facing, attack_speed)
+			_play_action(&"sword", maxf(0.5, attack_speed * 0.7))
 
 	# -------------------------------------------------------------------------
 	# COMBATE: DEFESA E PARRY [E / F / C / MMB]
@@ -654,6 +688,7 @@ func _process_platformer_movement(delta: float) -> void:
 			_update_shield_position()
 			if shield_node != null:
 				shield_node.activate(facing, true)
+			_play_action(&"shield", 1.0)
 
 		if is_defending:
 			_update_shield_position()
@@ -671,6 +706,9 @@ func _process_platformer_movement(delta: float) -> void:
 			_shield_cooldown_timer = shield_cooldown
 			if shield_node != null:
 				shield_node.deactivate()
+			if _current_action_anim == &"shield":
+				_current_action_anim = &""
+			_update_animation()
 	else:
 		if is_defending or is_parrying:
 			is_defending = false
@@ -679,6 +717,9 @@ func _process_platformer_movement(delta: float) -> void:
 			_shield_cooldown_timer = shield_cooldown
 			if shield_node != null:
 				shield_node.deactivate()
+			if _current_action_anim == &"shield":
+				_current_action_anim = &""
+			_update_animation()
 
 	# -------------------------------------------------------------------------
 	# COMBATE: ARCO E FLECHA [RMB]
@@ -827,49 +868,112 @@ func shoot_arrow() -> void:
 
 
 func _play_bow_animation() -> void:
-	if bow_anim != null and bow_anim.sprite_frames != null and bow_anim.sprite_frames.has_animation("arco"):
-		if sprite != null and bow_anim != sprite:
-			sprite.visible = false
-			bow_anim.position = sprite.position
-		elif collision_shape != null and bow_anim != sprite:
-			bow_anim.position = collision_shape.position
-
-		bow_anim.visible = true
-		if "flip_h" in bow_anim:
-			bow_anim.set("flip_h", facing < 0)
-		bow_anim.speed_scale = 1.0
+	if anim_sprite != null and anim_sprite.sprite_frames != null and anim_sprite.sprite_frames.has_animation(&"arco"):
 		_arrow_spawned_this_shot = false
-		bow_anim.set_frame_and_progress(0, 0.0)
-		bow_anim.play("arco")
+		_play_action(&"arco", 1.0)
 	else:
 		_spawn_arrow_projectile()
 
 
-func _on_bow_frame_changed() -> void:
-	if bow_anim != null and bow_anim.animation == "arco" and bow_anim.frame == 3:
+func _play_animation(anim_name: StringName, restart_if_same: bool = false) -> void:
+	if anim_sprite == null or anim_sprite.sprite_frames == null:
+		return
+	if not anim_sprite.sprite_frames.has_animation(anim_name):
+		return
+	if not restart_if_same and anim_sprite.animation == anim_name and anim_sprite.is_playing():
+		return
+
+	anim_sprite.animation = anim_name
+	var target_scale: Vector2 = ANIMATION_SCALES.get(anim_name, Vector2(0.048, 0.048))
+	anim_sprite.scale = target_scale
+	anim_sprite.flip_h = facing < 0
+	if restart_if_same:
+		anim_sprite.set_frame_and_progress(0, 0.0)
+	anim_sprite.play(anim_name)
+
+
+func _play_action(action_name: StringName, speed_scale: float = 1.0) -> void:
+	if anim_sprite == null or anim_sprite.sprite_frames == null:
+		return
+	if not anim_sprite.sprite_frames.has_animation(action_name):
+		return
+	_current_action_anim = action_name
+	anim_sprite.speed_scale = speed_scale
+	_play_animation(action_name, true)
+
+
+func _on_animation_frame_changed() -> void:
+	if anim_sprite == null:
+		return
+	if anim_sprite.animation == &"arco" and anim_sprite.frame == 3:
 		if not _arrow_spawned_this_shot:
 			_spawn_arrow_projectile()
 			_arrow_spawned_this_shot = true
+
+
+func _on_animation_finished() -> void:
+	if anim_sprite == null:
+		return
+	var finished_anim: StringName = anim_sprite.animation
+	if finished_anim == &"arco":
+		if not _arrow_spawned_this_shot:
+			_spawn_arrow_projectile()
+			_arrow_spawned_this_shot = true
+
+	if finished_anim == _current_action_anim:
+		_current_action_anim = &""
+		anim_sprite.speed_scale = 1.0
+
+	_update_animation()
+
+
+func _on_bow_frame_changed() -> void:
+	_on_animation_frame_changed()
 
 
 func _on_bow_animation_finished() -> void:
-	if bow_anim != null and bow_anim.animation == "arco":
-		if not _arrow_spawned_this_shot:
-			_spawn_arrow_projectile()
-			_arrow_spawned_this_shot = true
-		if bow_anim != sprite:
-			bow_anim.visible = false
-			if sprite != null:
-				sprite.visible = true
+	_on_animation_finished()
 
 
 func _stop_bow_animation() -> void:
-	if bow_anim != null:
-		bow_anim.stop()
-		if bow_anim != sprite:
-			bow_anim.visible = false
-	if sprite != null:
-		sprite.visible = true
+	if _current_action_anim == &"arco":
+		_current_action_anim = &""
+	if anim_sprite != null and anim_sprite.animation == &"arco":
+		anim_sprite.stop()
+		anim_sprite.speed_scale = 1.0
+	_update_animation()
+
+
+func _update_animation(_delta: float = 0.0) -> void:
+	if anim_sprite == null or anim_sprite.sprite_frames == null:
+		return
+
+	if _is_dead:
+		_play_animation(&"idle")
+		return
+
+	if is_defending:
+		if anim_sprite.animation != &"shield":
+			_play_animation(&"shield")
+		return
+
+	if _current_action_anim != &"":
+		return
+
+	if is_dashing:
+		_play_animation(&"run_walk")
+		return
+
+	if is_on_floor():
+		if absf(velocity.x) > 15.0:
+			_play_animation(&"run_walk")
+		else:
+			_play_animation(&"idle")
+	else:
+		if absf(velocity.x) > 15.0:
+			_play_animation(&"run_walk")
+		else:
+			_play_animation(&"idle")
 
 
 func _spawn_arrow_projectile() -> void:
@@ -884,7 +988,9 @@ func _spawn_arrow_projectile() -> void:
 		arrow_inst.owner_body = self
 
 	var origin_pos: Vector2 = global_position
-	if sprite != null:
+	if anim_sprite != null:
+		origin_pos = anim_sprite.global_position
+	elif sprite != null:
 		origin_pos = sprite.global_position
 	elif collision_shape != null:
 		origin_pos = collision_shape.global_position
@@ -972,10 +1078,14 @@ func cast_voice_spell(voice_index: int = 0) -> void:
 			blast.owner_body = self
 			blast.spell_id = voice_spell.id
 			var origin_pos: Vector2 = global_position
-			if sprite != null:
+			if anim_sprite != null:
+				origin_pos = anim_sprite.global_position
+			elif sprite != null:
 				origin_pos = sprite.global_position
 			blast.global_position = origin_pos
 			get_parent().add_child(blast)
+
+	_play_action(&"spell", 1.2)
 
 
 ## Ritual de Magia de CONJURAÇÃO / SÍMBOLOS [R] (Câmera lenta + Glossário à esquerda)
@@ -1008,10 +1118,14 @@ func cast_conjuration_spell(spell: Upgrade) -> void:
 			proj.spell_id = s_id
 			proj.direction = Vector2(facing, 0)
 			var origin_pos: Vector2 = global_position
-			if sprite != null:
+			if anim_sprite != null:
+				origin_pos = anim_sprite.global_position
+			elif sprite != null:
 				origin_pos = sprite.global_position
 			proj.global_position = origin_pos + Vector2(40 * facing, 0)
 			get_parent().add_child(proj)
+
+	_play_action(&"spell", 1.0)
 
 
 # =============================================================================
@@ -1100,7 +1214,9 @@ func _die() -> void:
 	is_parrying = false
 	if shield_node != null:
 		shield_node.deactivate()
+	_current_action_anim = &""
 	_stop_bow_animation()
+	_play_animation(&"idle")
 
 	if OS.has_environment("TEST_HEALTH"):
 		return
@@ -1187,9 +1303,11 @@ func _find_collision_shape() -> CollisionShape2D:
 
 func _update_sprite_direction(direction_x: float) -> void:
 	if direction_x != 0.0:
+		if anim_sprite != null:
+			anim_sprite.flip_h = direction_x < 0.0
 		if sprite != null and "flip_h" in sprite:
 			sprite.set("flip_h", direction_x < 0.0)
-		if bow_anim != null and "flip_h" in bow_anim:
+		if bow_anim != null and bow_anim != anim_sprite and "flip_h" in bow_anim:
 			bow_anim.set("flip_h", direction_x < 0.0)
 
 

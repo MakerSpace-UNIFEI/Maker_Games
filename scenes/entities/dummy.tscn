@@ -5,7 +5,7 @@
 [ext_resource type="FontFile" uid="uid://ta32vdwuxuw6" path="res://assets/fonts/Pixelify_Sans/static/PixelifySans-SemiBold.ttf" id="3_font"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_dummy"]
-size = Vector2(128, 128)
+size = Vector2(48, 64)
 
 [sub_resource type="LabelSettings" id="LabelSettings_dummy"]
 font = ExtResource("3_font")
@@ -20,6 +20,7 @@ script = ExtResource("1_dummy")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 modulate = Color(0.2, 0.75, 1, 1)
+scale = Vector2(0.0225, 0.0225)
 texture = ExtResource("2_caytil")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
@@ -28,9 +29,9 @@ shape = SubResource("RectangleShape2D_dummy")
 [node name="Label_Nome" type="Label" parent="."]
 z_index = 2
 offset_left = -75.0
-offset_top = -92.0
+offset_top = -60.0
 offset_right = 75.0
-offset_bottom = -66.0
+offset_bottom = -34.0
 text = "Dummy (Treino)"
 label_settings = SubResource("LabelSettings_dummy")
 horizontal_alignment = 1

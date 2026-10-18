@@ -17,7 +17,7 @@
 [ext_resource type="Texture2D" uid="uid://d2vgy2hcskxgr" path="res://assets/sprites/Pierro/barra de vida_under.png" id="14_barra_under"]
 [ext_resource type="Texture2D" uid="uid://cewqtgocc3uhb" path="res://assets/sprites/Pierro/vidaProgress.png" id="15_vida_progress"]
 [ext_resource type="PackedScene" uid="uid://c3m7dq8f0y2dm" path="res://scenes/entities/dummy.tscn" id="16_dummy"]
-[ext_resource type="SpriteFrames" path="res://resources/animations/pierro_bow_frames.tres" id="17_bowframes"]
+[ext_resource type="SpriteFrames" uid="uid://c3oiq8kqlneck" path="res://resources/animations/pierro_frames.tres" id="17_bowframes"]
 [ext_resource type="Texture2D" uid="uid://dhac5fhcx0k1y" path="res://assets/sprites/Fundo floresta pixel art.png" id="19_nqu6r"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_pmjc4"]
@@ -86,6 +86,7 @@ auto_intro_timeline = "startrun"
 interactive_timeline = "firstcaytil"
 
 [node name="Sprite2D" parent="Caytil" index="0" unique_id=39990079]
+scale = Vector2(0.0225, 0.0225)
 texture = ExtResource("5_1u2h4")
 
 [node name="Pierro" type="CharacterBody2D" parent="." unique_id=1512968659]
@@ -94,16 +95,11 @@ position = Vector2(-753, -6)
 collision_mask = 3
 script = ExtResource("5_l0tt6")
 
-[node name="Sprite2D" type="Sprite2D" parent="Pierro" unique_id=478547613]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Pierro" unique_id=1938472910]
 position = Vector2(-1519, 1180)
-texture = ExtResource("6_jxno4")
-
-[node name="BowAnimatedSprite" type="AnimatedSprite2D" parent="Pierro" unique_id=1938472910]
-visible = false
-position = Vector2(-1519, 1180)
-scale = Vector2(0.0354, 0.0354)
+scale = Vector2(0.0467, 0.0467)
 sprite_frames = ExtResource("17_bowframes")
-animation = &"arco"
+animation = &"idle"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Pierro" unique_id=744257008]
 position = Vector2(-1519, 1180)

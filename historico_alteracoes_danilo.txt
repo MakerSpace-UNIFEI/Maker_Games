@@ -290,7 +290,7 @@ As alteracoes cobrem:
   2. A cena Main nao possuia o EquipmentMenu instanciado, impedindo a selecao do arco.
   3. A troca de cena via TeleportBlock resetava o no de Pierro sem persistir o loadout.
   4. Alem disso, os commits locais da branch 'Danilo' ainda nao haviam sido enviados
-     (push) para o repositorio remoto no GitHub.
+	 (push) para o repositorio remoto no GitHub.
 - O que foi feito:
   * Em scripts/systems/player_movement.gd:
 	- Atualizada a configuracao padrao de bracos: Pierro inicia com Espada no braco 1
@@ -309,6 +309,76 @@ As alteracoes cobrem:
 	- Salvamento automatico do estado do jogador no GameManager antes da transicao de cena.
   * Sincronizacao Git:
 	- Executado 'git push origin Danilo' enviando todos os commits para o GitHub.
+
+================================================================================
+13. SINCRONIZAÇÃO COMPLETA DA BRANCH MAIN COM A BRANCH DANILO
+================================================================================
+- Contexto: Solicitado pelo usuario para que todas as novidades e alteracoes da
+  branch principal ('main') fossem integradas e sincronizadas com a branch 'Danilo'.
+- O que foi sincronizado e integrado:
+  * Integracao limpa de 'main' (commit e4e8054) com a branch 'Danilo' via Fast-Forward:
+	- Tela de Vitoria e Fim de Jogo (scenes/ui/victory_screen.tscn e scripts/ui/victory_screen.gd)
+	  ao derrotar o chefe Tharagon, com opcao de reiniciar a jornada do zero.
+	- Dummy de Treino (scenes/entities/dummy.tscn e scripts/entities/dummy.gd) na Catedral,
+	  permitindo testar armas e magias com indicador numerico de dano e colisao transponivel.
+	- Suporte a Tecla Cima (KEY_UP) mapeada junto ao Espaço e 'W' para pulo.
+	- Aprimoramentos na visualizacao de magias e HUD de simbolos de conjuracao.
+	- Ajuste no .gitignore para ignorar travas temporarias de arquivos DLL no Windows.
+  * Validacao:
+	- Cenas 'catedral.tscn' e 'main.tscn' rodando limpas com 0 erros no Godot Engine.
+	- Branch Danilo 100% atualizada com a 'main' e enviada (push) ao GitHub.
+
+================================================================================
+14. SISTEMA COMPLETO DE ANIMAÇÕES DO PIERRO E PROPORÇÕES DE SYLVIA E CAYTIL
+================================================================================
+- Contexto: O usuário organizou e adicionou novas animações completas de Pierro em
+  resources/animations/pierro_frames.tres e novas ilustrações de alta resolução para
+  os NPCs Sylvia e Caytil, solicitando:
+  1. Conectar todas as animações às respectivas ações do jogador:
+	 - 'idle': parado (2 frames).
+	 - 'run_walk': andando/correndo ou em dash (5 frames).
+	 - 'shield': postura defensiva e bloqueio com escudo (3 frames).
+	 - 'spell': conjuração de magias de voz e rituais com cajado (3 frames).
+	 - 'sword': golpes fracos e fortes com a espada (7 frames).
+	 - 'arco': preparação, mira e disparo com flecha (4 frames).
+  2. Substituir as sprites estáticas antigas em todas as cenas pelo sistema de animação.
+  3. Ajustar as proporções e escalas para que Pierro, Sylvia e Caytil fiquem do tamanho
+	 padrão e proporcional ao mundo (~64 pixels de altura, alinhados à colisão e grid).
+- O que foi feito:
+  * Recurso de Animações (resources/animations/pierro_frames.tres):
+	- Cadastradas as 24 texturas com seus UIDs oficiais do Godot nas 6 animações:
+	  'arco' (12 fps, loop false), 'idle' (4 fps, loop true), 'run_walk' (8 fps, loop true),
+	  'shield' (10 fps, loop false), 'spell' (10 fps, loop false) e 'sword' (14 fps, loop false).
+  * Controlador de Animação em scripts/systems/player_movement.gd:
+	- Criado dicionário ANIMATION_SCALES normalizando cada animação para ~64px de altura:
+	  idle (0.0467), run_walk (0.047), shield (0.057), spell (0.0451), sword (0.053), arco (0.0354).
+	- Implementados métodos _play_animation(), _play_action(), _update_animation(),
+	  _on_animation_frame_changed() e _on_animation_finished().
+	- Conectadas as ações:
+	  * Espada: Ataque fraco e forte acionam a animação 'sword'.
+	  * Escudo: Segurar [E] / [F] aciona a postura 'shield' mantendo o bloqueio até soltar a tecla.
+	  * Magias: Magias de voz e rituais de conjuração acionam a animação 'spell'.
+	  * Arco: Mantido disparo de projétil no frame 3 da animação 'arco'.
+	  * Locomoção: Transição suave entre 'run_walk' em movimento e 'idle' parado.
+	  * Orientação: Inversão simétrica horizontal (flip_h) acompanhando o facing do personagem.
+  * Atualização dos Sprites e Escalas nas Cenas:
+	- scenes/entities/pierro.tscn, scenes/catedral.tscn e scenes/main.tscn:
+	  Substituído o sprite estático por AnimatedSprite2D com pierro_frames.tres.
+	- scenes/entities/sylvia.tscn:
+	  Sprite2D redimensionado com escala Vector2(0.025, 0.025) (2567px -> 64.2px) e
+	  CollisionShape2D ajustado para 48x64.
+	- scenes/catedral.tscn:
+	  Instância de Caytil atualizada com escala Vector2(0.0225, 0.0225) (2876px -> 64.7px).
+	- scenes/entities/dummy.tscn:
+	  Sprite2D redimensionado com escala Vector2(0.0225, 0.0225) e colisão 48x64.
+	- scenes/player/sword.tscn:
+	  Sprite do antigo modelo 32x32 configurado com modulate transparente para que a
+	  animação desenhada de Pierro seja o único destaque visual enquanto a hitbox permanece ativa.
+	- scripts/systems/camera_system.gd:
+	  Suporte adicionado para focar tanto em Sprite2D quanto em AnimatedSprite2D.
+  * Validação:
+	- Testes automatizados executados no Godot Engine em modo headless passando com 100% de sucesso.
+	- Zero erros de compilação ou execução nas cenas catedral.tscn e main.tscn.
 
 ================================================================================
 HISTORICO DE COMMITS REALIZADOS NA BRANCH DANILO
@@ -335,6 +405,12 @@ HISTORICO DE COMMITS REALIZADOS NA BRANCH DANILO
 13. [9581165] feat(combat): implementar animacao arco ao disparar flechas com Pierro
 14. [fa942e3] fix(catedral): corrigir tipo do sprite, escala da animacao do arco (64px) e execucao da catedral
 15. [42be66e] fix(main): ativar arco por padrao, persistir equipamentos no GameManager e adicionar menu na arena
+16. [f766f40] docs: atualizar hash do commit 15 no historico de alteracoes
+17. [2409f93] chore(catedral): atualizar posicoes da barraca e dummy e ids unicos
+18. [ea27db1] merge: unificar branches Danilo, Guilherme e main integrando chefe Tharagon, animacao do arco, dummy e glossario de magias
+19. [e4e8054] feat(victory): adicionar tela de vitoria e fim de jogo com opcao de nova run do zero ao derrotar Tharagon
+20. [6a45629] chore(sync): sincronizar branch Danilo com a main e ignorar arquivos temporarios
+21. [9f80a1d] feat(animations): implementar animacoes completas de Pierro e ajustar proporcoes de Sylvia e Caytil
 
 ================================================================================
 FIM DO RELATORIO

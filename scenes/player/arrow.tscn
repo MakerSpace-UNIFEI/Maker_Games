@@ -1,7 +1,30 @@
 [gd_scene format=3 uid="uid://uby2hlyru8ob"]
 
 [ext_resource type="Script" uid="uid://8oou1n86cdbw" path="res://scripts/player/arrow.gd" id="1_r6vjf"]
-[ext_resource type="Texture2D" uid="uid://b74sjjjtcmuj8" path="res://assets/sprites/arrow.png" id="2_yob3x"]
+[ext_resource type="Texture2D" uid="uid://bx0q5ukn13wao" path="res://assets/sprites/arrow/arrow1.png" id="2_veofn"]
+[ext_resource type="Texture2D" uid="uid://rwmhfyp17qhw" path="res://assets/sprites/arrow/arrow2.png" id="3_rmyif"]
+[ext_resource type="Texture2D" uid="uid://q7udqoqxup5j" path="res://assets/sprites/arrow/arrow3.png" id="4_bx6d7"]
+[ext_resource type="Texture2D" uid="uid://cw3rkdj142uba" path="res://assets/sprites/arrow/arrow4.png" id="5_76ps7"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_l6ju2"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_veofn")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_rmyif")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_bx6d7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_76ps7")
+}],
+"loop": 1,
+"name": &"arrow",
+"speed": 10.0
+}]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_364ql"]
 radius = 8.0
@@ -9,9 +32,13 @@ radius = 8.0
 [node name="Arrow" type="Area2D" unique_id=2135221814]
 script = ExtResource("1_r6vjf")
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=792642951]
-scale = Vector2(1.5, 1.5)
-texture = ExtResource("2_yob3x")
+[node name="Sprite2D" type="AnimatedSprite2D" parent="." unique_id=179119272]
+scale = Vector2(0.04, 0.04)
+sprite_frames = SubResource("SpriteFrames_l6ju2")
+animation = &"arrow"
+autoplay = "arrow"
+frame = 1
+frame_progress = 0.6055844
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2052851599]
 shape = SubResource("CircleShape2D_364ql")

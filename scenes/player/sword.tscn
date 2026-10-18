@@ -11,6 +11,7 @@ height = 45.72737
 script = ExtResource("1_3ehq0")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1712930525]
+modulate = Color(1, 1, 1, 0)
 position = Vector2(-1, -71.5055)
 scale = Vector2(3.232049, 3.232049)
 texture = ExtResource("2_ciu6k")
