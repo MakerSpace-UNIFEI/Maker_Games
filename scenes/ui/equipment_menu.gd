@@ -36,7 +36,7 @@ signal menu_closed
 @onready var btn_add_test_point: Button = $Backdrop/WindowPanel/VBoxContainer/ContentArea/Columns/ColPerks/BtnAddPoint
 
 var is_open: bool = false
-var player: PlayerMovement = null
+var player: Pierro = null
 
 var _catalog: Dictionary = {}
 var _arm_keys: Array[String] = ["sword", "shield", "bow", "catalyst"]
@@ -63,9 +63,11 @@ func _find_player() -> void:
 		return
 
 	if get_tree() != null and get_tree().current_scene != null:
-		var found: Node = get_tree().current_scene.find_child("CharacterBody2D", true, false)
-		if found != null and found is PlayerMovement:
-			player = found as PlayerMovement
+		var found: Node = get_tree().current_scene.find_child("Pierro", true, false)
+		if found == null:
+			found = get_tree().current_scene.find_child("CharacterBody2D", true, false)
+		if found != null and found is Pierro:
+			player = found as Pierro
 
 
 func _unhandled_input(event: InputEvent) -> void:

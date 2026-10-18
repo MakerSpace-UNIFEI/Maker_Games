@@ -58,11 +58,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	# [TESTE DE BARRA DE VIDA]: Pressione 'K' para perder vida (-10) e 'L' para curar (+10)
 	if event is InputEventKey and event.is_pressed() and not event.is_echo():
 		if event.physical_keycode == KEY_K or event.keycode == KEY_K:
-			var player_body: CharacterBody2D = get_node_or_null("CharacterBody2D") as CharacterBody2D
+			var player_body: CharacterBody2D = get_node_or_null("Pierro") as CharacterBody2D
+			if player_body == null:
+				player_body = get_node_or_null("CharacterBody2D") as CharacterBody2D
 			if player_body != null and player_body.has_method("take_damage"):
 				player_body.take_damage(10)
 		elif event.physical_keycode == KEY_L or event.keycode == KEY_L:
-			var player_body: CharacterBody2D = get_node_or_null("CharacterBody2D") as CharacterBody2D
+			var player_body: CharacterBody2D = get_node_or_null("Pierro") as CharacterBody2D
+			if player_body == null:
+				player_body = get_node_or_null("CharacterBody2D") as CharacterBody2D
 			if player_body != null:
 				if player_body.has_method("is_alive") and not player_body.is_alive():
 					player_body.reset_stats()
@@ -96,11 +100,13 @@ func _run_health_test() -> void:
 	print("--- TESTE AUTOMATIZADO DA BARRA DE VIDA ---")
 	var bar: TextureProgressBar = get_node_or_null("CanvasLayer/HealthContainer/TextureProgressBar") as TextureProgressBar
 	var label: Label = get_node_or_null("CanvasLayer/HealthContainer/HealthLabel") as Label
-	var player: PlayerMovement = get_node_or_null("CharacterBody2D") as PlayerMovement
+	var player: Pierro = get_node_or_null("Pierro") as Pierro
+	if player == null:
+		player = get_node_or_null("CharacterBody2D") as Pierro
 
 	assert(bar != null, "TextureProgressBar não encontrado!")
 	assert(label != null, "HealthLabel não encontrado!")
-	assert(player != null, "PlayerMovement não encontrado!")
+	assert(player != null, "Pierro não encontrado!")
 
 	print("[1] Estado inicial:")
 	print("    Bar value: ", bar.value, " | Label text: ", label.text)
