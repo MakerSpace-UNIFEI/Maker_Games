@@ -64,6 +64,9 @@ func _ready() -> void:
 	if OS.has_environment("TEST_CUBO"):
 		call_deferred(&"_run_cubo_solido_visibility_test")
 
+	if OS.has_environment("TEST_THARAGON_SPELLS"):
+		call_deferred(&"_run_tharagon_and_spells_test")
+
 
 ## Oculta os blocos e nós de 'cuboSolido' no início do jogo, preservando colisões físicas
 func _hide_cubo_solido() -> void:
@@ -445,4 +448,72 @@ func _run_cubo_solido_visibility_test() -> void:
 	print("    -> Nós denominados cuboSolido ficam com visible = false OK")
 
 	print("=== TODOS OS TESTES DE VISIBILIDADE DO CUBOSOLIDO PASSARAM COM SUCESSO! ===")
+	get_tree().quit()
+
+
+func _run_tharagon_and_spells_test() -> void:
+	print("--- TESTE AUTOMATIZADO DE THARAGON E SPELLS DE CONJURAÇÃO ---")
+
+	# 1. Spells de Conjuração
+	print("[1] Testando Projéteis de Conjuração de Pierro:")
+	var proj_scene: PackedScene = load("res://scenes/player/conjuration_projectile.tscn")
+	assert(proj_scene != null, "Falha ao carregar conjuration_projectile.tscn!")
+
+	for sid in ["spell_conjure_fire", "spell_conjure_sword", "spell_conjure_gravity"]:
+		var p: ConjurationProjectile = proj_scene.instantiate() as ConjurationProjectile
+		p.spell_id = sid
+		add_child(p)
+		var spr: AnimatedSprite2D = p.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
+		assert(spr != null, "AnimatedSprite2D ausente no projétil!")
+		assert(spr.animation == sid, "Animação incorreta para %s: %s" % [sid, spr.animation])
+		print("    -> Projétil %s: anim '%s', scale %s OK" % [sid, spr.animation, str(spr.scale)])
+		p.queue_free()
+
+	# 2. Catálogo de Upgrades e Nome Adaptado
+	print("[2] Testando Catálogo de Upgrades e Nome Adaptado:")
+	var catalog: Dictionary = Upgrade.get_catalog()
+	assert("spell_conjure_sword" in catalog, "spell_conjure_sword não encontrada no catálogo!")
+	assert(catalog["spell_conjure_sword"].name == "Feixe Arcano", "Nome da spell deveria ser 'Feixe Arcano', obtido: %s" % catalog["spell_conjure_sword"].name)
+	print("    -> Nome adaptado para 'Feixe Arcano' OK")
+
+	# 3. Tharagon e Animações
+	print("[3] Testando Chefe Tharagon e Animações:")
+	var tharagon: Tharagon = get_node_or_null("Tharagon") as Tharagon
+	assert(tharagon != null, "Tharagon não encontrado na cena Main!")
+	assert(tharagon.anim_sprite != null, "AnimatedSprite2D do Tharagon não encontrado!")
+	assert(tharagon.anim_sprite.sprite_frames.has_animation("idle"), "Animação idle do Tharagon ausente!")
+	assert(tharagon.anim_sprite.sprite_frames.has_animation("axe"), "Animação axe do Tharagon ausente!")
+	assert(tharagon.anim_sprite.sprite_frames.has_animation("spells"), "Animação spells do Tharagon ausente!")
+	print("    -> Animações idle, axe e spells verificadas OK")
+	print("    -> Escala do Tharagon: %s (chefe colossal) OK" % str(tharagon.anim_sprite.scale))
+
+	# 4. As 3 Magias de Raio
+	print("[4] Testando as 3 Magias de Raios do Tharagon:")
+	var vert_inst = tharagon.lightning_vertical_scene.instantiate()
+	add_child(vert_inst)
+	assert(vert_inst.get_node_or_null("AnimatedSprite2D") != null, "AnimatedSprite2D do raio vertical ausente!")
+	print("    -> Raio Vertical (raio_vertical) OK")
+	vert_inst.queue_free()
+
+	var wave_inst = tharagon.lightning_wave_scene.instantiate()
+	add_child(wave_inst)
+	assert(wave_inst.get_node_or_null("AnimatedSprite2D") != null, "AnimatedSprite2D do raio 1 (onda) ausente!")
+	print("    -> Raio 1 (onda horizontal) OK")
+	wave_inst.queue_free()
+
+	var burst_inst = tharagon.lightning_burst_scene.instantiate()
+	add_child(burst_inst)
+	assert(burst_inst.get_node_or_null("AnimatedSprite2D") != null, "AnimatedSprite2D do raio 2 (detonação) ausente!")
+	print("    -> Raio 2 (detonação em área) OK")
+	burst_inst.queue_free()
+
+	# 5. Dialogic
+	print("[5] Testando Imagens dos Personagens no Dialogic:")
+	var p_dch: String = FileAccess.get_file_as_string("res://resources/dialogues/pierro.dch")
+	assert(p_dch.contains("Pierro/idle/idle1.png"), "pierro.dch não aponta para idle1.png!")
+	var t_dch: String = FileAccess.get_file_as_string("res://resources/dialogues/tharagon.dch")
+	assert(t_dch.contains("Tharagon/idle/idle1.png"), "tharagon.dch não aponta para idle1.png!")
+	print("    -> Dialogic DCH atualizados com artes detalhadas OK")
+
+	print("=== TODOS OS TESTES PASSARAM COM 100% DE SUCESSO! ===")
 	get_tree().quit()

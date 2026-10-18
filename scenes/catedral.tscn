@@ -40,9 +40,9 @@ sources/1 = SubResource("TileSetAtlasSource_pmjc4")
 sources/2 = SubResource("TileSetAtlasSource_605ht")
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_yhvpp"]
-size = Vector2(64, 64)
+size = Vector2(56, 112)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_4h5pk"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_owdn1"]
 resource_local_to_scene = true
 size = Vector2(64, 258)
 
@@ -85,7 +85,7 @@ auto_intro_timeline = "startrun"
 interactive_timeline = "firstcaytil"
 
 [node name="Sprite2D" parent="Caytil" index="0" unique_id=39990079]
-scale = Vector2(0.0225, 0.0225)
+scale = Vector2(0.045, 0.045)
 texture = ExtResource("5_1u2h4")
 
 [node name="Pierro" type="CharacterBody2D" parent="." unique_id=1512968659]
@@ -151,7 +151,7 @@ target_scene = "uid://b6x8q4j2n5k1p"
 
 [node name="CollisionShape2D" parent="TeleportBlock" index="0"]
 position = Vector2(0, -14)
-shape = SubResource("RectangleShape2D_4h5pk")
+shape = SubResource("RectangleShape2D_owdn1")
 
 [node name="ColorRect" parent="TeleportBlock" index="1"]
 offset_top = -143.0

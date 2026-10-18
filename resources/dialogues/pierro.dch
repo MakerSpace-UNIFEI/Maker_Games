@@ -19,7 +19,7 @@
 &"portraits": {
 "pierro": {
 "export_overrides": {
-"image": "\"res://assets/sprites/Pierro/Personagem.png\""
+"image": "\"res://assets/sprites/Pierro/idle/idle1.png\""
 },
 "mirror": false,
 "offset": Vector2(0, 0),

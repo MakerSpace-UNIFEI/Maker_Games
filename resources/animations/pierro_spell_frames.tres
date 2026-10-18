@@ -1,0 +1,82 @@
+[gd_resource type="SpriteFrames" load_steps=18 format=3]
+
+[ext_resource type="Texture2D" uid="uid://bq8vwavxlgtfu" path="res://assets/sprites/Pierro/spells_effects/spell1/spell1_1.png" id="1_f1"]
+[ext_resource type="Texture2D" uid="uid://cm6ulmvjt7rm3" path="res://assets/sprites/Pierro/spells_effects/spell1/spell1_2.png" id="2_f2"]
+[ext_resource type="Texture2D" uid="uid://bjgsixv6xhkn4" path="res://assets/sprites/Pierro/spells_effects/spell1/spell1_3.png" id="3_f3"]
+[ext_resource type="Texture2D" uid="uid://cydq7ejuuu3nq" path="res://assets/sprites/Pierro/spells_effects/spell1/spell1_4.png" id="4_f4"]
+[ext_resource type="Texture2D" uid="uid://dfrakacf7pwxt" path="res://assets/sprites/Pierro/spells_effects/spell1/spell1_5.png" id="5_f5"]
+
+[ext_resource type="Texture2D" uid="uid://be2iud6syjoi0" path="res://assets/sprites/Pierro/spells_effects/spell2/spell2_1.png" id="6_s1"]
+[ext_resource type="Texture2D" uid="uid://b5afxtf1ecxlf" path="res://assets/sprites/Pierro/spells_effects/spell2/spell2_2.png" id="7_s2"]
+[ext_resource type="Texture2D" uid="uid://clcbok24uerj7" path="res://assets/sprites/Pierro/spells_effects/spell2/spell2_3.png" id="8_s3"]
+[ext_resource type="Texture2D" uid="uid://xpotebgookjs" path="res://assets/sprites/Pierro/spells_effects/spell2/spell2_4.png" id="9_s4"]
+
+[ext_resource type="Texture2D" uid="uid://cnd0o81k34syg" path="res://assets/sprites/Pierro/spells_effects/spell3/spell3_1.png" id="10_g1"]
+[ext_resource type="Texture2D" uid="uid://d24kg3sl57xwq" path="res://assets/sprites/Pierro/spells_effects/spell3/spell3_2.png" id="11_g2"]
+[ext_resource type="Texture2D" uid="uid://bsq0oshi080rw" path="res://assets/sprites/Pierro/spells_effects/spell3/spell3_3.png" id="12_g3"]
+[ext_resource type="Texture2D" uid="uid://by0j02evu10yj" path="res://assets/sprites/Pierro/spells_effects/spell3/spell3_4.png" id="13_g4"]
+[ext_resource type="Texture2D" uid="uid://bek2casm22pix" path="res://assets/sprites/Pierro/spells_effects/spell3/spell3_5.png" id="14_g5"]
+[ext_resource type="Texture2D" uid="uid://c0e74y8rjbpte" path="res://assets/sprites/Pierro/spells_effects/spell3/spell3_6.png" id="15_g6"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_f1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_f2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_f3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_f4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_f5")
+}],
+"loop": true,
+"name": &"spell_conjure_fire",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6_s1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_s2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_s3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_s4")
+}],
+"loop": true,
+"name": &"spell_conjure_sword",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("10_g1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_g2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_g3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_g4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_g5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15_g6")
+}],
+"loop": true,
+"name": &"spell_conjure_gravity",
+"speed": 10.0
+}]

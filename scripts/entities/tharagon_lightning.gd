@@ -37,6 +37,7 @@ extends Node2D
 @onready var outer_line: Line2D = $BoltContainer/OuterLine
 @onready var inner_line: Line2D = $BoltContainer/InnerLine
 @onready var ground_marker: Node2D = $GroundMarker
+@onready var anim_sprite: AnimatedSprite2D = get_node_or_null("AnimatedSprite2D")
 
 var _hit_bodies: Array[Node] = []
 var _is_striking: bool = false
@@ -117,8 +118,12 @@ func _strike() -> void:
 	if warning_rect != null:
 		warning_rect.visible = false
 
-	# Gera a geometria elétrica procedural do raio vertical
+	# Gera a geometria elétrica procedural e toca animação de raio_vertical
 	_generate_lightning_geometry()
+
+	if anim_sprite != null:
+		anim_sprite.visible = true
+		anim_sprite.play(&"strike")
 
 	if bolt_container != null:
 		bolt_container.visible = true
@@ -187,8 +192,10 @@ func _dissipate() -> void:
 		damage_area.set_deferred("monitoring", false)
 
 	var fade_tw := create_tween()
+	if anim_sprite != null:
+		fade_tw.tween_property(anim_sprite, "modulate:a", 0.0, 0.15).set_trans(Tween.TRANS_QUAD)
 	if bolt_container != null:
-		fade_tw.tween_property(bolt_container, "modulate:a", 0.0, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		fade_tw.parallel().tween_property(bolt_container, "modulate:a", 0.0, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	if ground_marker != null:
 		fade_tw.parallel().tween_property(ground_marker, "modulate:a", 0.0, 0.15)
 

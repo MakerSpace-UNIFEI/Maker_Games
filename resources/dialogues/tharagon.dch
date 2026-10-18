@@ -19,7 +19,7 @@
 &"portraits": {
 "tharagon": {
 "export_overrides": {
-"image": "\"res://assets/sprites/Tharagon.png\""
+"image": "\"res://assets/sprites/Tharagon/idle/idle1.png\""
 },
 "mirror": false,
 "offset": Vector2(0, 0),

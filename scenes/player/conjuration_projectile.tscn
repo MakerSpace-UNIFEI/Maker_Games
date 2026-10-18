@@ -1,9 +1,10 @@
 [gd_scene format=3 uid="uid://b7wam3c1x8q2k"]
 
 [ext_resource type="Script" path="res://scripts/player/conjuration_projectile.gd" id="1_cproj"]
+[ext_resource type="SpriteFrames" path="res://resources/animations/pierro_spell_frames.tres" id="2_frames"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_cp"]
-radius = 18.0
+radius = 24.0
 
 [node name="ConjurationProjectile" type="Area2D"]
 collision_layer = 0
@@ -12,3 +13,8 @@ script = ExtResource("1_cproj")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_cp")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("2_frames")
+animation = &"spell_conjure_fire"
+autoplay = "spell_conjure_fire"
