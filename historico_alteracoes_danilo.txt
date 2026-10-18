@@ -357,7 +357,7 @@ HISTORICO DE COMMITS REALIZADOS NA BRANCH DANILO
 17. [2409f93] chore(catedral): atualizar posicoes da barraca e dummy e ids unicos
 18. [ea27db1] merge: unificar branches Danilo, Guilherme e main integrando chefe Tharagon, animacao do arco, dummy e glossario de magias
 19. [e4e8054] feat(victory): adicionar tela de vitoria e fim de jogo com opcao de nova run do zero ao derrotar Tharagon
-20. [proximo] chore(sync): sincronizar branch Danilo com a main e ignorar arquivos temporarios
+20. [6a45629] chore(sync): sincronizar branch Danilo com a main e ignorar arquivos temporarios
 
 ================================================================================
 FIM DO RELATORIO
