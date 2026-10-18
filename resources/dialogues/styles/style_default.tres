@@ -12,6 +12,10 @@
 
 [sub_resource type="Resource" id="Resource_1cyj6"]
 script = ExtResource("2_i34tx")
+overrides = {
+"global_font": "res://assets/fonts/Pixelify_Sans/static/PixelifySans-Medium.ttf",
+"global_font_size": 30
+}
 
 [sub_resource type="Resource" id="Resource_jk75o"]
 script = ExtResource("2_i34tx")
@@ -25,22 +29,44 @@ scene = ExtResource("4_8y2vo")
 script = ExtResource("2_i34tx")
 scene = ExtResource("3_epko4")
 overrides = {
-"box_distance": 35,
-"box_size": Vector2(1050, 210),
+"box_distance": 40,
+"box_size": Vector2(1300, 260),
+"custom_bold_font": "res://assets/fonts/Pixelify_Sans/static/PixelifySans-Bold.ttf",
+"custom_bold_italic_font": "res://assets/fonts/Pixelify_Sans/static/PixelifySans-BoldItalic.tres",
+"custom_italic_font": "res://assets/fonts/Pixelify_Sans/static/PixelifySans-Italic.tres",
+"custom_normal_font": "res://assets/fonts/Pixelify_Sans/static/PixelifySans-Medium.ttf",
 "name_label_color_mode": 1,
-"name_label_custom_size": 28,
+"name_label_custom_size": 34,
+"name_label_customfont": "res://assets/fonts/Pixelify_Sans/static/PixelifySans-Bold.ttf",
+"name_label_use_global_font": false,
 "name_label_use_global_size": false,
-"text_custom_size": 24,
-"text_use_global_size": false
+"portrait_stretch_factor": 0.25,
+"text_custom_size": 30,
+"text_use_global_size": false,
+"use_global_fonts": false
 }
 
 [sub_resource type="Resource" id="Resource_axty6"]
 script = ExtResource("2_i34tx")
 scene = ExtResource("5_ll78j")
+overrides = {
+"font_custom": "res://assets/fonts/Pixelify_Sans/static/PixelifySans-Medium.ttf",
+"font_text_size": 24,
+"font_title_size": 28,
+"font_use_global": true
+}
 
 [sub_resource type="Resource" id="Resource_xh5pc"]
 script = ExtResource("2_i34tx")
 scene = ExtResource("6_36eid")
+overrides = {
+"boxes_min_size": Vector2(600, 56),
+"boxes_v_separation": 14,
+"font_custom": "res://assets/fonts/Pixelify_Sans/static/PixelifySans-SemiBold.ttf",
+"font_size_custom": 28,
+"font_size_use_global": false,
+"font_use_global": false
+}
 
 [sub_resource type="Resource" id="Resource_ytmk0"]
 script = ExtResource("2_i34tx")
@@ -49,6 +75,14 @@ scene = ExtResource("7_hx5el")
 [sub_resource type="Resource" id="Resource_yjxtw"]
 script = ExtResource("2_i34tx")
 scene = ExtResource("8_00chv")
+overrides = {
+"font_custom_bold": "res://assets/fonts/Pixelify_Sans/static/PixelifySans-Bold.ttf",
+"font_custom_italics": "res://assets/fonts/Pixelify_Sans/static/PixelifySans-Italic.tres",
+"font_custom_normal": "res://assets/fonts/Pixelify_Sans/static/PixelifySans-Medium.ttf",
+"font_custom_size": 26,
+"font_use_global_fonts": false,
+"font_use_global_size": false
+}
 
 [resource]
 script = ExtResource("9_sdr6x")

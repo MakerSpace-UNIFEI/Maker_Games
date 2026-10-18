@@ -18,9 +18,11 @@ extends CharacterBody2D
 
 @export_group("Timelines do Dialogic")
 ## Timeline que toca automaticamente ao entrar na Catedral (após o Fade-In).
+## Aceita o nome simples ("startrun"), com subpasta ("caytil/startrun") ou caminho completo.
 @export var auto_intro_timeline: String = "startrun"
 
 ## Timeline que toca quando o jogador interage com a tecla 'E' após a introdução.
+## Aceita o nome simples ("firstcaytil"), com subpasta ("caytil/firstcaytil") ou caminho completo.
 @export var interactive_timeline: String = "firstcaytil"
 
 @export_group("Física e Colisão")
@@ -118,12 +120,19 @@ func _wait_fade_and_start_intro() -> void:
 		# Se a cena foi iniciada diretamente pelo editor (F6), aguarda 0.3s
 		await get_tree().create_timer(0.3).timeout
 
-	if auto_intro_timeline.is_empty() or Dialogic == null:
+	# Verifica se há uma timeline prioritária pendente no GameManager (ex: 'scndcaytil' após a morte)
+	var intro_to_play: String = auto_intro_timeline
+	if GameManager != null and not GameManager.pending_intro_timeline.is_empty():
+		intro_to_play = GameManager.pending_intro_timeline
+		GameManager.pending_intro_timeline = ""
+
+	if intro_to_play.is_empty() or Dialogic == null:
 		_intro_completed = true
 		return
 
-	# Inicia o diálogo startrun automaticamente sem intervenção do jogador
-	Dialogic.start(auto_intro_timeline)
+	# Inicia o diálogo automaticamente sem intervenção do jogador
+	var target_intro := _resolve_timeline(intro_to_play)
+	Dialogic.start(target_intro)
 	if Dialogic.Inputs != null:
 		Dialogic.Inputs.block_input(0.2)
 
@@ -139,9 +148,29 @@ func _start_interactive_dialogue() -> void:
 	if prompt_label != null:
 		prompt_label.visible = false
 
-	Dialogic.start(interactive_timeline)
+	var target_interactive := _resolve_timeline(interactive_timeline)
+	Dialogic.start(target_interactive)
 	if Dialogic.Inputs != null:
 		Dialogic.Inputs.block_input(0.2)
+
+
+## Resolve a timeline considerando nome simples, subpasta ("caytil/...") ou caminho completo
+func _resolve_timeline(t_name: String) -> String:
+	if t_name.is_empty():
+		return ""
+	if "://" in t_name or DialogicResourceUtil.timeline_resource_exists(t_name):
+		return t_name
+	if DialogicResourceUtil.timeline_resource_exists("caytil/" + t_name):
+		return "caytil/" + t_name
+	if t_name.begins_with("caytil/"):
+		var pure_name := t_name.trim_prefix("caytil/")
+		if DialogicResourceUtil.timeline_resource_exists(pure_name):
+			return pure_name
+	var base_clean := t_name.get_file().trim_suffix(".dtl")
+	var fallback_path := "res://resources/dialogues/timelines/caytil/%s.dtl" % base_clean
+	if ResourceLoader.exists(fallback_path):
+		return fallback_path
+	return t_name
 
 
 func _on_dialogic_timeline_ended() -> void:
@@ -188,6 +217,8 @@ func _on_interaction_area_body_exited(body: Node) -> void:
 func _is_valid_player(body: Node) -> bool:
 	if body == null or body == self:
 		return false
-	if body is CharacterBody2D:
+	if body is Pierro or body.name == "Pierro":
+		return true
+	if body is CharacterBody2D and body.name != "Sylvia":
 		return true
 	return false

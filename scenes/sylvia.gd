@@ -23,7 +23,8 @@ extends CharacterBody2D
 # PROPRIEDADES EXPORTADAS (Inspector da Godot)
 # =============================================================================
 
-## [ONDE MODIFICAR]: Nome exato da Timeline do Dialogic que a Sylvia vai abrir.
+## [ONDE MODIFICAR]: Nome da Timeline do Dialogic que a Sylvia vai abrir.
+## Aceita nome simples ("firstsylvia"), com subpasta ("sylvia/firstsylvia") ou caminho completo.
 @export var timeline_name: String = "firstsylvia"
 
 ## [ONDE MODIFICAR]: Se verdadeiro, o jogador pode atravessar a Sylvia livremente.
@@ -162,9 +163,29 @@ func _start_interaction() -> void:
 		prompt_label.visible = false
 
 	# Inicia a timeline no Dialogic e bloqueia o input por 0.2s para o 'E' inicial não pular a 1ª fala
-	Dialogic.start(timeline_name)
+	var target_timeline := _resolve_timeline(timeline_name)
+	Dialogic.start(target_timeline)
 	if Dialogic.Inputs != null:
 		Dialogic.Inputs.block_input(0.2)
+
+
+## Resolve a timeline considerando nome simples, subpasta ("sylvia/...") ou caminho completo
+func _resolve_timeline(t_name: String) -> String:
+	if t_name.is_empty():
+		return ""
+	if "://" in t_name or DialogicResourceUtil.timeline_resource_exists(t_name):
+		return t_name
+	if DialogicResourceUtil.timeline_resource_exists("sylvia/" + t_name):
+		return "sylvia/" + t_name
+	if t_name.begins_with("sylvia/"):
+		var pure_name := t_name.trim_prefix("sylvia/")
+		if DialogicResourceUtil.timeline_resource_exists(pure_name):
+			return pure_name
+	var base_clean := t_name.get_file().trim_suffix(".dtl")
+	var fallback_path := "res://resources/dialogues/timelines/sylvia/%s.dtl" % base_clean
+	if ResourceLoader.exists(fallback_path):
+		return fallback_path
+	return t_name
 
 
 ## Notificação chamada quando uma timeline do Dialogic termina
@@ -196,6 +217,8 @@ func _on_interaction_area_body_exited(body: Node) -> void:
 func _is_valid_player(body: Node) -> bool:
 	if body == null or body == self:
 		return false
-	if body is CharacterBody2D:
+	if body is Pierro or body.name == "Pierro":
+		return true
+	if body is CharacterBody2D and body.name != "Caytil":
 		return true
 	return false

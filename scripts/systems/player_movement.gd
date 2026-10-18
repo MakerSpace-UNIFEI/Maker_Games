@@ -1,29 +1,35 @@
 ## ============================================================================
-## SISTEMA / ENTIDADE: PlayerMovement (Movimentação, Status e Combate) - v4
+## ENTIDADE / SISTEMA: Pierro (Protagonista - Movimentação, Status e Combate)
 ## ============================================================================
 ## RESPONSABILIDADE:
-## - Controla a movimentação física completa (Plataforma 2D e Top-Down).
-## - Gerencia Status (Vida, Velocidade, Altura do Pulo).
-## - Sistema de Upgrades:
+## - Controla a movimentação física completa do protagonista Pierro (CharacterBody2D).
+## - Gerencia Status (Vida, Velocidade, Altura do Pulo, Invulnerabilidade).
+## - Movimentação e Física:
+##     * Deslocamento horizontal, aceleração, atrito, gravidade.
+##     * Pulo variável sustentado, Apex Smoothing, Coyote Time e Jump Buffer.
+##     * Travessia e assistência de subida em plataformas One-Way.
+##     * Dash veloz com Shift.
+## - Sistema de Upgrades e Equipamentos:
 ##     * Maldições (`curses: int = 1`): Determina a quantidade de slots de Mente.
 ##     * Pontos de Melhorias (`upgrade_points: int = 0`): Consumidos para adquirir
 ##       melhorias passivas na barraca de equipamentos.
 ##     * Equipamentos dos Braços (Espada, Escudo, Arco, Catalisador).
 ##     * Magias de Mente (Magia de Voz e Magia de Conjuração).
+## - Sistema de Movimentação e Físicas:
+##     * WASD / Setas / Analógico: Movimentação horizontal e vertical.
+##     * 'Espaço' (ou 'W' / 'Seta Cima'): Pulo com altura variável e coyote time.
+##     * 'Shift': Dash veloz.
+##     * 'S' (ou 'Seta Baixo'): Atravessar plataformas One-Way.
 ## - Sistema de Combate e Habilidades:
-##     * 'Q' (ou Botão 1 do mouse): Ataque fraco da espada.
-##     * 'W': Ataque forte da espada (dano aumentado, porém mais lento).
-##     * 'E': Defesa com o Escudo Roxo (reduz o dano sofrido).
-##            Se realizado no tempo certo (janela inicial), realiza PARRY
-##            negando 100% de qualquer dano recebido!
-##     * 'A' (ou Botão 2 do mouse): Ataque à distância puxando e disparando o arco.
-##     * '1': Magia do tipo VOZ (conjuração imediata com Cooldown/recarga).
-##     * 'R': Magia de CONJURAÇÃO (câmera lenta + código ritual com as setas
-##            [CIMA, BAIXO, CIMA, BAIXO]; se equipada na Mente, exibe o código).
-##     * 'Shift': DASH veloz na direção do movimento, avança mais que o pulo
-##            e desacelera instantaneamente após a distância percorrida.
+##     * Botão Esquerdo do Mouse (ou 'J'): Ataque fraco da espada.
+##     * 'Q' (ou 'K'): Ataque forte da espada (dano aumentado, porém mais lento).
+##     * 'E', 'F' (ou Botão do Meio do Mouse): Defesa com o Escudo Roxo (com janela de Parry que nega 100% de dano!).
+##     * Botão Direito do Mouse: Disparo com Arco e Flecha puxando e atirando à distância.
+##     * '1' (ou 'V'): Magia do tipo VOZ (conjuração imediata com Cooldown).
+##     * 'R' (ou '2'): Magia de CONJURAÇÃO (câmera lenta + código ritual com as setas ou WASD).
+## - Integração com Diálogos do Dialogic (congela física durante conversas).
 ## ============================================================================
-class_name PlayerMovement
+class_name Pierro
 extends CharacterBody2D
 
 
@@ -50,7 +56,6 @@ const ACTION_DASH: StringName = &"dash"
 
 ## Limite máximo de Magias de Voz equipadas simultaneamente (Botões 1, 2 e 3).
 const MAX_VOICE_SPELLS: int = 3
-
 
 # =============================================================================
 # STATUS DO PROTAGONISTA
@@ -190,6 +195,9 @@ const MAX_VOICE_SPELLS: int = 3
 @export var conjuration_projectile_scene: PackedScene = preload("res://scenes/player/conjuration_projectile.tscn")
 @export var conjuration_overlay_scene: PackedScene = preload("res://scenes/ui/conjuration_overlay.tscn")
 @export var spells_hud_scene: PackedScene = preload("res://scenes/ui/spells_hud.tscn")
+@export var bow_frames: SpriteFrames = preload("res://resources/animations/pierro_bow_frames.tres")
+@export var bow_scale: Vector2 = Vector2(0.0354, 0.0354)
+@export var bow_animation_speed: float = 10.0
 
 
 # =============================================================================
@@ -203,11 +211,13 @@ var min_jump_velocity: float = -450.0:
 
 var _default_gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity", 980.0)
 
-@onready var sprite: Sprite2D = get_node_or_null("Sprite2D")
+@onready var sprite: Node2D = get_node_or_null("Sprite2D")
+@onready var bow_anim: AnimatedSprite2D = get_node_or_null("BowAnimatedSprite")
 @onready var collision_shape: CollisionShape2D = _find_collision_shape()
 @onready var sword: Node2D = get_node_or_null("sword")
 var shield_node: PlayerShield = null
 var conjuration_overlay: ConjurationOverlay = null
+var _arrow_spawned_this_shot: bool = false
 
 var _is_jumping: bool = false
 var _is_dead: bool = false
@@ -254,6 +264,7 @@ func _ready() -> void:
 	z_index = 1
 
 	_setup_shield_node()
+	_setup_bow_animation()
 	_setup_default_upgrades()
 	_setup_hud_and_overlays()
 
@@ -268,23 +279,101 @@ func _ready() -> void:
 			Dialogic.timeline_ended.connect(_on_dialogue_ended)
 
 
+func _setup_bow_animation() -> void:
+	if bow_anim == null:
+		bow_anim = get_node_or_null("BowAnimatedSprite") as AnimatedSprite2D
+
+	if bow_anim == null and sprite is AnimatedSprite2D:
+		bow_anim = sprite as AnimatedSprite2D
+		if bow_anim.sprite_frames == null and bow_frames != null:
+			bow_anim.sprite_frames = bow_frames
+		bow_anim.scale = bow_scale
+	elif bow_anim == null:
+		bow_anim = AnimatedSprite2D.new()
+		bow_anim.name = "BowAnimatedSprite"
+		bow_anim.z_index = 1
+		add_child(bow_anim)
+		if bow_frames != null:
+			bow_anim.sprite_frames = bow_frames
+		bow_anim.scale = bow_scale
+		bow_anim.centered = true
+		var base_pos: Vector2 = Vector2.ZERO
+		if sprite != null:
+			base_pos = sprite.position
+		elif collision_shape != null:
+			base_pos = collision_shape.position
+		bow_anim.position = base_pos
+		bow_anim.visible = false
+	else:
+		if bow_anim.sprite_frames == null and bow_frames != null:
+			bow_anim.sprite_frames = bow_frames
+		bow_anim.scale = bow_scale
+		bow_anim.centered = true
+		bow_anim.visible = false
+
+	if bow_anim != null:
+		if not bow_anim.animation_finished.is_connected(_on_bow_animation_finished):
+			bow_anim.animation_finished.connect(_on_bow_animation_finished)
+		if not bow_anim.frame_changed.is_connected(_on_bow_frame_changed):
+			bow_anim.frame_changed.connect(_on_bow_frame_changed)
+
+
 func _setup_shield_node() -> void:
 	shield_node = get_node_or_null("Shield") as PlayerShield
 	if shield_node == null and shield_scene != null:
 		shield_node = shield_scene.instantiate() as PlayerShield
 		if shield_node != null:
 			shield_node.name = "Shield"
-			# Posiciona na mesma altura da colisão
-			var offset_y: float = 0.0
-			if collision_shape != null:
-				offset_y = collision_shape.position.y
-			elif sprite != null:
-				offset_y = sprite.position.y
-			shield_node.position = Vector2(0, offset_y)
+			shield_node.z_index = 2
 			add_child(shield_node)
+			_update_shield_position()
+			shield_node.deactivate()
+
+
+## Mantém o escudo alinhado ao centro visual do Pierro na direção correta
+func _update_shield_position() -> void:
+	if shield_node == null:
+		return
+	var base_pos: Vector2 = Vector2.ZERO
+	if sprite != null:
+		base_pos = sprite.position
+	elif collision_shape != null:
+		base_pos = collision_shape.position
+	shield_node.position = base_pos + Vector2(36.0 * facing, 0.0)
+	shield_node.z_index = 2
+
+
+## Verifica se uma determinada categoria de arma está equipada em algum dos dois braços
+func has_equipped_arm(type: Upgrade.ArmType) -> bool:
+	if arm_left != null and arm_left.arm_type == type:
+		return true
+	if arm_right != null and arm_right.arm_type == type:
+		return true
+	return false
+
+
+## Verifica se um ID específico de equipamento está equipado nos braços
+func has_equipped_arm_id(arm_id: String) -> bool:
+	if arm_left != null and arm_left.id == arm_id:
+		return true
+	if arm_right != null and arm_right.id == arm_id:
+		return true
+	return false
+
+
+## Verifica se uma magia do tipo especificado está equipada nos slots de mente
+func has_equipped_mind_spell(spell_t: Upgrade.SpellType) -> bool:
+	for sp in mind_spells:
+		if sp != null and sp.spell_type == spell_t:
+			return true
+	return false
 
 
 func _setup_default_upgrades() -> void:
+	if GameManager != null and GameManager.has_saved_data:
+		GameManager.load_player_data(self)
+		return
+
 	var catalog: Dictionary = Upgrade.get_catalog()
 	if arm_left == null and catalog.has("sword"):
 		arm_left = catalog["sword"]
@@ -349,6 +438,7 @@ func _on_dialogue_started() -> void:
 	is_parrying = false
 	if shield_node != null:
 		shield_node.deactivate()
+	_stop_bow_animation()
 
 
 func _on_dialogue_ended() -> void:
@@ -378,8 +468,8 @@ func _physics_process(delta: float) -> void:
 	if _dash_cooldown_timer > 0.0:
 		_dash_cooldown_timer = maxf(0.0, _dash_cooldown_timer - delta)
 
-	# Durante diálogos, congela comandos
-	if is_dialogue_active or (Dialogic != null and Dialogic.current_timeline != null):
+	# Durante diálogos ou estado de morte, congela comandos
+	if _is_dead or is_dialogue_active or (Dialogic != null and Dialogic.current_timeline != null):
 		velocity.x = move_toward(velocity.x, 0.0, friction * delta)
 		if use_gravity and not is_on_floor():
 			velocity.y = minf(velocity.y + _default_gravity * gravity_scale * delta, max_fall_speed)
@@ -461,6 +551,7 @@ func _process_platformer_movement(delta: float) -> void:
 			facing = -1 if direction_x < 0.0 else 1
 			_update_sprite_direction(direction_x)
 			if shield_node != null and shield_node.is_active:
+				_update_shield_position()
 				shield_node.activate(facing, is_parrying)
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, friction * delta)
@@ -469,6 +560,7 @@ func _process_platformer_movement(delta: float) -> void:
 	# HABILIDADE: DASH [Shift]
 	# -------------------------------------------------------------------------
 	if Input.is_action_just_pressed(ACTION_DASH) and _dash_cooldown_timer <= 0.0 and not is_dashing:
+		_stop_bow_animation()
 		is_dashing = true
 		_dash_timer = dash_duration
 		_dash_cooldown_timer = dash_cooldown
@@ -480,49 +572,64 @@ func _process_platformer_movement(delta: float) -> void:
 		velocity.y = 0.0
 
 	# -------------------------------------------------------------------------
-	# COMBATE: ESPADA (Fraco [Q], Forte [W])
+	# COMBATE: ESPADA (Fraco [LMB / J], Forte [Q / K])
+	# Só pode ser usada se a Espada estiver equipada em um dos braços!
 	# -------------------------------------------------------------------------
-	if Input.is_action_just_pressed(ACTION_ATTACK_WEAK):
-		if sword != null and sword.has_method("attack_weak"):
-			sword.attack_weak(facing, attack_speed)
+	if has_equipped_arm(Upgrade.ArmType.SWORD):
+		if Input.is_action_just_pressed(ACTION_ATTACK_WEAK):
+			if sword != null and sword.has_method("attack_weak"):
+				sword.attack_weak(facing, attack_speed)
 
-	if Input.is_action_just_pressed(ACTION_ATTACK_HEAVY):
-		if sword != null and sword.has_method("attack_heavy"):
-			sword.attack_heavy(facing, attack_speed)
-
-	# -------------------------------------------------------------------------
-	# COMBATE: DEFESA E PARRY [E]
-	# -------------------------------------------------------------------------
-	if Input.is_action_just_pressed(ACTION_DEFENSE):
-		is_defending = true
-		is_parrying = true
-		_parry_timer = parry_window
-		if shield_node != null:
-			shield_node.activate(facing, true)
-
-	if Input.is_action_pressed(ACTION_DEFENSE):
-		if is_parrying:
-			_parry_timer -= delta
-			if _parry_timer <= 0.0:
-				is_parrying = false
-				if shield_node != null:
-					shield_node.set_parry_visual(false)
-
-	if Input.is_action_just_released(ACTION_DEFENSE):
-		is_defending = false
-		is_parrying = false
-		_parry_timer = 0.0
-		if shield_node != null:
-			shield_node.deactivate()
+		if Input.is_action_just_pressed(ACTION_ATTACK_HEAVY):
+			if sword != null and sword.has_method("attack_heavy"):
+				sword.attack_heavy(facing, attack_speed)
 
 	# -------------------------------------------------------------------------
-	# COMBATE: ARCO E FLECHA [A]
+	# COMBATE: DEFESA E PARRY [E / F / C / MMB]
+	# Só pode ser usada se o Escudo estiver equipado em um dos braços!
 	# -------------------------------------------------------------------------
-	if _arrow_timer > 0.0:
-		_arrow_timer -= delta
-	if (Input.is_action_just_pressed(ACTION_ARROW) or Input.is_action_pressed(ACTION_ARROW)) and _arrow_timer <= 0.0:
-		shoot_arrow()
-		_arrow_timer = arrow_cooldown
+	if has_equipped_arm(Upgrade.ArmType.SHIELD):
+		if Input.is_action_just_pressed(ACTION_DEFENSE):
+			is_defending = true
+			is_parrying = true
+			_parry_timer = parry_window
+			_update_shield_position()
+			if shield_node != null:
+				shield_node.activate(facing, true)
+
+		if Input.is_action_pressed(ACTION_DEFENSE):
+			_update_shield_position()
+			if is_parrying:
+				_parry_timer -= delta
+				if _parry_timer <= 0.0:
+					is_parrying = false
+					if shield_node != null:
+						shield_node.set_parry_visual(false)
+
+		if Input.is_action_just_released(ACTION_DEFENSE):
+			is_defending = false
+			is_parrying = false
+			_parry_timer = 0.0
+			if shield_node != null:
+				shield_node.deactivate()
+	else:
+		if is_defending or is_parrying:
+			is_defending = false
+			is_parrying = false
+			_parry_timer = 0.0
+			if shield_node != null:
+				shield_node.deactivate()
+
+	# -------------------------------------------------------------------------
+	# COMBATE: ARCO E FLECHA [RMB]
+	# Só pode ser disparado se o Arco estiver equipado em um dos braços!
+	# -------------------------------------------------------------------------
+	if has_equipped_arm(Upgrade.ArmType.BOW):
+		if _arrow_timer > 0.0:
+			_arrow_timer -= delta
+		if (Input.is_action_just_pressed(ACTION_ARROW) or Input.is_action_pressed(ACTION_ARROW)) and _arrow_timer <= 0.0:
+			shoot_arrow()
+			_arrow_timer = arrow_cooldown
 
 	# -------------------------------------------------------------------------
 	# COMBATE: MAGIAS DE VOZ [1], [2], [3] (Limite máximo: 3 magias de voz)
@@ -652,8 +759,60 @@ func _process_topdown_movement(delta: float) -> void:
 # HABILIDADES E MAGIAS
 # =============================================================================
 
-## Disparo do Arco e Flecha [A]
+## Disparo do Arco e Flecha [RMB] com reprodução da animação 'arco'
 func shoot_arrow() -> void:
+	if not has_equipped_arm(Upgrade.ArmType.BOW) or arrow_scene == null:
+		return
+	_play_bow_animation()
+
+
+func _play_bow_animation() -> void:
+	if bow_anim != null and bow_anim.sprite_frames != null and bow_anim.sprite_frames.has_animation("arco"):
+		if sprite != null and bow_anim != sprite:
+			sprite.visible = false
+			bow_anim.position = sprite.position
+		elif collision_shape != null and bow_anim != sprite:
+			bow_anim.position = collision_shape.position
+
+		bow_anim.visible = true
+		if "flip_h" in bow_anim:
+			bow_anim.set("flip_h", facing < 0)
+		bow_anim.speed_scale = 1.0
+		_arrow_spawned_this_shot = false
+		bow_anim.set_frame_and_progress(0, 0.0)
+		bow_anim.play("arco")
+	else:
+		_spawn_arrow_projectile()
+
+
+func _on_bow_frame_changed() -> void:
+	if bow_anim != null and bow_anim.animation == "arco" and bow_anim.frame == 3:
+		if not _arrow_spawned_this_shot:
+			_spawn_arrow_projectile()
+			_arrow_spawned_this_shot = true
+
+
+func _on_bow_animation_finished() -> void:
+	if bow_anim != null and bow_anim.animation == "arco":
+		if not _arrow_spawned_this_shot:
+			_spawn_arrow_projectile()
+			_arrow_spawned_this_shot = true
+		if bow_anim != sprite:
+			bow_anim.visible = false
+			if sprite != null:
+				sprite.visible = true
+
+
+func _stop_bow_animation() -> void:
+	if bow_anim != null:
+		bow_anim.stop()
+		if bow_anim != sprite:
+			bow_anim.visible = false
+	if sprite != null:
+		sprite.visible = true
+
+
+func _spawn_arrow_projectile() -> void:
 	if arrow_scene == null:
 		return
 	var arrow_inst := arrow_scene.instantiate() as Node2D
@@ -863,6 +1022,55 @@ func _die() -> void:
 	_is_dead = true
 	EventBus.entity_died.emit(self)
 
+	# Interrompe movimentação, combate e defesas ativas
+	velocity = Vector2.ZERO
+	is_dashing = false
+	is_defending = false
+	is_parrying = false
+	if shield_node != null:
+		shield_node.deactivate()
+	_stop_bow_animation()
+
+	if OS.has_environment("TEST_HEALTH"):
+		return
+
+	_handle_death_sequence()
+
+
+## Conduz o fluxo narrativo de morte do protagonista:
+## 1. Toca a timeline de diálogo 'firstdeath' (Tharagon) com escolha entre 2 sacrifícios
+## 2. Após a conclusão, prepara a timeline 'scndcaytil' para a Catedral
+## 3. Restaura os status de Pierro
+## 4. Retorna para a cena da Catedral (res://scenes/catedral.tscn) via transição suave
+func _handle_death_sequence() -> void:
+	# 1. Se Dialogic estiver disponível, inicia a timeline de primeira morte com Tharagon
+	if Dialogic != null:
+		# Aguarda breve momento (0.2s) para estabilização visual da queda
+		await get_tree().create_timer(0.2).timeout
+
+		# Inicia a timeline firstdeath na pasta tharagon
+		var death_timeline := "tharagon/firstdeath"
+		if not DialogicResourceUtil.timeline_resource_exists(death_timeline) and DialogicResourceUtil.timeline_resource_exists("firstdeath"):
+			death_timeline = "firstdeath"
+
+		Dialogic.start(death_timeline)
+
+		# Aguarda o término da conversa e escolhas de sacrifício
+		await Dialogic.timeline_ended
+
+	# 2. Configura a próxima timeline da Catedral para ser 'scndcaytil'
+	if GameManager != null:
+		GameManager.pending_intro_timeline = "scndcaytil"
+
+	# 3. Restaura os status de Pierro para a nova vida na Catedral
+	reset_stats()
+
+	# 4. Transiciona suavemente para a Catedral via SceneSystem
+	if SceneSystem != null:
+		SceneSystem.change_scene("res://scenes/catedral.tscn", 0.5, 1.0)
+	else:
+		get_tree().change_scene_to_file("res://scenes/catedral.tscn")
+
 
 # =============================================================================
 # UTILIDADES
@@ -890,20 +1098,24 @@ func _find_collision_shape() -> CollisionShape2D:
 
 
 func _update_sprite_direction(direction_x: float) -> void:
-	if sprite != null and direction_x != 0.0:
-		sprite.flip_h = direction_x < 0.0
+	if direction_x != 0.0:
+		if sprite != null and "flip_h" in sprite:
+			sprite.set("flip_h", direction_x < 0.0)
+		if bow_anim != null and "flip_h" in bow_anim:
+			bow_anim.set("flip_h", direction_x < 0.0)
 
 
 # =============================================================================
 # CONFIGURAÇÃO DE ENTRADAS (INPUTMAP)
 # =============================================================================
 func _setup_input_actions() -> void:
-	# Limpa teclas de combate das ações de movimentação
-	_clean_keys_from_action(ACTION_LEFT, [KEY_A, KEY_Q])
-	_clean_keys_from_action(ACTION_RIGHT, [KEY_D, KEY_E, KEY_R])
-	_clean_keys_from_action(ACTION_UP, [KEY_W])
-	_clean_keys_from_action(ACTION_DOWN, [KEY_S])
-	_clean_keys_from_action(ACTION_JUMP, [KEY_W])
+	# Limpa teclas de combate das ações de movimentação para evitar conflitos
+	var combat_keys: Array = [KEY_Q, KEY_E, KEY_R, KEY_J, KEY_K, KEY_V, KEY_1, KEY_2, KEY_C, KEY_B]
+	_clean_keys_from_action(ACTION_LEFT, combat_keys)
+	_clean_keys_from_action(ACTION_RIGHT, combat_keys)
+	_clean_keys_from_action(ACTION_UP, combat_keys)
+	_clean_keys_from_action(ACTION_DOWN, combat_keys)
+	_clean_keys_from_action(ACTION_JUMP, combat_keys)
 
 	# Movimento exclusivo por Setas, D-Pad e Analógico
 	_register_action(ACTION_LEFT, [KEY_LEFT], [JOY_BUTTON_DPAD_LEFT], JOY_AXIS_LEFT_X, -1.0)
@@ -919,8 +1131,8 @@ func _setup_input_actions() -> void:
 	_register_action(ACTION_ATTACK_HEAVY, [KEY_W], [JOY_BUTTON_Y])
 	# E: Defesa / Parry
 	_register_action(ACTION_DEFENSE, [KEY_E], [JOY_BUTTON_LEFT_SHOULDER])
-	# A: Arco e Flecha
-	_register_action(ACTION_ARROW, [KEY_A], [JOY_BUTTON_B], -1, 0.0, [MOUSE_BUTTON_RIGHT])
+	# A: Arco e Flecha (e Botão Direito do Mouse)
+	_register_action(ACTION_ARROW, [KEY_A, KEY_C], [JOY_BUTTON_B], -1, 0.0, [MOUSE_BUTTON_RIGHT])
 	# 1, 2 e 3: Magias de Voz (máximo 3 magias de voz)
 	_register_action(ACTION_SPELL_VOICE, [KEY_1], [JOY_BUTTON_RIGHT_SHOULDER])
 	_register_action(ACTION_SPELL_VOICE_1, [KEY_1], [JOY_BUTTON_RIGHT_SHOULDER])
@@ -930,6 +1142,15 @@ func _setup_input_actions() -> void:
 	_register_action(ACTION_SPELL_CONJURE, [KEY_R], [JOY_BUTTON_RIGHT_STICK])
 	# Shift: Dash
 	_register_action(ACTION_DASH, [KEY_SHIFT], [JOY_BUTTON_LEFT_STICK])
+
+
+func _clean_mouse_from_action(action: StringName, buttons_to_remove: Array) -> void:
+	if not InputMap.has_action(action):
+		return
+	for event in InputMap.action_get_events(action):
+		if event is InputEventMouseButton:
+			if event.button_index in buttons_to_remove:
+				InputMap.action_erase_event(action, event)
 
 
 func _clean_keys_from_action(action: StringName, keys_to_remove: Array) -> void:

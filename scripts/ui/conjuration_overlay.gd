@@ -376,17 +376,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	# Cancelar conjuração com [ESC] ou [R]
-	if key_event.keycode == KEY_ESCAPE or key_event.keycode == KEY_R:
+	var cancel_key: Key = key_event.keycode if key_event.keycode != KEY_NONE else key_event.physical_keycode
+	if cancel_key == KEY_ESCAPE or cancel_key == KEY_R:
 		get_viewport().set_input_as_handled()
 		cancel_conjuration()
 		return
 
 	var pressed_dir: String = ""
-	match key_event.keycode:
-		KEY_UP: pressed_dir = "UP"
-		KEY_DOWN: pressed_dir = "DOWN"
-		KEY_LEFT: pressed_dir = "LEFT"
-		KEY_RIGHT: pressed_dir = "RIGHT"
+	var dir_key: Key = key_event.keycode if key_event.keycode != KEY_NONE else key_event.physical_keycode
+	match dir_key:
+		KEY_UP, KEY_W: pressed_dir = "UP"
+		KEY_DOWN, KEY_S: pressed_dir = "DOWN"
+		KEY_LEFT, KEY_A: pressed_dir = "LEFT"
+		KEY_RIGHT, KEY_D: pressed_dir = "RIGHT"
 
 	if pressed_dir.is_empty():
 		return

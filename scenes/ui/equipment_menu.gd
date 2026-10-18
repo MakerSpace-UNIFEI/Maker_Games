@@ -36,7 +36,7 @@ signal menu_closed
 @onready var btn_add_test_point: Button = $Backdrop/WindowPanel/VBoxContainer/ContentArea/Columns/ColPerks/BtnAddPoint
 
 var is_open: bool = false
-var player: PlayerMovement = null
+var player: Pierro = null
 
 var _catalog: Dictionary = {}
 var _arm_keys: Array[String] = ["sword", "shield", "bow", "catalyst"]
@@ -70,18 +70,21 @@ func _find_player() -> void:
 		return
 
 	if get_tree() != null and get_tree().current_scene != null:
-		var found: Node = get_tree().current_scene.find_child("CharacterBody2D", true, false)
-		if found != null and found is PlayerMovement:
-			player = found as PlayerMovement
+		var found: Node = get_tree().current_scene.find_child("Pierro", true, false)
+		if found == null:
+			found = get_tree().current_scene.find_child("CharacterBody2D", true, false)
+		if found != null and found is Pierro:
+			player = found as Pierro
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_open:
-		return
-
 	if event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and not event.is_echo() and event.keycode == KEY_ESCAPE):
+		if is_open:
+			get_viewport().set_input_as_handled()
+			close()
+	elif event is InputEventKey and event.pressed and not event.is_echo() and (event.keycode == KEY_B or event.keycode == KEY_TAB):
 		get_viewport().set_input_as_handled()
-		close()
+		toggle()
 
 
 func open() -> void:
@@ -174,7 +177,7 @@ func _update_arms_description() -> void:
 
 	var left_text: String = player.arm_left.name if player.arm_left != null else "Vazio"
 	var right_text: String = player.arm_right.name if player.arm_right != null else "Vazio"
-	lbl_arms_desc.text = "Equipado:\n• Braço 1: %s\n• Braço 2: %s\n\nControles:\n[Q] Ataque Fraco | [W] Ataque Forte\n[E] Defesa/Parry | [A] Arco e Flecha" % [left_text, right_text]
+	lbl_arms_desc.text = "Equipado:\n• Braço 1: %s\n• Braço 2: %s\n\nControles:\n• Espada: [Botão Esquerdo] / [J] | [Q] / [K]\n• Escudo: Segurar [E] / [F] / [C] / [Botão Meio]\n• Arco: [Botão Direito]\n• Catalisador: [R] (Conjuração)" % [left_text, right_text]
 
 
 func _on_arm_left_selected(idx: int) -> void:
@@ -183,6 +186,8 @@ func _on_arm_left_selected(idx: int) -> void:
 	var id: String = _arm_keys[idx]
 	player.arm_left = _catalog.get(id, null)
 	_update_arms_description()
+	if GameManager != null:
+		GameManager.save_player_data(player)
 
 
 func _on_arm_right_selected(idx: int) -> void:
@@ -191,6 +196,8 @@ func _on_arm_right_selected(idx: int) -> void:
 	var id: String = _arm_keys[idx]
 	player.arm_right = _catalog.get(id, null)
 	_update_arms_description()
+	if GameManager != null:
+		GameManager.save_player_data(player)
 
 
 # =============================================================================
@@ -217,7 +224,7 @@ func _sync_mind_slots() -> void:
 		lbl_curses_info.text = "Slots de Mente: %d | Magias de Voz: %d/%d [Botões 1, 2, 3]" % [
 			player.curses,
 			voice_count,
-			PlayerMovement.MAX_VOICE_SPELLS
+			Pierro.MAX_VOICE_SPELLS
 		]
 
 	if mind_slots_container == null:
@@ -256,7 +263,7 @@ func _sync_mind_slots() -> void:
 				opt.add_item(label_txt)
 
 				# Limite de 3 magias de voz: desabilita novas magias de voz se já houver 3 em outros slots
-				if sp.spell_type == Upgrade.SpellType.VOICE and not current_is_voice and voice_count >= PlayerMovement.MAX_VOICE_SPELLS:
+				if sp.spell_type == Upgrade.SpellType.VOICE and not current_is_voice and voice_count >= Pierro.MAX_VOICE_SPELLS:
 					opt.set_item_disabled(item_idx, true)
 
 				if current_spell != null and current_spell.id == sp.id:
@@ -287,12 +294,15 @@ func _on_mind_spell_selected(slot_index: int, selected_index: int) -> void:
 				# Verifica limite de 3 Magias de Voz
 				var current_in_slot: Upgrade = player.mind_spells[slot_index]
 				var already_voice: bool = (current_in_slot != null and current_in_slot.spell_type == Upgrade.SpellType.VOICE)
-				if not already_voice and _count_equipped_voice_spells() >= PlayerMovement.MAX_VOICE_SPELLS:
+				if not already_voice and _count_equipped_voice_spells() >= Pierro.MAX_VOICE_SPELLS:
 					_sync_mind_slots()
 					return
 			player.mind_spells[slot_index] = chosen
 
 	_sync_mind_slots()
+	_update_mind_description()
+	if GameManager != null:
+		GameManager.save_player_data(player)
 
 
 func _format_arrow_symbols(seq: Array[String]) -> String:
@@ -399,6 +409,8 @@ func _unlock_perk(perk: Upgrade) -> void:
 		player.set_move_speed(player.speed + perk.stat_value)
 
 	_refresh_ui()
+	if GameManager != null:
+		GameManager.save_player_data(player)
 
 
 func _on_add_test_point_pressed() -> void:

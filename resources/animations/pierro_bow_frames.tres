@@ -1,0 +1,26 @@
+[gd_resource type="SpriteFrames" load_steps=6 format=3]
+
+[ext_resource type="Texture2D" uid="uid://2i7rexcmbx3s" path="res://assets/sprites/Pierro/arco/arco1.png" id="1_arco1"]
+[ext_resource type="Texture2D" uid="uid://1gmvdqy6mpkd" path="res://assets/sprites/Pierro/arco/arco2.png" id="2_arco2"]
+[ext_resource type="Texture2D" uid="uid://crt18kx2l1im8" path="res://assets/sprites/Pierro/arco/arco3.png" id="3_arco3"]
+[ext_resource type="Texture2D" uid="uid://c7r2vjixr3ehs" path="res://assets/sprites/Pierro/arco/arco4.png" id="4_arco4"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_arco1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_arco2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_arco3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_arco4")
+}],
+"loop": false,
+"name": &"arco",
+"speed": 12.0
+}]
