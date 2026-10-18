@@ -910,7 +910,7 @@ func _setup_input_actions() -> void:
 	_register_action(ACTION_RIGHT, [KEY_RIGHT], [JOY_BUTTON_DPAD_RIGHT], JOY_AXIS_LEFT_X, 1.0)
 	_register_action(ACTION_UP, [KEY_UP], [JOY_BUTTON_DPAD_UP], JOY_AXIS_LEFT_Y, -1.0)
 	_register_action(ACTION_DOWN, [KEY_DOWN], [JOY_BUTTON_DPAD_DOWN], JOY_AXIS_LEFT_Y, 1.0)
-	_register_action(ACTION_JUMP, [KEY_SPACE], [JOY_BUTTON_A])
+	_register_action(ACTION_JUMP, [KEY_SPACE, KEY_UP], [JOY_BUTTON_A])
 
 	# Combate & Habilidades:
 	# Q: Ataque Fraco
