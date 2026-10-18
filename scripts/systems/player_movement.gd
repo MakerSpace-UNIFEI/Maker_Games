@@ -107,10 +107,35 @@ const MAX_VOICE_SPELLS: int = 3
 # SISTEMA DE UPGRADES
 # =============================================================================
 @export_group("Sistema de Upgrades")
-## Maldições adquiridas pelo protagonista durante o jogo.
-## DETERMINA A QUANTIDADE DE SLOTS DE MAGIAS NA MENTE (inicia em 2 slots).
+## Status da Run: Quantas vezes o jogador já morreu para Tharagon.
+@export var run: int = 0:
+	set(value):
+		run = maxi(0, value)
+		if is_inside_tree():
+			EventBus.player_stats_changed.emit(self)
+
+## Limite máximo de Maldições e Melhorias que o protagonista pode possuir simultaneamente.
+const MAX_CURSES: int = 3
+const MAX_IMPROVEMENTS: int = 3
+
+## Maldições adquiridas pelo protagonista durante o jogo (Limite: 3).
+## DETERMINA A QUANTIDADE DE SLOTS DE MAGIAS NA MENTE (inicia em 2 slots, máximo 3).
 ## Conforme o jogador ganha novas maldições, slots adicionais são liberados na Mente.
-@export var curses: int = 2
+@export var curses: int = 2:
+	set(value):
+		curses = clampi(value, 1, MAX_CURSES)
+		while mind_spells.size() < curses:
+			mind_spells.append(null)
+		while mind_spells.size() > curses:
+			mind_spells.pop_back()
+		if is_inside_tree():
+			EventBus.player_stats_changed.emit(self)
+
+## Lista de dados/identificadores das maldições ativas do protagonista (máximo 3).
+@export var acquired_curses: Array = []
+
+## Lista de dados/identificadores das melhorias ativas do protagonista (máximo 3).
+@export var acquired_improvements: Array = []
 
 ## Pontos de Melhorias.
 ## Recursos acumulados pelo protagonista para adquirir MELHORIAS PASSIVAS
@@ -255,6 +280,9 @@ var _dash_direction: float = 1.0
 var is_defending: bool = false
 var is_parrying: bool = false
 var _parry_timer: float = 0.0
+## Tempo de recarga do escudo (em segundos) após soltar a tecla de defesa.
+@export var shield_cooldown: float = 2.0
+var _shield_cooldown_timer: float = 0.0
 
 # Recargas de Magias (por ID de magia e timers de compatibilidade)
 var _spell_cooldowns: Dictionary = {}
@@ -414,6 +442,25 @@ func _setup_default_upgrades() -> void:
 
 	while mind_spells.size() < curses:
 		mind_spells.append(null)
+
+	# Inicializa as 2 maldições primordiais correspondentes aos 2 slots de mente iniciais
+	if acquired_curses.is_empty():
+		acquired_curses = [
+			{
+				"id": "curse_primordial_1",
+				"name": "Maldição Primordial I",
+				"tag": "Slot de Mente 1",
+				"description": "Desbloqueia o 1º slot de Mente.",
+				"icon": "🔮"
+			},
+			{
+				"id": "curse_primordial_2",
+				"name": "Maldição Primordial II",
+				"tag": "Slot de Mente 2",
+				"description": "Desbloqueia o 2º slot de Mente.",
+				"icon": "🩸"
+			}
+		]
 
 	# Todas as magias de símbolos desbloqueadas para o Glossário à esquerda
 	if unlocked_symbol_spells.is_empty():
@@ -593,6 +640,13 @@ func _process_platformer_movement(delta: float) -> void:
 	# -------------------------------------------------------------------------
 	if Input.is_action_just_pressed(ACTION_DASH) and _dash_cooldown_timer <= 0.0 and not is_dashing:
 		_stop_bow_animation()
+		if is_defending:
+			is_defending = false
+			is_parrying = false
+			_parry_timer = 0.0
+			_shield_cooldown_timer = shield_cooldown
+			if shield_node != null:
+				shield_node.deactivate()
 		is_dashing = true
 		_dash_timer = dash_duration
 		_dash_cooldown_timer = dash_cooldown
@@ -621,9 +675,13 @@ func _process_platformer_movement(delta: float) -> void:
 	# -------------------------------------------------------------------------
 	# COMBATE: DEFESA E PARRY [E / F / C / MMB]
 	# Só pode ser usada se o Escudo estiver equipado em um dos braços!
+	# Reutilização permitida apenas após 2 segundos do momento em que o jogador solta.
 	# -------------------------------------------------------------------------
+	if _shield_cooldown_timer > 0.0:
+		_shield_cooldown_timer = maxf(0.0, _shield_cooldown_timer - delta)
+
 	if has_equipped_arm(Upgrade.ArmType.SHIELD):
-		if Input.is_action_just_pressed(ACTION_DEFENSE):
+		if Input.is_action_just_pressed(ACTION_DEFENSE) and _shield_cooldown_timer <= 0.0:
 			is_defending = true
 			is_parrying = true
 			_parry_timer = parry_window
@@ -632,7 +690,7 @@ func _process_platformer_movement(delta: float) -> void:
 				shield_node.activate(facing, true)
 			_play_action(&"shield", 1.0)
 
-		if Input.is_action_pressed(ACTION_DEFENSE):
+		if is_defending:
 			_update_shield_position()
 			if is_parrying:
 				_parry_timer -= delta
@@ -641,10 +699,11 @@ func _process_platformer_movement(delta: float) -> void:
 					if shield_node != null:
 						shield_node.set_parry_visual(false)
 
-		if Input.is_action_just_released(ACTION_DEFENSE):
+		if Input.is_action_just_released(ACTION_DEFENSE) and is_defending:
 			is_defending = false
 			is_parrying = false
 			_parry_timer = 0.0
+			_shield_cooldown_timer = shield_cooldown
 			if shield_node != null:
 				shield_node.deactivate()
 			if _current_action_anim == &"shield":
@@ -655,6 +714,7 @@ func _process_platformer_movement(delta: float) -> void:
 			is_defending = false
 			is_parrying = false
 			_parry_timer = 0.0
+			_shield_cooldown_timer = shield_cooldown
 			if shield_node != null:
 				shield_node.deactivate()
 			if _current_action_anim == &"shield":
@@ -1123,7 +1183,18 @@ func set_jump_height(new_jump_height: float) -> void:
 func reset_stats() -> void:
 	_is_dead = false
 	_invulnerability_timer = 0.0
+	_shield_cooldown_timer = 0.0
 	current_health = max_health
+
+
+## Retorna o tempo restante de recarga do escudo (em segundos).
+func get_shield_cooldown_remaining() -> float:
+	return maxf(0.0, _shield_cooldown_timer)
+
+
+## Retorna se o escudo está atualmente em tempo de recarga após ter sido solto.
+func is_shield_on_cooldown() -> bool:
+	return _shield_cooldown_timer > 0.0
 
 
 func is_alive() -> bool:
@@ -1153,39 +1224,56 @@ func _die() -> void:
 	_handle_death_sequence()
 
 
-## Conduz o fluxo narrativo de morte do protagonista:
-## 1. Toca a timeline de diálogo 'firstdeath' (Tharagon) com escolha entre 2 sacrifícios
-## 2. Após a conclusão, prepara a timeline 'scndcaytil' para a Catedral
-## 3. Restaura os status de Pierro
-## 4. Retorna para a cena da Catedral (res://scenes/catedral.tscn) via transição suave
+## Conduz o fluxo narrativo e mecânico de morte do protagonista:
+## 1. Incrementa o status de run (mortes para Tharagon)
+## 2. Se for a primeira morte e Dialogic estiver ativo, toca a timeline 'firstdeath'
+## 3. Apresenta a tela de escolha pós-morte: 3 Maldições e depois 3 Melhorias
+## 4. Prepara a timeline 'scndcaytil' para a Catedral e restaura a vida de Pierro
 func _handle_death_sequence() -> void:
-	# 1. Se Dialogic estiver disponível, inicia a timeline de primeira morte com Tharagon
-	if Dialogic != null:
-		# Aguarda breve momento (0.2s) para estabilização visual da queda
-		await get_tree().create_timer(0.2).timeout
+	# 1. Atualiza o status de run (mortes para Tharagon)
+	run += 1
+	if GameManager != null:
+		GameManager.saved_run = run
 
-		# Inicia a timeline firstdeath na pasta tharagon
+	# 2. Se for a primeira morte com Tharagon, toca a introdução de diálogo
+	if Dialogic != null and run == 1:
+		await get_tree().create_timer(0.2).timeout
 		var death_timeline := "tharagon/firstdeath"
 		if not DialogicResourceUtil.timeline_resource_exists(death_timeline) and DialogicResourceUtil.timeline_resource_exists("firstdeath"):
 			death_timeline = "firstdeath"
+		if DialogicResourceUtil.timeline_resource_exists(death_timeline):
+			Dialogic.start(death_timeline)
+			await Dialogic.timeline_ended
 
-		Dialogic.start(death_timeline)
+	# 3. Exibe a tela de escolha pós-morte (3 Maldições e depois 3 Melhorias)
+	var death_screen: CanvasLayer = null
+	if get_tree() != null and get_tree().current_scene != null:
+		death_screen = get_tree().current_scene.find_child("DeathSelectionScreen", true, false) as CanvasLayer
+	if death_screen == null:
+		var scn: PackedScene = load("res://scenes/ui/death_selection_screen.tscn")
+		if scn != null:
+			death_screen = scn.instantiate() as CanvasLayer
+			if get_tree().current_scene != null:
+				get_tree().current_scene.add_child(death_screen)
+			else:
+				add_child(death_screen)
 
-		# Aguarda o término da conversa e escolhas de sacrifício
-		await Dialogic.timeline_ended
+	if death_screen != null and death_screen.has_method("show_screen"):
+		death_screen.call("show_screen", self)
+		if death_screen.has_signal("completed"):
+			await death_screen.completed
+	else:
+		if SceneSystem != null:
+			SceneSystem.change_scene("res://scenes/catedral.tscn", 0.5, 1.0)
+		else:
+			get_tree().change_scene_to_file("res://scenes/catedral.tscn")
 
-	# 2. Configura a próxima timeline da Catedral para ser 'scndcaytil'
+	# 4. Configura a próxima timeline da Catedral para ser 'scndcaytil'
 	if GameManager != null:
 		GameManager.pending_intro_timeline = "scndcaytil"
 
-	# 3. Restaura os status de Pierro para a nova vida na Catedral
+	# 5. Restaura os status de Pierro para a nova vida na Catedral
 	reset_stats()
-
-	# 4. Transiciona suavemente para a Catedral via SceneSystem
-	if SceneSystem != null:
-		SceneSystem.change_scene("res://scenes/catedral.tscn", 0.5, 1.0)
-	else:
-		get_tree().change_scene_to_file("res://scenes/catedral.tscn")
 
 
 # =============================================================================

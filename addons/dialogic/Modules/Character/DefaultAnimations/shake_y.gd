@@ -1,10 +1,18 @@
 extends DialogicAnimation
 
 func animate() -> void:
+	if node == null or not is_instance_valid(node):
+		finished_once.emit()
+		return
+
 	var tween := (node.create_tween() as Tween)
+	if tween == null:
+		finished_once.emit()
+		return
+
 	tween.set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
 
-	var strength: float = node.get_viewport().size.y/40
+	var strength: float = get_viewport_size().y / 40.0
 	tween.tween_property(node, 'position:y', base_position.y + strength, time * 0.2)
 	tween.tween_property(node, 'position:y', base_position.y - strength, time * 0.1)
 	tween.tween_property(node, 'position:y', base_position.y + strength, time * 0.1)

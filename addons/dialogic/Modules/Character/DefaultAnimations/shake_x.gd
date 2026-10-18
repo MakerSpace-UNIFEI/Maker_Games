@@ -1,9 +1,17 @@
 extends DialogicAnimation
 
 func animate() -> void:
+	if node == null or not is_instance_valid(node):
+		finished_once.emit()
+		return
+
 	var tween := (node.create_tween() as Tween)
+	if tween == null:
+		finished_once.emit()
+		return
+
 	tween.set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
-	var strength: float = node.get_viewport().size.x/60
+	var strength: float = get_viewport_size().x / 60.0
 	var bound_multitween := DialogicUtil.multitween.bind(node, "position", "animation_shake_x")
 	tween.tween_method(bound_multitween, Vector2(), Vector2(1, 0)*strength, time*0.2)
 	tween.tween_method(bound_multitween, Vector2(), Vector2(-1,0)*strength, time*0.1)

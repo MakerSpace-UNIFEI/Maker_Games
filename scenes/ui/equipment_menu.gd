@@ -220,8 +220,10 @@ func _sync_mind_slots() -> void:
 		return
 
 	var voice_count: int = _count_equipped_voice_spells()
+	var run_count: int = player.run if "run" in player else 0
 	if lbl_curses_info != null:
-		lbl_curses_info.text = "Slots de Mente: %d | Magias de Voz: %d/%d [Botões 1, 2, 3]" % [
+		lbl_curses_info.text = "Run (Mortes Tharagon): %d | Maldições: %d (Slots de Mente) | Voz: %d/%d" % [
+			run_count,
 			player.curses,
 			voice_count,
 			Pierro.MAX_VOICE_SPELLS

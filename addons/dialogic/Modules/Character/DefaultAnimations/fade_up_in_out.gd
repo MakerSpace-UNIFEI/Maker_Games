@@ -1,9 +1,17 @@
 extends DialogicAnimation
 
 func animate() -> void:
-	var tween := (node.create_tween() as Tween)
+	if node == null or not is_instance_valid(node):
+		finished_once.emit()
+		return
 
-	var start_height: float = base_position.y + node.get_viewport().size.y / 5
+	var tween := (node.create_tween() as Tween)
+	if tween == null:
+		finished_once.emit()
+		return
+
+	var vp_size: Vector2 = get_viewport_size()
+	var start_height: float = base_position.y + vp_size.y / 5.0
 	var end_height := base_position.y
 
 	var start_modulation := 0.0
@@ -26,12 +34,12 @@ func animate() -> void:
 
 	var property := get_modulation_property()
 
-	var original_modulation: Color = node.get(property)
-	original_modulation.a = start_modulation
-	node.set(property, original_modulation)
-	var modulation_alpha := property + ":a"
-
-	tween.tween_property(node, modulation_alpha, end_modulation, time)
+	var original_modulation: Variant = node.get(property)
+	if original_modulation is Color:
+		original_modulation.a = start_modulation
+		node.set(property, original_modulation)
+		var modulation_alpha := property + ":a"
+		tween.tween_property(node, modulation_alpha, end_modulation, time)
 
 	await tween.finished
 	finished_once.emit()
