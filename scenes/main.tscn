@@ -38,7 +38,7 @@ sources/1 = SubResource("TileSetAtlasSource_jyhfs")
 sources/2 = SubResource("TileSetAtlasSource_cubo_solido")
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
-size = Vector2(64, 64)
+size = Vector2(56, 112)
 
 [node name="Main" type="Node2D" unique_id=994140263]
 script = ExtResource("1_main")

@@ -2,7 +2,7 @@
 "@path": "res://addons/dialogic/Resources/character.gd",
 "@subpath": NodePath(""),
 &"_translation_id": "",
-&"color": Color(1, 0.35, 0.85, 1),
+&"color": Color(0.2, 0.82, 0.65, 1),
 &"custom_info": {
 "prefix": "",
 "sound_mood_default": "",
@@ -10,16 +10,16 @@
 "style": "",
 "suffix": ""
 },
-&"default_portrait": "pierro",
-&"description": "",
-&"display_name": "Pierro",
+&"default_portrait": "Caytil",
+&"description": "NPC de diálogo na Catedral",
+&"display_name": "Caytil",
 &"mirror": false,
 &"nicknames": [""],
 &"offset": Vector2(0, 0),
 &"portraits": {
-"pierro": {
+"Caytil": {
 "export_overrides": {
-"image": "\"res://assets/sprites/Pierro/Personagem.png\""
+"image": "\"res://assets/sprites/Caytil.png\""
 },
 "mirror": false,
 "offset": Vector2(0, 0),

@@ -2,7 +2,7 @@
 "@path": "res://addons/dialogic/Resources/character.gd",
 "@subpath": NodePath(""),
 &"_translation_id": "",
-&"color": Color(0.85, 0.15, 0.25, 1),
+&"color": Color(0.25, 0.6, 1, 1),
 &"custom_info": {
 "prefix": "",
 "sound_mood_default": "",
@@ -10,16 +10,16 @@
 "style": "",
 "suffix": ""
 },
-&"default_portrait": "tharagon",
-&"description": "Tharagon, o Algoz Carmesim",
-&"display_name": "Tharagon",
+&"default_portrait": "Sylvia",
+&"description": "NPC de diálogo",
+&"display_name": "Sylvia",
 &"mirror": false,
 &"nicknames": [""],
 &"offset": Vector2(0, 0),
 &"portraits": {
-"tharagon": {
+"Sylvia": {
 "export_overrides": {
-"image": "\"res://assets/sprites/Tharagon.png\""
+"image": "\"res://assets/sprites/Sylvia.png\""
 },
 "mirror": false,
 "offset": Vector2(0, 0),

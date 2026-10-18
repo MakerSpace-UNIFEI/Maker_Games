@@ -1,18 +1,16 @@
 [gd_scene format=3 uid="uid://b5t8haragon01"]
 
 [ext_resource type="Script" path="res://scripts/entities/tharagon.gd" id="1_tharagon"]
-[ext_resource type="Texture2D" path="res://assets/sprites/Tharagon.png" id="2_sprite"]
-[ext_resource type="Texture2D" path="res://assets/sprites/Sprite-0001.png" id="3_sword_tex"]
+[ext_resource type="SpriteFrames" path="res://resources/animations/tharagon_frames.tres" id="2_tharagon_frames"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
-size = Vector2(160, 160)
+size = Vector2(140, 260)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_contact"]
-size = Vector2(180, 180)
+size = Vector2(160, 270)
 
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_sword"]
-radius = 14.0
-height = 60.0
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_axe"]
+size = Vector2(260, 240)
 
 [node name="Tharagon" type="CharacterBody2D" groups=["boss", "enemies"]]
 z_index = 2
@@ -20,8 +18,11 @@ collision_layer = 5
 collision_mask = 3
 script = ExtResource("1_tharagon")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
-texture = ExtResource("2_sprite")
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+scale = Vector2(0.22, 0.22)
+sprite_frames = ExtResource("2_tharagon_frames")
+animation = &"idle"
+autoplay = "idle"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_body")
@@ -33,22 +34,12 @@ collision_mask = 1
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ContactArea"]
 shape = SubResource("RectangleShape2D_contact")
 
-[node name="SwordPivot" type="Node2D" parent="."]
-position = Vector2(50, -10)
-
-[node name="BossSword" type="Node2D" parent="SwordPivot"]
-visible = false
-
-[node name="Sprite2D" type="Sprite2D" parent="SwordPivot/BossSword"]
-modulate = Color(1.8, 0.22, 0.32, 1)
-position = Vector2(0, -90)
-scale = Vector2(6, 6)
-texture = ExtResource("3_sword_tex")
-
-[node name="SwordHitbox" type="Area2D" parent="SwordPivot/BossSword/Sprite2D"]
+[node name="AxeHitbox" type="Area2D" parent="."]
+position = Vector2(140, 0)
 collision_layer = 0
 collision_mask = 1
+monitoring = false
+monitorable = false
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="SwordPivot/BossSword/Sprite2D/SwordHitbox"]
-position = Vector2(0, -2)
-shape = SubResource("CapsuleShape2D_sword")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AxeHitbox"]
+shape = SubResource("RectangleShape2D_axe")

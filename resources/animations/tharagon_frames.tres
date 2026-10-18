@@ -1,0 +1,52 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://bqx7k268wcdx2"]
+
+[ext_resource type="Texture2D" uid="uid://b5s7qlwxk02db" path="res://assets/sprites/Tharagon/idle/idle1.png" id="1_i1"]
+[ext_resource type="Texture2D" uid="uid://bi7du0c0pyk6j" path="res://assets/sprites/Tharagon/idle/idle2.png" id="2_i2"]
+[ext_resource type="Texture2D" uid="uid://ck2c043i33cld" path="res://assets/sprites/Tharagon/idle/idle3.png" id="3_i3"]
+[ext_resource type="Texture2D" uid="uid://bekn71bnx6rny" path="res://assets/sprites/Tharagon/idle/idle4.png" id="4_i4"]
+[ext_resource type="Texture2D" uid="uid://h6jk35lmbncr" path="res://assets/sprites/Tharagon/axe/axe1.png" id="5_a1"]
+[ext_resource type="Texture2D" uid="uid://dekalo15r86sp" path="res://assets/sprites/Tharagon/axe/axe2.png" id="6_a2"]
+[ext_resource type="Texture2D" uid="uid://ty7d0pnjyy1b" path="res://assets/sprites/Tharagon/spells/spells1.png" id="7_s1"]
+[ext_resource type="Texture2D" uid="uid://vt81bih0jk52" path="res://assets/sprites/Tharagon/spells/spells2.png" id="8_s2"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_a1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_a2")
+}],
+"loop": 0,
+"name": &"axe",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_i1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_i2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_i3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_i4")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7_s1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_s2")
+}],
+"loop": 1,
+"name": &"spells",
+"speed": 5.0
+}]

@@ -156,8 +156,8 @@ static func get_catalog() -> Dictionary:
 		),
 		"spell_conjure_sword": create(
 			"spell_conjure_sword",
-			"Espada Mágica",
-			"Canalização rítmica [R]. Invoca uma lâmina espectral perfurante.",
+			"Feixe Arcano",
+			"Canalização rítmica [R]. Dispara um feixe perfurante de energia concentrada.",
 			Category.MIND,
 			ArmType.NONE,
 			SpellType.CONJURATION,

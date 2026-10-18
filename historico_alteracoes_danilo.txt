@@ -411,6 +411,8 @@ HISTORICO DE COMMITS REALIZADOS NA BRANCH DANILO
 19. [e4e8054] feat(victory): adicionar tela de vitoria e fim de jogo com opcao de nova run do zero ao derrotar Tharagon
 20. [6a45629] chore(sync): sincronizar branch Danilo com a main e ignorar arquivos temporarios
 21. [9f80a1d] feat(animations): implementar animacoes completas de Pierro e ajustar proporcoes de Sylvia e Caytil
+22. [4a17f83] feat(boss/spells): integrar sprites do Tharagon com machado e 3 raios, animacoes de spells de Pierro, Feixe Arcano e retratos do Dialogic
+23. [6cae93f] feat(dialogic): renomear todos os arquivos .dch e personagens para inicial maiuscula e atualizar timelines
 
 ================================================================================
 FIM DO RELATORIO

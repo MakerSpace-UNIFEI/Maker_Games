@@ -11,6 +11,7 @@ z_index = 2
 script = ExtResource("1_shield")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
+visible = false
 scale = Vector2(1.25, 1.25)
 texture = ExtResource("2_shield_tex")
 

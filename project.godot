@@ -26,10 +26,10 @@ AudioSystem="*res://scripts/systems/audio_system.gd"
 [dialogic]
 
 directories/dch_directory={
-"caytil": "res://resources/dialogues/caytil.dch",
-"pierro": "res://resources/dialogues/pierro.dch",
-"sylvia": "res://resources/dialogues/sylvia.dch",
-"tharagon": "res://resources/dialogues/tharagon.dch"
+"Caytil": "res://resources/dialogues/Caytil.dch",
+"Pierro": "res://resources/dialogues/Pierro.dch",
+"Sylvia": "res://resources/dialogues/Sylvia.dch",
+"Tharagon": "res://resources/dialogues/Tharagon.dch"
 }
 directories/dtl_directory={
 "caytil/firstcaytil": "res://resources/dialogues/timelines/caytil/firstcaytil.dtl",

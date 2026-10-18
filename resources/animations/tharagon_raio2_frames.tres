@@ -1,0 +1,26 @@
+[gd_resource type="SpriteFrames" load_steps=6 format=3]
+
+[ext_resource type="Texture2D" uid="uid://dho1580ves2y7" path="res://assets/sprites/Tharagon/spells_effects/raio2/raio2_1.png" id="1_r2_1"]
+[ext_resource type="Texture2D" uid="uid://birqglsov05gb" path="res://assets/sprites/Tharagon/spells_effects/raio2/raio2_2.png" id="2_r2_2"]
+[ext_resource type="Texture2D" uid="uid://83ip3mc2vd2b" path="res://assets/sprites/Tharagon/spells_effects/raio2/raio2_3.png" id="3_r2_3"]
+[ext_resource type="Texture2D" uid="uid://cl76bdbbb23fn" path="res://assets/sprites/Tharagon/spells_effects/raio2/raio2_4.png" id="4_r2_4"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_r2_1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_r2_2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_r2_3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_r2_4")
+}],
+"loop": false,
+"name": &"burst",
+"speed": 9.0
+}]

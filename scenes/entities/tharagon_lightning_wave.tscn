@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://ddll8f7ihwrx6"]
+
+[ext_resource type="Script" path="res://scripts/entities/tharagon_lightning_wave.gd" id="1_wavescr"]
+[ext_resource type="SpriteFrames" path="res://resources/animations/tharagon_raio1_frames.tres" id="2_r1_frames"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wave"]
+size = Vector2(260, 130)
+
+[node name="TharagonLightningWave" type="Area2D"]
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("1_wavescr")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+scale = Vector2(0.24, 0.24)
+sprite_frames = ExtResource("2_r1_frames")
+animation = &"wave"
+autoplay = "wave"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_wave")

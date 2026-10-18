@@ -6,7 +6,6 @@
 [ext_resource type="PackedScene" uid="uid://d1g0g7k5y2syl" path="res://scenes/entities/sylvia.tscn" id="4_x584v"]
 [ext_resource type="Texture2D" uid="uid://d13g5m450y0p1" path="res://assets/sprites/Caytil.png" id="5_1u2h4"]
 [ext_resource type="Script" uid="uid://dqosbcgm3s88x" path="res://scripts/systems/player_movement.gd" id="5_l0tt6"]
-[ext_resource type="Texture2D" uid="uid://cwihnvalroc4h" path="res://assets/sprites/Pierro/Personagem.png" id="6_jxno4"]
 [ext_resource type="Script" uid="uid://208lijh5ltu5" path="res://scripts/systems/health_bar_ui.gd" id="7_pykg7"]
 [ext_resource type="PackedScene" uid="uid://df7w0qptx1c8b" path="res://scenes/objects/teleport_block.tscn" id="8_8ylnk"]
 [ext_resource type="Script" uid="uid://bjbgqpsxu3xhq" path="res://scenes/caytil.gd" id="9_caytil"]
@@ -43,9 +42,9 @@ sources/1 = SubResource("TileSetAtlasSource_pmjc4")
 sources/2 = SubResource("TileSetAtlasSource_605ht")
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_yhvpp"]
-size = Vector2(64, 64)
+size = Vector2(56, 112)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_4h5pk"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_owdn1"]
 resource_local_to_scene = true
 size = Vector2(64, 258)
 
@@ -94,16 +93,16 @@ format = 2
 layer_0/tile_data = PackedInt32Array(1310704, 2, 0, 1310705, 2, 0, 1310706, 2, 0, 1310707, 2, 0, 1310708, 2, 0, 1310709, 2, 0, 1310710, 2, 0, 1310711, 2, 0, 1310712, 2, 0, 1310713, 2, 0, 1310714, 2, 0, 1310715, 2, 0, 1310716, 2, 0, 1310717, 2, 0, 1310718, 2, 0, 1310719, 2, 0, 1245184, 2, 0, 1245185, 2, 0, 1245186, 2, 0, 1245187, 2, 0, 1245188, 2, 0, 1245189, 2, 0, 1245190, 2, 0, 1245191, 2, 0, 1245192, 2, 0, 1245193, 2, 0, 1245194, 2, 0, 1245195, 2, 0, 1245196, 2, 0, 1245197, 2, 0, 1245198, 2, 0, 196592, 2, 0, 262128, 2, 0, 327664, 2, 0, 393200, 2, 0, 458736, 2, 0, 524272, 2, 0, 589808, 2, 0, 655344, 2, 0, 720880, 2, 0, 786416, 2, 0, 851952, 2, 0, 917488, 2, 0, 983024, 2, 0, 1048560, 2, 0, 196593, 2, 0, 196594, 2, 0, 196595, 2, 0, 196596, 2, 0, 196597, 2, 0, 196598, 2, 0, 196599, 2, 0, 196600, 2, 0, 196601, 2, 0, 196602, 2, 0, 196603, 2, 0, 196604, 2, 0, 196605, 2, 0, 196606, 2, 0, 196607, 2, 0, 131072, 2, 0, 131073, 2, 0, 131074, 2, 0, 131075, 2, 0, 131076, 2, 0, 131077, 2, 0, 131078, 2, 0, 131079, 2, 0, 131080, 2, 0, 131081, 2, 0, 131082, 2, 0, 131083, 2, 0, 131084, 2, 0, 131085, 2, 0, 131086, 2, 0, 196622, 2, 0, 262158, 2, 0, 327694, 2, 0, 393230, 2, 0, 458766, 2, 0, 524302, 2, 0, 589838, 2, 0, 655374, 2, 0, 720910, 2, 0, 786446, 2, 0, 851982, 2, 0, 917518, 2, 0, 1310703, 2, 0, 1310702, 2, 0, 1310701, 2, 0, 1310700, 2, 0, 1310699, 2, 0, 1310698, 2, 0, 1310697, 2, 0, 1310696, 2, 0, 1310695, 2, 0, 1310694, 2, 0, 1310693, 2, 0, 1310692, 2, 0, 1310691, 2, 0, 1310690, 2, 0, 1310689, 2, 0, 1310688, 2, 0, 1310687, 2, 0, 1310686, 2, 0, 1310685, 2, 0, 1310684, 2, 0, 1310683, 2, 0, 1310682, 2, 0, 1310681, 2, 0, 1310680, 2, 0, 1310679, 2, 0, 1310678, 2, 0, 1310677, 2, 0, 1310676, 2, 0, 1310675, 2, 0, 1310674, 2, 0, 1310673, 2, 0, 1310672, 2, 0, 1310671, 2, 0, 1310670, 2, 0, 1310669, 2, 0, 1310668, 2, 0, 1310667, 2, 0, 1310666, 2, 0, 1310665, 2, 0, 1310664, 2, 0, -56, 2, 0, 65480, 2, 0, 131016, 2, 0, 196552, 2, 0, 262088, 2, 0, 327624, 2, 0, 393160, 2, 0, 458696, 2, 0, 524232, 2, 0, 589768, 2, 0, 655304, 2, 0, 720840, 2, 0, 786376, 2, 0, 851912, 2, 0, 917448, 2, 0, 982984, 2, 0, 1048520, 2, 0, 1114056, 2, 0, 1179592, 2, 0, 1245128, 2, 0)
 
 [node name="Sylvia" parent="." unique_id=2133848790 instance=ExtResource("4_x584v")]
-position = Vector2(357, 1143)
+position = Vector2(361, 1182)
 
 [node name="Caytil" parent="." unique_id=604534109 instance=ExtResource("4_x584v")]
-position = Vector2(-1986, 1138)
+position = Vector2(-1981, 1179)
 script = ExtResource("9_caytil")
 auto_intro_timeline = "startrun"
 interactive_timeline = "firstcaytil"
 
 [node name="Sprite2D" parent="Caytil" index="0" unique_id=39990079]
-scale = Vector2(0.0225, 0.0225)
+scale = Vector2(0.045, 0.045)
 texture = ExtResource("5_1u2h4")
 
 [node name="Pierro" type="CharacterBody2D" parent="." unique_id=1512968659]
@@ -169,7 +168,7 @@ target_scene = "uid://b6x8q4j2n5k1p"
 
 [node name="CollisionShape2D" parent="TeleportBlock" index="0"]
 position = Vector2(0, -14)
-shape = SubResource("RectangleShape2D_4h5pk")
+shape = SubResource("RectangleShape2D_owdn1")
 
 [node name="ColorRect" parent="TeleportBlock" index="1"]
 offset_top = -143.0
@@ -201,7 +200,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Dummy" parent="." unique_id=896116962 instance=ExtResource("16_dummy")]
-position = Vector2(-1186, 1138)
+position = Vector2(-1183, 1182)
 
 [node name="EquipmentMenu" parent="." unique_id=1208640838 instance=ExtResource("13_eqmenu")]
 

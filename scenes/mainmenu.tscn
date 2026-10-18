@@ -5,7 +5,7 @@
 [ext_resource type="VideoStream" uid="uid://jih3wv1e7fry" path="res://assets/cutscene.ogv" id="3_r3g3c"]
 [ext_resource type="FontFile" uid="uid://ta32vdwuxuw6" path="res://assets/fonts/Pixelify_Sans/static/PixelifySans-SemiBold.ttf" id="4_semibold"]
 [ext_resource type="FontFile" uid="uid://bmhlx4gkbd0xt" path="res://assets/fonts/Pixelify_Sans/static/PixelifySans-Medium.ttf" id="5_medium"]
-[ext_resource type="Texture2D" uid="uid://cwihnvalroc4h" path="res://assets/sprites/Pierro/Personagem.png" id="6_pierro"]
+[ext_resource type="SpriteFrames" uid="uid://c3oiq8kqlneck" path="res://resources/animations/pierro_frames.tres" id="6_pierroframes"]
 [ext_resource type="Texture2D" uid="uid://m4ohomhlsymc" path="res://assets/sprites/Sylvia.png" id="7_sylvia"]
 
 [sub_resource type="Gradient" id="Gradient_bg"]
@@ -119,13 +119,6 @@ font = ExtResource("5_medium")
 font_size = 24
 font_color = Color(0.92, 0.9, 0.85, 1)
 
-[sub_resource type="LabelSettings" id="LabelSettings_skip"]
-font = ExtResource("5_medium")
-font_size = 22
-font_color = Color(1, 1, 1, 0.65)
-outline_size = 4
-outline_color = Color(0, 0, 0, 0.8)
-
 [sub_resource type="LabelSettings" id="LabelSettings_category"]
 font = ExtResource("4_semibold")
 font_size = 24
@@ -142,6 +135,13 @@ font_color = Color(0.9, 0.9, 0.92, 1)
 font = ExtResource("4_semibold")
 font_size = 20
 font_color = Color(0.45, 0.85, 1, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_skip"]
+font = ExtResource("5_medium")
+font_size = 22
+font_color = Color(1, 1, 1, 0.65)
+outline_size = 4
+outline_color = Color(0, 0, 0, 0.8)
 
 [node name="Control" type="Control" unique_id=1471401868]
 layout_mode = 3
@@ -162,19 +162,23 @@ grow_vertical = 2
 texture = SubResource("GradientTexture2D_bg")
 expand_mode = 1
 
-[node name="CharPierro" type="TextureRect" parent="." unique_id=1029384756]
+[node name="CharPierro" type="Control" parent="." unique_id=1029384756]
 layout_mode = 1
 anchors_preset = 4
 anchor_top = 0.5
 anchor_bottom = 0.5
 offset_left = 120.0
-offset_top = -120.0
+offset_top = -150.0
 offset_right = 340.0
-offset_bottom = 180.0
+offset_bottom = 150.0
 grow_vertical = 2
-texture = ExtResource("6_pierro")
-expand_mode = 1
-stretch_mode = 5
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CharPierro" unique_id=1029384757]
+position = Vector2(110, 150)
+scale = Vector2(0.22, 0.22)
+sprite_frames = ExtResource("6_pierroframes")
+animation = &"idle"
+autoplay = "idle"
 
 [node name="CharSylvia" type="TextureRect" parent="." unique_id=2039485761]
 layout_mode = 1

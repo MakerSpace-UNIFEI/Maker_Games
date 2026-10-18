@@ -38,6 +38,8 @@ Desktop.ini
 *~
 ~*
 *.tmp
+*.pyc
+__pycache__/
 # Python cache
 __pycache__/
 *.py[cod]

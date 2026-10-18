@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://mconcoaw3s70"]
+
+[ext_resource type="Script" path="res://scripts/entities/tharagon_lightning_burst.gd" id="1_burstscr"]
+[ext_resource type="SpriteFrames" path="res://resources/animations/tharagon_raio2_frames.tres" id="2_r2_frames"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_burst"]
+size = Vector2(280, 160)
+
+[node name="TharagonLightningBurst" type="Area2D"]
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("1_burstscr")
+
+[node name="WarningMarker" type="ColorRect" parent="."]
+offset_left = -140.0
+offset_top = -20.0
+offset_right = 140.0
+offset_bottom = 20.0
+color = Color(0.9, 0.2, 1, 0.4)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+scale = Vector2(0.26, 0.26)
+sprite_frames = ExtResource("2_r2_frames")
+animation = &"burst"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_burst")
