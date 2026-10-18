@@ -32,15 +32,9 @@ directories/dch_directory={
 }
 directories/dtl_directory={
 "caytil/firstcaytil": "res://resources/dialogues/timelines/caytil/firstcaytil.dtl",
-"caytil/fourthcaytil": "res://resources/dialogues/timelines/caytil/fourthcaytil.dtl",
-"caytil/scndcaytil": "res://resources/dialogues/timelines/caytil/scndcaytil.dtl",
 "caytil/startrun": "res://resources/dialogues/timelines/caytil/startrun.dtl",
-"caytil/thirdcaytil": "res://resources/dialogues/timelines/caytil/thirdcaytil.dtl",
-"firstcaytil": "res://resources/dialogues/timelines/caytil/firstcaytil.dtl",
-"firstsylvia": "res://resources/dialogues/timelines/sylvia/firstsylvia.dtl",
 "fourthcaytil": "res://resources/dialogues/timelines/caytil/fourthcaytil.dtl",
 "scndcaytil": "res://resources/dialogues/timelines/caytil/scndcaytil.dtl",
-"startrun": "res://resources/dialogues/timelines/caytil/startrun.dtl",
 "sylvia/firstsylvia": "res://resources/dialogues/timelines/sylvia/firstsylvia.dtl",
 "thirdcaytil": "res://resources/dialogues/timelines/caytil/thirdcaytil.dtl"
 }
@@ -58,10 +52,6 @@ window/size/viewport_width=1920
 window/size/viewport_height=1080
 window/stretch/mode="canvas_items"
 
-[gui]
-
-theme/custom_font="res://assets/fonts/Pixelify_Sans/static/PixelifySans-Medium.ttf"
-
 [dotnet]
 
 project/assembly_name="GameJam"
@@ -69,6 +59,10 @@ project/assembly_name="GameJam"
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/dialogic/plugin.cfg", "res://addons/net.yarvis.pixel_pen/plugin.cfg", "res://addons/pixelmaker/plugin.cfg")
+
+[gui]
+
+theme/custom_font="res://assets/fonts/Pixelify_Sans/static/PixelifySans-Medium.ttf"
 
 [input]
 
