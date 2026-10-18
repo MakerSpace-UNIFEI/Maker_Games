@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" uid="uid://c6j20ax8k1p7w" path="res://scenes/ui/equipment_menu.tscn" id="13_eqmenu"]
 [ext_resource type="Texture2D" uid="uid://d2vgy2hcskxgr" path="res://assets/sprites/Pierro/barra de vida_under.png" id="14_barra_under"]
 [ext_resource type="Texture2D" uid="uid://cewqtgocc3uhb" path="res://assets/sprites/Pierro/vidaProgress.png" id="15_vida_progress"]
+[ext_resource type="PackedScene" uid="uid://c3m7dq8f0y2dm" path="res://scenes/entities/dummy.tscn" id="16_dummy"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_pmjc4"]
 texture = ExtResource("2_8ylnk")
@@ -189,6 +190,9 @@ theme_override_font_sizes/font_size = 20
 text = "Olá, aventureiro!"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Dummy" parent="." instance=ExtResource("16_dummy")]
+position = Vector2(-1280, 1138)
 
 [node name="EquipmentMenu" parent="." instance=ExtResource("13_eqmenu")]
 

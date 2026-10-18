@@ -66,4 +66,6 @@ func _on_body_entered(body: Node) -> void:
 			body.take_damage(damage, global_position)
 		else:
 			body.take_damage(damage)
+		queue_free()
+
 
