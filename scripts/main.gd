@@ -446,4 +446,3 @@ func _run_cubo_solido_visibility_test() -> void:
 
 	print("=== TODOS OS TESTES DE VISIBILIDADE DO CUBOSOLIDO PASSARAM COM SUCESSO! ===")
 	get_tree().quit()
-
