@@ -41,31 +41,7 @@ sources/2 = SubResource("TileSetAtlasSource_605ht")
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_yhvpp"]
 size = Vector2(64, 64)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_owdn1"]
-bg_color = Color(0.18, 0.06, 0.06, 0.9)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.08, 0.02, 0.02, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nqu6r"]
-bg_color = Color(0.85, 0.14, 0.14, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.08, 0.02, 0.02, 0)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_pykg7"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_owdn1"]
 resource_local_to_scene = true
 size = Vector2(64, 258)
 
@@ -96,7 +72,7 @@ script = ExtResource("9_caytil")
 auto_intro_timeline = "startrun"
 interactive_timeline = "firstcaytil"
 
-[node name="Sprite2D" parent="Caytil" index="0"]
+[node name="Sprite2D" parent="Caytil" index="0" unique_id=39990079]
 texture = ExtResource("5_1u2h4")
 
 [node name="CharacterBody2D" type="CharacterBody2D" parent="." unique_id=1512968659]
@@ -160,14 +136,14 @@ target_scene = "uid://b6x8q4j2n5k1p"
 
 [node name="CollisionShape2D" parent="TeleportBlock" index="0"]
 position = Vector2(0, -14)
-shape = SubResource("RectangleShape2D_pykg7")
+shape = SubResource("RectangleShape2D_owdn1")
 
 [node name="ColorRect" parent="TeleportBlock" index="1"]
 offset_top = -143.0
 offset_bottom = 115.0
 
 [node name="Barraca" type="Area2D" parent="." unique_id=1707294205]
-position = Vector2(-1492, 1093)
+position = Vector2(-1554, 1093)
 script = ExtResource("12_pykg7")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Barraca" unique_id=583648151]
@@ -191,10 +167,10 @@ text = "Olá, aventureiro!"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Dummy" parent="." instance=ExtResource("16_dummy")]
-position = Vector2(-1280, 1138)
+[node name="Dummy" parent="." unique_id=896116962 instance=ExtResource("16_dummy")]
+position = Vector2(-1186, 1138)
 
-[node name="EquipmentMenu" parent="." instance=ExtResource("13_eqmenu")]
+[node name="EquipmentMenu" parent="." unique_id=1208640838 instance=ExtResource("13_eqmenu")]
 
 [editable path="Sylvia"]
 [editable path="Caytil"]
