@@ -31,9 +31,18 @@ directories/dch_directory={
 "sylvia": "res://resources/dialogues/sylvia.dch"
 }
 directories/dtl_directory={
-"firstcaytil": "res://resources/dialogues/timelines/firstcaytil.dtl",
-"firstsylvia": "res://resources/dialogues/timelines/firstsylvia.dtl",
-"startrun": "res://resources/dialogues/timelines/startrun.dtl"
+"caytil/firstcaytil": "res://resources/dialogues/timelines/caytil/firstcaytil.dtl",
+"caytil/fourthcaytil": "res://resources/dialogues/timelines/caytil/fourthcaytil.dtl",
+"caytil/scndcaytil": "res://resources/dialogues/timelines/caytil/scndcaytil.dtl",
+"caytil/startrun": "res://resources/dialogues/timelines/caytil/startrun.dtl",
+"caytil/thirdcaytil": "res://resources/dialogues/timelines/caytil/thirdcaytil.dtl",
+"firstcaytil": "res://resources/dialogues/timelines/caytil/firstcaytil.dtl",
+"firstsylvia": "res://resources/dialogues/timelines/sylvia/firstsylvia.dtl",
+"fourthcaytil": "res://resources/dialogues/timelines/caytil/fourthcaytil.dtl",
+"scndcaytil": "res://resources/dialogues/timelines/caytil/scndcaytil.dtl",
+"startrun": "res://resources/dialogues/timelines/caytil/startrun.dtl",
+"sylvia/firstsylvia": "res://resources/dialogues/timelines/sylvia/firstsylvia.dtl",
+"thirdcaytil": "res://resources/dialogues/timelines/caytil/thirdcaytil.dtl"
 }
 layout/style_directory={
 "": "res://resources/dialogues/styles/style_default.tres",
@@ -48,6 +57,10 @@ glossary/default_case_sensitive=true
 window/size/viewport_width=1920
 window/size/viewport_height=1080
 window/stretch/mode="canvas_items"
+
+[gui]
+
+theme/custom_font="res://assets/fonts/Pixelify_Sans/static/PixelifySans-Medium.ttf"
 
 [dotnet]
 

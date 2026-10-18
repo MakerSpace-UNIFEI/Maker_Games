@@ -18,9 +18,11 @@ extends CharacterBody2D
 
 @export_group("Timelines do Dialogic")
 ## Timeline que toca automaticamente ao entrar na Catedral (após o Fade-In).
+## Aceita o nome simples ("startrun"), com subpasta ("caytil/startrun") ou caminho completo.
 @export var auto_intro_timeline: String = "startrun"
 
 ## Timeline que toca quando o jogador interage com a tecla 'E' após a introdução.
+## Aceita o nome simples ("firstcaytil"), com subpasta ("caytil/firstcaytil") ou caminho completo.
 @export var interactive_timeline: String = "firstcaytil"
 
 @export_group("Física e Colisão")
@@ -123,7 +125,8 @@ func _wait_fade_and_start_intro() -> void:
 		return
 
 	# Inicia o diálogo startrun automaticamente sem intervenção do jogador
-	Dialogic.start(auto_intro_timeline)
+	var target_intro := _resolve_timeline(auto_intro_timeline)
+	Dialogic.start(target_intro)
 	if Dialogic.Inputs != null:
 		Dialogic.Inputs.block_input(0.2)
 
@@ -139,9 +142,29 @@ func _start_interactive_dialogue() -> void:
 	if prompt_label != null:
 		prompt_label.visible = false
 
-	Dialogic.start(interactive_timeline)
+	var target_interactive := _resolve_timeline(interactive_timeline)
+	Dialogic.start(target_interactive)
 	if Dialogic.Inputs != null:
 		Dialogic.Inputs.block_input(0.2)
+
+
+## Resolve a timeline considerando nome simples, subpasta ("caytil/...") ou caminho completo
+func _resolve_timeline(t_name: String) -> String:
+	if t_name.is_empty():
+		return ""
+	if "://" in t_name or DialogicResourceUtil.timeline_resource_exists(t_name):
+		return t_name
+	if DialogicResourceUtil.timeline_resource_exists("caytil/" + t_name):
+		return "caytil/" + t_name
+	if t_name.begins_with("caytil/"):
+		var pure_name := t_name.trim_prefix("caytil/")
+		if DialogicResourceUtil.timeline_resource_exists(pure_name):
+			return pure_name
+	var base_clean := t_name.get_file().trim_suffix(".dtl")
+	var fallback_path := "res://resources/dialogues/timelines/caytil/%s.dtl" % base_clean
+	if ResourceLoader.exists(fallback_path):
+		return fallback_path
+	return t_name
 
 
 func _on_dialogic_timeline_ended() -> void:
