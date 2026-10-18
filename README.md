@@ -56,7 +56,16 @@ Projeto de desenvolvimento de jogos em **Godot Engine 4 (GDScript)** utilizando 
    - **Sistema de Combate Integrado ao Protagonista (`PlayerMovement`, `Sword` e `Arrow`):**
 	 - **Espada Corpo a Corpo:** Nó filho `sword` (`scenes/player/sword.tscn`, `scripts/player/sword.gd`) com hitbox dinâmica e ataque disparado pelo Botão Esquerdo do Mouse (LMB) ou Botão X do controle.
 	 - **Arco e Flecha à Distância:** Disparo de projéteis (`scenes/player/arrow.tscn`, `scripts/player/arrow.gd`) com cooldown configurável (`arrow_cooldown`), detecção de colisão e disparo no Botão Direito do Mouse (RMB) ou Botão B do controle.
-	 - **Compatibilidade de Dano:** Método `take_damage(amount, hit_position)` no protagonista e entidades agora suporta chamadas flexíveis com 1 ou 2 parâmetros.
+8. **Mapeamento de Controles Ergonômicos (WASD + Mouse):**
+   - **Movimentação:** `A` / `D` para andar (ou Setas / Analógico), `W` / `Espaço` / `Seta Cima` para pular, `S` / `Seta Baixo` para agachar e descer plataformas One-Way, e `Shift` para Dash veloz.
+   - **Combate com Braços:**
+     - **Espada (Ataque Fraco):** Botão Esquerdo do Mouse (`LMB`) ou tecla `J` (Botão X no gamepad).
+     - **Espada (Ataque Forte):** Tecla `Q` ou `K` (Botão Y no gamepad).
+     - **Arco e Flecha:** Botão Direito do Mouse (`RMB`) (Botão B no gamepad).
+     - **Escudo / Parry:** Tecla `E`, `F` ou Botão do Meio do Mouse (`MMB`) (Botão LB no gamepad).
+   - **Magias de Mente:**
+     - **Magia de Voz:** Tecla `1` ou `V` (Botão RB no gamepad).
+     - **Magia de Conjuração / Ritual:** Tecla `R` ou `2` (Botão R3 no gamepad) com sequência ritual executável tanto pelas Setas quanto pelas teclas `WASD`.
 
 ---
 

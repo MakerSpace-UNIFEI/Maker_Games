@@ -64,7 +64,7 @@ func _update_display() -> void:
 
 	if info_label != null:
 		if _is_in_mind:
-			info_label.text = "Magia Sintonizada na Mente. Execute a sequência de setas:"
+			info_label.text = "Magia Sintonizada na Mente. Execute a sequência com Setas ou WASD:"
 			info_label.modulate = Color(0.4, 0.9, 1.0)
 		else:
 			info_label.text = "Aviso: Magia NÃO sintonizada na Mente. A combinação está oculta!"
@@ -124,17 +124,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	# Cancelar conjuração
-	if key_event.keycode == KEY_ESCAPE or key_event.keycode == KEY_R:
+	var cancel_key: Key = key_event.keycode if key_event.keycode != KEY_NONE else key_event.physical_keycode
+	if cancel_key == KEY_ESCAPE or cancel_key == KEY_R or cancel_key == KEY_2:
 		get_viewport().set_input_as_handled()
 		cancel_conjuration()
 		return
 
 	var pressed_dir: String = ""
-	match key_event.keycode:
-		KEY_UP: pressed_dir = "UP"
-		KEY_DOWN: pressed_dir = "DOWN"
-		KEY_LEFT: pressed_dir = "LEFT"
-		KEY_RIGHT: pressed_dir = "RIGHT"
+	var dir_key: Key = key_event.keycode if key_event.keycode != KEY_NONE else key_event.physical_keycode
+	match dir_key:
+		KEY_UP, KEY_W: pressed_dir = "UP"
+		KEY_DOWN, KEY_S: pressed_dir = "DOWN"
+		KEY_LEFT, KEY_A: pressed_dir = "LEFT"
+		KEY_RIGHT, KEY_D: pressed_dir = "RIGHT"
 
 	if pressed_dir.is_empty():
 		return

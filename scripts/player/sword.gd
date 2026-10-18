@@ -3,8 +3,8 @@
 ## ============================================================================
 ## RESPONSABILIDADE:
 ## - Executa ataques corpo a corpo com a espada.
-## - Suporta Ataque Fraco [Q] (ataque rápido padrão).
-## - Suporta Ataque Forte [W] (ataque mais lento com dano expressivamente maior).
+## - Suporta Ataque Fraco [Botão Esquerdo do Mouse / J] (ataque rápido padrão).
+## - Suporta Ataque Forte [Q / K] (ataque mais lento com dano expressivamente maior).
 ## ============================================================================
 extends Node2D
 
@@ -38,7 +38,7 @@ func attack(facing: int, attack_speed := 1.0) -> void:
 	attack_weak(facing, attack_speed)
 
 
-## Ataque Fraco [Q]: Rápido, dano padrão (10)
+## Ataque Fraco [LMB / J]: Rápido, dano padrão (10)
 func attack_weak(facing: int, attack_speed := 1.0) -> void:
 	if attacking:
 		return
@@ -46,7 +46,7 @@ func attack_weak(facing: int, attack_speed := 1.0) -> void:
 	_perform_swing(facing, 0.30 / maxf(0.1, attack_speed), -50.0, 130.0, 1.0)
 
 
-## Ataque Forte [W]: Mais lento, dano aumentado (25)
+## Ataque Forte [Q / K]: Mais lento, dano aumentado (25)
 func attack_heavy(facing: int, attack_speed := 1.0) -> void:
 	if attacking:
 		return

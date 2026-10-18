@@ -15,13 +15,18 @@
 ##       melhorias passivas na barraca de equipamentos.
 ##     * Equipamentos dos Braços (Espada, Escudo, Arco, Catalisador).
 ##     * Magias de Mente (Magia de Voz e Magia de Conjuração).
+## - Sistema de Movimentação e Físicas:
+##     * WASD / Setas / Analógico: Movimentação horizontal e vertical.
+##     * 'Espaço' (ou 'W' / 'Seta Cima'): Pulo com altura variável e coyote time.
+##     * 'Shift': Dash veloz.
+##     * 'S' (ou 'Seta Baixo'): Atravessar plataformas One-Way.
 ## - Sistema de Combate e Habilidades:
-##     * 'Q' (ou Botão 1 do mouse): Ataque fraco da espada.
-##     * 'W': Ataque forte da espada (dano aumentado, porém mais lento).
-##     * 'E': Defesa com o Escudo Roxo (com janela de Parry que nega 100% de dano!).
-##     * 'A' (ou Botão 2 do mouse): Ataque à distância puxando e disparando o arco.
-##     * '1': Magia do tipo VOZ (conjuração imediata com Cooldown).
-##     * 'R': Magia de CONJURAÇÃO (câmera lenta + código ritual com as setas).
+##     * Botão Esquerdo do Mouse (ou 'J'): Ataque fraco da espada.
+##     * 'Q' (ou 'K'): Ataque forte da espada (dano aumentado, porém mais lento).
+##     * 'E', 'F' (ou Botão do Meio do Mouse): Defesa com o Escudo Roxo (com janela de Parry que nega 100% de dano!).
+##     * Botão Direito do Mouse: Disparo com Arco e Flecha puxando e atirando à distância.
+##     * '1' (ou 'V'): Magia do tipo VOZ (conjuração imediata com Cooldown).
+##     * 'R' (ou '2'): Magia de CONJURAÇÃO (câmera lenta + código ritual com as setas ou WASD).
 ## - Integração com Diálogos do Dialogic (congela física durante conversas).
 ## ============================================================================
 class_name Pierro
@@ -443,7 +448,7 @@ func _process_platformer_movement(delta: float) -> void:
 		velocity.y = 0.0
 
 	# -------------------------------------------------------------------------
-	# COMBATE: ESPADA (Fraco [Q], Forte [W])
+	# COMBATE: ESPADA (Fraco [LMB / J], Forte [Q / K])
 	# -------------------------------------------------------------------------
 	if Input.is_action_just_pressed(ACTION_ATTACK_WEAK):
 		if sword != null and sword.has_method("attack_weak"):
@@ -454,7 +459,7 @@ func _process_platformer_movement(delta: float) -> void:
 			sword.attack_heavy(facing, attack_speed)
 
 	# -------------------------------------------------------------------------
-	# COMBATE: DEFESA E PARRY [E]
+	# COMBATE: DEFESA E PARRY [E / F / MMB]
 	# -------------------------------------------------------------------------
 	if Input.is_action_just_pressed(ACTION_DEFENSE):
 		is_defending = true
@@ -479,7 +484,7 @@ func _process_platformer_movement(delta: float) -> void:
 			shield_node.deactivate()
 
 	# -------------------------------------------------------------------------
-	# COMBATE: ARCO E FLECHA [A]
+	# COMBATE: ARCO E FLECHA [RMB]
 	# -------------------------------------------------------------------------
 	if _arrow_timer > 0.0:
 		_arrow_timer -= delta
@@ -488,13 +493,13 @@ func _process_platformer_movement(delta: float) -> void:
 		_arrow_timer = arrow_cooldown
 
 	# -------------------------------------------------------------------------
-	# COMBATE: MAGIA DE VOZ [1]
+	# COMBATE: MAGIA DE VOZ [1 / V]
 	# -------------------------------------------------------------------------
 	if Input.is_action_just_pressed(ACTION_SPELL_VOICE):
 		cast_voice_spell()
 
 	# -------------------------------------------------------------------------
-	# COMBATE: MAGIA DE CONJURAÇÃO [R]
+	# COMBATE: MAGIA DE CONJURAÇÃO [R / 2]
 	# -------------------------------------------------------------------------
 	if Input.is_action_just_pressed(ACTION_SPELL_CONJURE):
 		open_conjuration_ritual()
@@ -611,7 +616,7 @@ func _process_topdown_movement(delta: float) -> void:
 # HABILIDADES E MAGIAS
 # =============================================================================
 
-## Disparo do Arco e Flecha [A]
+## Disparo do Arco e Flecha [RMB]
 func shoot_arrow() -> void:
 	if arrow_scene == null:
 		return
@@ -812,35 +817,73 @@ func _update_sprite_direction(direction_x: float) -> void:
 # CONFIGURAÇÃO DE ENTRADAS (INPUTMAP)
 # =============================================================================
 func _setup_input_actions() -> void:
-	# Limpa teclas de combate das ações de movimentação
-	_clean_keys_from_action(ACTION_LEFT, [KEY_A, KEY_Q])
-	_clean_keys_from_action(ACTION_RIGHT, [KEY_D, KEY_E, KEY_R])
-	_clean_keys_from_action(ACTION_UP, [KEY_W])
-	_clean_keys_from_action(ACTION_DOWN, [KEY_S])
-	_clean_keys_from_action(ACTION_JUMP, [KEY_W])
+	# Limpa teclas de combate das ações de movimentação para evitar conflitos
+	var combat_keys: Array = [KEY_Q, KEY_E, KEY_R, KEY_J, KEY_K, KEY_V, KEY_1, KEY_2]
+	_clean_keys_from_action(ACTION_LEFT, combat_keys)
+	_clean_keys_from_action(ACTION_RIGHT, combat_keys)
+	_clean_keys_from_action(ACTION_UP, combat_keys)
+	_clean_keys_from_action(ACTION_DOWN, combat_keys)
+	_clean_keys_from_action(ACTION_JUMP, combat_keys)
 
-	# Movimento exclusivo por Setas, D-Pad e Analógico
-	_register_action(ACTION_LEFT, [KEY_LEFT], [JOY_BUTTON_DPAD_LEFT], JOY_AXIS_LEFT_X, -1.0)
-	_register_action(ACTION_RIGHT, [KEY_RIGHT], [JOY_BUTTON_DPAD_RIGHT], JOY_AXIS_LEFT_X, 1.0)
-	_register_action(ACTION_UP, [KEY_UP], [JOY_BUTTON_DPAD_UP], JOY_AXIS_LEFT_Y, -1.0)
-	_register_action(ACTION_DOWN, [KEY_DOWN], [JOY_BUTTON_DPAD_DOWN], JOY_AXIS_LEFT_Y, 1.0)
-	_register_action(ACTION_JUMP, [KEY_SPACE], [JOY_BUTTON_A])
+	# Limpa teclas de movimentação (WASD) das ações de combate e habilidades
+	var movement_keys: Array = [KEY_A, KEY_D, KEY_W, KEY_S]
+	_clean_keys_from_action(ACTION_ARROW, movement_keys)
+	_clean_keys_from_action(ACTION_ATTACK_WEAK, movement_keys + [KEY_Q])
+	_clean_keys_from_action(ACTION_ATTACK_HEAVY, movement_keys + [KEY_W])
+	_clean_keys_from_action(ACTION_DEFENSE, movement_keys)
+	_clean_keys_from_action(ACTION_SPELL_VOICE, movement_keys)
+	_clean_keys_from_action(ACTION_SPELL_CONJURE, movement_keys)
+	_clean_keys_from_action(ACTION_DASH, movement_keys)
 
-	# Combate & Habilidades:
-	# Q: Ataque Fraco
-	_register_action(ACTION_ATTACK_WEAK, [KEY_Q], [JOY_BUTTON_X], -1, 0.0, [MOUSE_BUTTON_LEFT])
-	# W: Ataque Forte
-	_register_action(ACTION_ATTACK_HEAVY, [KEY_W], [JOY_BUTTON_Y])
-	# E: Defesa / Parry
-	_register_action(ACTION_DEFENSE, [KEY_E], [JOY_BUTTON_LEFT_SHOULDER])
-	# A: Arco e Flecha
-	_register_action(ACTION_ARROW, [KEY_A], [JOY_BUTTON_B], -1, 0.0, [MOUSE_BUTTON_RIGHT])
-	# 1: Magia de Voz
-	_register_action(ACTION_SPELL_VOICE, [KEY_1], [JOY_BUTTON_RIGHT_SHOULDER])
-	# R: Magia de Conjuração
-	_register_action(ACTION_SPELL_CONJURE, [KEY_R], [JOY_BUTTON_RIGHT_STICK])
-	# Shift: Dash
+	# Limpa botões de mouse invertidos caso persistam no InputMap
+	_clean_mouse_from_action(ACTION_ATTACK_WEAK, [MOUSE_BUTTON_RIGHT])
+	_clean_mouse_from_action(ACTION_ARROW, [MOUSE_BUTTON_LEFT])
+
+	# -------------------------------------------------------------------------
+	# 1. MOVIMENTAÇÃO (WASD + Setas + Analógico / D-Pad)
+	# -------------------------------------------------------------------------
+	# Esquerda: A e Seta Esquerda
+	_register_action(ACTION_LEFT, [KEY_A, KEY_LEFT], [JOY_BUTTON_DPAD_LEFT], JOY_AXIS_LEFT_X, -1.0)
+	# Direita: D e Seta Direita
+	_register_action(ACTION_RIGHT, [KEY_D, KEY_RIGHT], [JOY_BUTTON_DPAD_RIGHT], JOY_AXIS_LEFT_X, 1.0)
+	# Cima: W e Seta Cima
+	_register_action(ACTION_UP, [KEY_W, KEY_UP], [JOY_BUTTON_DPAD_UP], JOY_AXIS_LEFT_Y, -1.0)
+	# Baixo / Agachar / Descer Plataforma: S e Seta Baixo
+	_register_action(ACTION_DOWN, [KEY_S, KEY_DOWN], [JOY_BUTTON_DPAD_DOWN], JOY_AXIS_LEFT_Y, 1.0)
+	# Pulo: Espaço, W ou Seta Cima
+	_register_action(ACTION_JUMP, [KEY_SPACE, KEY_W, KEY_UP], [JOY_BUTTON_A])
+	# Dash / Esquiva Rápida: Shift ou L3
 	_register_action(ACTION_DASH, [KEY_SHIFT], [JOY_BUTTON_LEFT_STICK])
+
+	# -------------------------------------------------------------------------
+	# 2. COMBATE E HABILIDADES
+	# -------------------------------------------------------------------------
+	# Arco e Flecha: Botão Direito do Mouse (ou Botão B no Gamepad)
+	_register_action(ACTION_ARROW, [], [JOY_BUTTON_B], -1, 0.0, [MOUSE_BUTTON_RIGHT])
+
+	# Ataque Fraco (Espada): Botão Esquerdo do Mouse ou J (ou Botão X no Gamepad)
+	_register_action(ACTION_ATTACK_WEAK, [KEY_J], [JOY_BUTTON_X], -1, 0.0, [MOUSE_BUTTON_LEFT])
+
+	# Ataque Forte (Espada): Tecla Q ou K (ou Botão Y no Gamepad)
+	_register_action(ACTION_ATTACK_HEAVY, [KEY_Q, KEY_K], [JOY_BUTTON_Y])
+
+	# Defesa / Parry (Escudo): Tecla E, F ou Botão do Meio do Mouse (ou LB no Gamepad)
+	_register_action(ACTION_DEFENSE, [KEY_E, KEY_F], [JOY_BUTTON_LEFT_SHOULDER], -1, 0.0, [MOUSE_BUTTON_MIDDLE])
+
+	# Magia de Voz: Tecla 1 ou V (ou RB no Gamepad)
+	_register_action(ACTION_SPELL_VOICE, [KEY_1, KEY_V], [JOY_BUTTON_RIGHT_SHOULDER])
+
+	# Magia de Conjuração / Ritual: Tecla R ou 2 (ou R3 no Gamepad)
+	_register_action(ACTION_SPELL_CONJURE, [KEY_R, KEY_2], [JOY_BUTTON_RIGHT_STICK])
+
+
+func _clean_mouse_from_action(action: StringName, buttons_to_remove: Array) -> void:
+	if not InputMap.has_action(action):
+		return
+	for event in InputMap.action_get_events(action):
+		if event is InputEventMouseButton:
+			if event.button_index in buttons_to_remove:
+				InputMap.action_erase_event(action, event)
 
 
 func _clean_keys_from_action(action: StringName, keys_to_remove: Array) -> void:
