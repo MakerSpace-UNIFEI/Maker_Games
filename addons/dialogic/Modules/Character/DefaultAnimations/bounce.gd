@@ -1,7 +1,15 @@
 extends DialogicAnimation
 
 func animate() -> void:
+	if node == null or not is_instance_valid(node):
+		finished_once.emit()
+		return
+
 	var tween := (node.create_tween() as Tween)
+	if tween == null:
+		finished_once.emit()
+		return
+
 	tween.set_ease(Tween.EASE_OUT)
 	tween.tween_property(node, 'position:y', base_position.y - get_viewport_size().y / 10.0, time * 0.4).set_trans(Tween.TRANS_EXPO)
 	tween.parallel().tween_property(node, 'scale:y', base_scale.y*1.05, time*0.4).set_trans(Tween.TRANS_EXPO)

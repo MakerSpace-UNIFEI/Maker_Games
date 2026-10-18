@@ -1,11 +1,20 @@
 extends DialogicAnimation
 
 func animate() -> void:
+	if node == null or not is_instance_valid(node):
+		finished_once.emit()
+		return
+
 	var tween := (node.create_tween() as Tween)
+	if tween == null:
+		finished_once.emit()
+		return
+
 	tween.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 
 	var viewport_x: float = get_viewport_size().x
-	var end_position_x : float = base_position.x + node.get_parent().global_position.x
+	var parent_pos_x: float = node.get_parent().global_position.x if (node.get_parent() != null and "global_position" in node.get_parent()) else 0.0
+	var end_position_x: float = base_position.x + parent_pos_x
 
 	if is_reversed:
 		end_position_x = viewport_x + get_node_origin().x
