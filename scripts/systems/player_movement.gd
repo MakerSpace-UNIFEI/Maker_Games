@@ -187,6 +187,9 @@ const ACTION_DASH: StringName = &"dash"
 @export var conjuration_projectile_scene: PackedScene = preload("res://scenes/player/conjuration_projectile.tscn")
 @export var conjuration_overlay_scene: PackedScene = preload("res://scenes/ui/conjuration_overlay.tscn")
 @export var spells_hud_scene: PackedScene = preload("res://scenes/ui/spells_hud.tscn")
+@export var bow_frames: SpriteFrames = preload("res://resources/animations/pierro_bow_frames.tres")
+@export var bow_scale: Vector2 = Vector2(0.045, 0.045)
+@export var bow_animation_speed: float = 12.0
 
 
 # =============================================================================
@@ -201,10 +204,12 @@ var min_jump_velocity: float = -450.0:
 var _default_gravity: float = ProjectSettings.get_setting("physics/2d/default_gravity", 980.0)
 
 @onready var sprite: Sprite2D = get_node_or_null("Sprite2D")
+@onready var bow_anim: AnimatedSprite2D = get_node_or_null("BowAnimatedSprite")
 @onready var collision_shape: CollisionShape2D = _find_collision_shape()
 @onready var sword: Node2D = get_node_or_null("sword")
 var shield_node: PlayerShield = null
 var conjuration_overlay: ConjurationOverlay = null
+var _arrow_spawned_this_shot: bool = false
 
 var _is_jumping: bool = false
 var _is_dead: bool = false
@@ -249,6 +254,7 @@ func _ready() -> void:
 	z_index = 1
 
 	_setup_shield_node()
+	_setup_bow_animation()
 	_setup_default_upgrades()
 	_setup_hud_and_overlays()
 
@@ -261,6 +267,34 @@ func _ready() -> void:
 			Dialogic.timeline_started.connect(_on_dialogue_started)
 		if not Dialogic.timeline_ended.is_connected(_on_dialogue_ended):
 			Dialogic.timeline_ended.connect(_on_dialogue_ended)
+
+
+func _setup_bow_animation() -> void:
+	if bow_anim == null:
+		bow_anim = get_node_or_null("BowAnimatedSprite") as AnimatedSprite2D
+	if bow_anim == null:
+		bow_anim = AnimatedSprite2D.new()
+		bow_anim.name = "BowAnimatedSprite"
+		bow_anim.z_index = 1
+		add_child(bow_anim)
+
+	if bow_anim.sprite_frames == null and bow_frames != null:
+		bow_anim.sprite_frames = bow_frames
+
+	bow_anim.scale = bow_scale
+	bow_anim.centered = true
+	var base_pos: Vector2 = Vector2.ZERO
+	if sprite != null:
+		base_pos = sprite.position
+	elif collision_shape != null:
+		base_pos = collision_shape.position
+	bow_anim.position = base_pos
+	bow_anim.visible = false
+
+	if not bow_anim.animation_finished.is_connected(_on_bow_animation_finished):
+		bow_anim.animation_finished.connect(_on_bow_animation_finished)
+	if not bow_anim.frame_changed.is_connected(_on_bow_frame_changed):
+		bow_anim.frame_changed.connect(_on_bow_frame_changed)
 
 
 func _setup_shield_node() -> void:
@@ -365,6 +399,7 @@ func _on_dialogue_started() -> void:
 	is_parrying = false
 	if shield_node != null:
 		shield_node.deactivate()
+	_stop_bow_animation()
 
 
 func _on_dialogue_ended() -> void:
@@ -473,6 +508,7 @@ func _process_platformer_movement(delta: float) -> void:
 	# HABILIDADE: DASH [Shift]
 	# -------------------------------------------------------------------------
 	if Input.is_action_just_pressed(ACTION_DASH) and _dash_cooldown_timer <= 0.0 and not is_dashing:
+		_stop_bow_animation()
 		is_dashing = true
 		_dash_timer = dash_duration
 		_dash_cooldown_timer = dash_cooldown
@@ -669,9 +705,53 @@ func _process_topdown_movement(delta: float) -> void:
 # HABILIDADES E MAGIAS
 # =============================================================================
 
-## Disparo do Arco e Flecha [RMB]
+## Disparo do Arco e Flecha [RMB] com reprodução da animação 'arco'
 func shoot_arrow() -> void:
 	if not has_equipped_arm(Upgrade.ArmType.BOW) or arrow_scene == null:
+		return
+	_play_bow_animation()
+
+
+func _play_bow_animation() -> void:
+	if bow_anim != null and bow_anim.sprite_frames != null and bow_anim.sprite_frames.has_animation("arco"):
+		if sprite != null:
+			sprite.visible = false
+		bow_anim.visible = true
+		bow_anim.flip_h = (facing < 0)
+		bow_anim.speed_scale = 1.0
+		_arrow_spawned_this_shot = false
+		bow_anim.play("arco")
+	else:
+		_spawn_arrow_projectile()
+
+
+func _on_bow_frame_changed() -> void:
+	if bow_anim != null and bow_anim.animation == "arco" and bow_anim.frame == 3:
+		if not _arrow_spawned_this_shot:
+			_spawn_arrow_projectile()
+			_arrow_spawned_this_shot = true
+
+
+func _on_bow_animation_finished() -> void:
+	if bow_anim != null and bow_anim.animation == "arco":
+		if not _arrow_spawned_this_shot:
+			_spawn_arrow_projectile()
+			_arrow_spawned_this_shot = true
+		bow_anim.visible = false
+		if sprite != null:
+			sprite.visible = true
+
+
+func _stop_bow_animation() -> void:
+	if bow_anim != null:
+		bow_anim.stop()
+		bow_anim.visible = false
+	if sprite != null:
+		sprite.visible = true
+
+
+func _spawn_arrow_projectile() -> void:
+	if arrow_scene == null:
 		return
 	var arrow_inst := arrow_scene.instantiate() as Node2D
 	if arrow_inst == null:
@@ -842,6 +922,7 @@ func _die() -> void:
 	is_parrying = false
 	if shield_node != null:
 		shield_node.deactivate()
+	_stop_bow_animation()
 
 	if OS.has_environment("TEST_HEALTH"):
 		return
@@ -910,8 +991,11 @@ func _find_collision_shape() -> CollisionShape2D:
 
 
 func _update_sprite_direction(direction_x: float) -> void:
-	if sprite != null and direction_x != 0.0:
-		sprite.flip_h = direction_x < 0.0
+	if direction_x != 0.0:
+		if sprite != null:
+			sprite.flip_h = direction_x < 0.0
+		if bow_anim != null:
+			bow_anim.flip_h = direction_x < 0.0
 
 
 # =============================================================================

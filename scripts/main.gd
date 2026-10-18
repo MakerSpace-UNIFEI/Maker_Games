@@ -49,6 +49,9 @@ func _ready() -> void:
 	if OS.has_environment("TEST_DEATH"):
 		call_deferred(&"_run_death_flow_test")
 
+	if OS.has_environment("TEST_BOW"):
+		call_deferred(&"_run_bow_animation_test")
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	# [ONDE MODIFICAR]: Atalho padrão (ESC / Cancel) para pausar ou despausar o jogo
@@ -182,4 +185,45 @@ func _run_death_flow_test() -> void:
 
 	print("=== TODOS OS TESTES DO FLUXO DE MORTE PASSARAM COM SUCESSO! ===")
 	get_tree().quit()
+
+
+func _run_bow_animation_test() -> void:
+	print("--- TESTE AUTOMATIZADO DA ANIMAÇÃO DO ARCO ---")
+	var player: Pierro = get_node_or_null("Pierro") as Pierro
+	assert(player != null, "Pierro não encontrado na cena Main!")
+
+	print("[1] Verificando nó BowAnimatedSprite e SpriteFrames:")
+	assert(player.bow_anim != null, "BowAnimatedSprite não instanciado em Pierro!")
+	assert(player.bow_anim.sprite_frames != null, "SpriteFrames nulo no BowAnimatedSprite!")
+	assert(player.bow_anim.sprite_frames.has_animation("arco"), "Animação 'arco' não existe no SpriteFrames!")
+	assert(player.bow_anim.sprite_frames.get_frame_count("arco") == 4, "Animação 'arco' deve conter 4 frames!")
+	print("    -> BowAnimatedSprite configurado com 4 frames OK")
+
+	print("[2] Equipando Arco no Braço Direito para teste:")
+	var bow_upgrade := Upgrade.new()
+	bow_upgrade.name = "Arco"
+	bow_upgrade.category = Upgrade.Category.ARMS
+	bow_upgrade.arm_type = Upgrade.ArmType.BOW
+	player.arm_right = bow_upgrade
+	assert(player.has_equipped_arm(Upgrade.ArmType.BOW), "Arco não identificado como equipado!")
+	print("    -> Equipamento do Arco OK")
+
+	print("[3] Testando disparo de shoot_arrow() e reprodução da animação 'arco':")
+	player.facing = 1
+	player.shoot_arrow()
+	assert(player.bow_anim.visible, "BowAnimatedSprite deveria estar visível ao atirar!")
+	assert(not player.sprite.visible, "Sprite2D base deveria estar invisível durante a animação do arco!")
+	assert(player.bow_anim.animation == "arco", "Animação ativa deveria ser 'arco'!")
+	assert(player.bow_anim.is_playing(), "BowAnimatedSprite deveria estar em reprodução!")
+	print("    -> Animação 'arco' iniciada e alternância visual OK")
+
+	print("[4] Testando interrupção / reset da animação (_stop_bow_animation):")
+	player._stop_bow_animation()
+	assert(not player.bow_anim.visible, "BowAnimatedSprite deveria estar oculto após stop!")
+	assert(player.sprite.visible, "Sprite2D base deveria estar visível após stop!")
+	print("    -> Reset da animação OK")
+
+	print("=== TODOS OS TESTES DA ANIMAÇÃO DO ARCO PASSARAM COM SUCESSO! ===")
+	get_tree().quit()
+
 

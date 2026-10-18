@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" uid="uid://t2tkpvrxuy0n" path="res://scenes/player/sword.tscn" id="11_sword"]
 [ext_resource type="PackedScene" uid="uid://b5t8haragon01" path="res://scenes/entities/tharagon.tscn" id="12_tharagon"]
 [ext_resource type="PackedScene" uid="uid://dcer3h6ntcnlw" path="res://scenes/ui/boss_health_bar.tscn" id="13_boss_bar"]
+[ext_resource type="SpriteFrames" path="res://resources/animations/pierro_bow_frames.tres" id="14_bowframes"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_tipki"]
 texture = ExtResource("3_sugp2")
@@ -63,6 +64,12 @@ tilemap = NodePath("../TileMap")
 
 [node name="Sprite2D" type="Sprite2D" parent="Pierro" unique_id=1205075866]
 texture = ExtResource("4_jyhfs")
+
+[node name="BowAnimatedSprite" type="AnimatedSprite2D" parent="Pierro" unique_id=1849182034]
+visible = false
+scale = Vector2(0.045, 0.045)
+sprite_frames = ExtResource("14_bowframes")
+animation = &"arco"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Pierro" unique_id=934763692]
 shape = SubResource("RectangleShape2D_player")

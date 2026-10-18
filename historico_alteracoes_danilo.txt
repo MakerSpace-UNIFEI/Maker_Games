@@ -25,6 +25,7 @@ As alteracoes cobrem:
 7. Restricao real de uso de armas aos 2 bracos equipaveis do jogador.
 8. Correcao completa do escudo (posicionamento junto ao corpo e teclas ativas).
 9. Sistema de morte de Pierro, dialogo firstdeath com Tharagon e ciclo de retorno a Catedral (scndcaytil).
+10. Animacao de disparo do Arco e Flecha ('arco') com 4 frames sequenciais para Pierro.
 
 ================================================================================
 1. CORRECAO DE TIPAGEM E COMPILACAO (PlayerMovement -> Pierro)
@@ -34,9 +35,9 @@ As alteracoes cobrem:
   current scope" na linha 39 do equipment_menu.gd e em main.gd.
 - O que foi feito:
   * Atualizadas todas as referencias estaticas e de cast de 'PlayerMovement'
-    para 'Pierro'.
+	para 'Pierro'.
   * Arquivos corrigidos: scenes/ui/equipment_menu.gd, scripts/main.gd e
-    scripts/ui/conjuration_overlay.gd.
+	scripts/ui/conjuration_overlay.gd.
   * O projeto voltou a compilar com 0 erros.
 
 ================================================================================
@@ -47,20 +48,20 @@ As alteracoes cobrem:
   acoes distribuidas com ergonomia de combate.
 - O que foi feito em scripts/systems/player_movement.gd:
   * Movimentacao:
-    - [A] / [D]: Andar para Esquerda / Direita (com suporte continuo as Setas e D-Pad).
-    - [Espaco] ou [W] / [Seta Cima]: Pular (com suporte a coyote time e jump buffer).
-    - [S] ou [Seta Baixo]: Descer plataformas one-way (drop-through).
-    - [Shift]: Dash rapido com desaceleracao instantanea.
+	- [A] / [D]: Andar para Esquerda / Direita (com suporte continuo as Setas e D-Pad).
+	- [Espaco] ou [W] / [Seta Cima]: Pular (com suporte a coyote time e jump buffer).
+	- [S] ou [Seta Baixo]: Descer plataformas one-way (drop-through).
+	- [Shift]: Dash rapido com desaceleracao instantanea.
   * Combate e Habilidades:
-    - [Botao Esquerdo do Mouse] / [J]: Ataque Fraco da Espada (dano 10, rapido).
-    - [Q] / [K]: Ataque Forte da Espada (dano 25, golpe pesado com maior alcance).
-    - [Botao Direito do Mouse]: Arco e Flecha (dispara projeteis lineares a distancia).
-    - [F] / [E] / [C] / [Botao do Meio]: Defesa e Parry com o Escudo.
-    - [1] / [V]: Magia de Voz (onda de choque imediata que repele inimigos).
-    - [R] / [2]: Magia de Conjuracao (camera lenta e ritual ritmico de setas).
+	- [Botao Esquerdo do Mouse] / [J]: Ataque Fraco da Espada (dano 10, rapido).
+	- [Q] / [K]: Ataque Forte da Espada (dano 25, golpe pesado com maior alcance).
+	- [Botao Direito do Mouse]: Arco e Flecha (dispara projeteis lineares a distancia).
+	- [F] / [E] / [C] / [Botao do Meio]: Defesa e Parry com o Escudo.
+	- [1] / [V]: Magia de Voz (onda de choque imediata que repele inimigos).
+	- [R] / [2]: Magia de Conjuracao (camera lenta e ritual ritmico de setas).
   * Limpeza de conflitos: criada a rotina _clean_keys_from_action() e
-    _clean_mouse_from_action() garantindo que teclas de andar nao disparem ataques
-    ou magias indesejadas e eliminando inversoes de botoes de mouse.
+	_clean_mouse_from_action() garantindo que teclas de andar nao disparem ataques
+	ou magias indesejadas e eliminando inversoes de botoes de mouse.
 
 ================================================================================
 3. BOTAO E MODAL DE CONTROLES NO MENU PRINCIPAL
@@ -70,10 +71,10 @@ As alteracoes cobrem:
 - O que foi feito em scenes/mainmenu.tscn e scenes/mainmenu.gd:
   * Adicionado o botao "CONTROLES" no MenuContainer entre "JOGAR" e "CONFIGURACOES".
   * Construido o painel modal 'ControlsPanel' com visual gótico e bordas douradas,
-    organizado em duas colunas:
-    - Coluna 1 (Movimentacao): Andar, Pular, Descer Plataforma, Dash, Interagir.
-    - Coluna 2 (Combate & Magias): Ataque Fraco, Ataque Forte, Arco e Flecha,
-      Escudo/Defesa/Parry, Magia de Voz e Magia Ritual.
+	organizado em duas colunas:
+	- Coluna 1 (Movimentacao): Andar, Pular, Descer Plataforma, Dash, Interagir.
+	- Coluna 2 (Combate & Magias): Ataque Fraco, Ataque Forte, Arco e Flecha,
+	  Escudo/Defesa/Parry, Magia de Voz e Magia Ritual.
   * Botao "VOLTAR AO MENU" estilizado no rodape do painel.
   * Suporte total a fechar o modal pressionando a tecla ESC.
 
@@ -84,26 +85,26 @@ As alteracoes cobrem:
   (1000 HP), sua barra de vida dedicada e evolucao conforme as diretrizes do usuario.
 - O que foi feito:
   * Entidade Tharagon (scripts/entities/tharagon.gd e scenes/entities/tharagon.tscn):
-    - Definida a classe 'Tharagon' (CharacterBody2D) nos grupos 'boss' e 'enemies'.
-    - Vida maxima de 1000 HP com sincronizacao automatica via sinais e EventBus.
-    - Funcao take_damage() completa: desconta vida, pisca em vermelho/branco
-      (hit-flash) e executa desvanecimento suave ao zerar a vida antes do queue_free().
+	- Definida a classe 'Tharagon' (CharacterBody2D) nos grupos 'boss' e 'enemies'.
+	- Vida maxima de 1000 HP com sincronizacao automatica via sinais e EventBus.
+	- Funcao take_damage() completa: desconta vida, pisca em vermelho/branco
+	  (hit-flash) e executa desvanecimento suave ao zerar a vida antes do queue_free().
   * Barra de Vida Monumental (scripts/ui/boss_health_bar.gd e scenes/ui/boss_health_bar.tscn):
-    - Interface estilo Souls/Metroidvania fixada no centro inferior (CanvasLayer 10).
-    - Exibe o nome "THARAGON", subtítulo "— O Flagelo da Catedral —" e contagem
-      numerica de pontos de vida (1000 / 1000).
-    - Barra dupla: barra carmesim imediata e 'Ghost Bar' ambar que decai suavemente
-      com Tween para feedback de impacto.
-    - Mensagem "THARAGON DERROTADO" exibida com transicao ao vencer o chefe.
-    - Tecla de teste '0' adicionada em main.gd para subtrair 100 de vida do boss.
+	- Interface estilo Souls/Metroidvania fixada no centro inferior (CanvasLayer 10).
+	- Exibe o nome "THARAGON", subtítulo "— O Flagelo da Catedral —" e contagem
+	  numerica de pontos de vida (1000 / 1000).
+	- Barra dupla: barra carmesim imediata e 'Ghost Bar' ambar que decai suavemente
+	  com Tween para feedback de impacto.
+	- Mensagem "THARAGON DERROTADO" exibida com transicao ao vencer o chefe.
+	- Tecla de teste '0' adicionada em main.gd para subtrair 100 de vida do boss.
   * Evolucao do Design:
-    - Inicialmente foi feita uma versao com voo aereo e IA no estilo Terraria
-      (fase de orbita, leques de orbes amaldicoadas e investidas rasantes a 720 px/s).
-    - Em seguida, atendendo ao pedido do usuario ("nao faça a movimentacao dele por
-      enquanto, pode desfazer essa parte e troque a sprite para um quadrado"), a
-      movimentacao foi desfeita, deixando o boss estatico e assentado sobre o chão
-      com gravidade normal, e seu sprite foi substituido por um quadrado vermelho
-      placeholder de 160x160 pixels com colisao correspondente.
+	- Inicialmente foi feita uma versao com voo aereo e IA no estilo Terraria
+	  (fase de orbita, leques de orbes amaldicoadas e investidas rasantes a 720 px/s).
+	- Em seguida, atendendo ao pedido do usuario ("nao faça a movimentacao dele por
+	  enquanto, pode desfazer essa parte e troque a sprite para um quadrado"), a
+	  movimentacao foi desfeita, deixando o boss estatico e assentado sobre o chão
+	  com gravidade normal, e seu sprite foi substituido por um quadrado vermelho
+	  placeholder de 160x160 pixels com colisao correspondente.
 
 ================================================================================
 5. ENQUADRAMENTO DA CAMERA NO LAYOUT DO TILEMAP
@@ -113,17 +114,17 @@ As alteracoes cobrem:
   passasse desse layout vermelho, mantendo o enquadramento correto nos cantos.
 - O que foi feito em scripts/systems/camera_system.gd:
   * Calculadas as dimensoes exatas da moldura vermelha no cenario:
-    - Esquerda (limit_left): -1664 px
-    - Topo (limit_top): -768 px
-    - Direita (limit_right): 1920 px
-    - Chão (limit_bottom): 1280 px
+	- Esquerda (limit_left): -1664 px
+	- Topo (limit_top): -768 px
+	- Direita (limit_right): 1920 px
+	- Chão (limit_bottom): 1280 px
   * Adicionado grupo de propriedades no CameraSystem:
-    - 'use_limits': ativa ou desativa o travamento de tela.
-    - 'auto_detect_limits': calcula os limites automaticamente a partir do TileMap.
-    - 'limit_left', 'limit_top', 'limit_right', 'limit_bottom': valores manuais.
-    - 'limit_smoothed': ativa desaceleracao suave da camera ao encostar nas paredes.
+	- 'use_limits': ativa ou desativa o travamento de tela.
+	- 'auto_detect_limits': calcula os limites automaticamente a partir do TileMap.
+	- 'limit_left', 'limit_top', 'limit_right', 'limit_bottom': valores manuais.
+	- 'limit_smoothed': ativa desaceleracao suave da camera ao encostar nas paredes.
   * Agora, a camera segue Pierro normalmente dentro da arena e para de forma suave
-    exatamente nas quatro paredes vermelhas, sem exibir o vazio exterior.
+	exatamente nas quatro paredes vermelhas, sem exibir o vazio exterior.
 
 ================================================================================
 6. REORGANIZACAO DA CENA MAIN
@@ -131,7 +132,7 @@ As alteracoes cobrem:
 - O que foi feito em scenes/main.tscn:
   * Salvamento das centenas de novos blocos do TileMap pintados pelo usuario.
   * Normalizacao da posicao do Pierro para Vector2(-1453, 1179) diretamente no nó raiz
-    CharacterBody2D, zerando os offsets locais de Sprite2D, CollisionShape2D e sword.
+	CharacterBody2D, zerando os offsets locais de Sprite2D, CollisionShape2D e sword.
   * Camera2D inicializada na mesma coordenada (-1453, 1179).
   * Chefe Tharagon posicionado no interior da nova arena em Vector2(418, 936).
 
@@ -143,16 +144,16 @@ As alteracoes cobrem:
   quando nao estavam equipados na Barraca.
 - O que foi feito em scripts/systems/player_movement.gd:
   * Adicionadas funcoes auxiliares de consulta:
-    - has_equipped_arm(Upgrade.ArmType)
-    - has_equipped_arm_id(String)
-    - has_equipped_mind_spell(Upgrade.SpellType)
+	- has_equipped_arm(Upgrade.ArmType)
+	- has_equipped_arm_id(String)
+	- has_equipped_mind_spell(Upgrade.SpellType)
   * Trancamento das acoes de combate:
-    - Espada: [Botao Esquerdo] e [Q] so atacam se has_equipped_arm(SWORD) for verdadeiro.
-    - Escudo: Segurar [F] / [E] / [C] so defende se has_equipped_arm(SHIELD) for verdadeiro.
-    - Arco e Flecha: [Botao Direito] e shoot_arrow() so disparam se has_equipped_arm(BOW) for verdadeiro.
-    - Magia de Conjuracao: [R] so abre o ritual se has_equipped_arm(CONJURATION) for verdadeiro
-      e houver magia de conjuracao na Mente.
-    - Magia de Voz: [1] so dispara se has_equipped_mind_spell(VOICE) for verdadeiro.
+	- Espada: [Botao Esquerdo] e [Q] so atacam se has_equipped_arm(SWORD) for verdadeiro.
+	- Escudo: Segurar [F] / [E] / [C] so defende se has_equipped_arm(SHIELD) for verdadeiro.
+	- Arco e Flecha: [Botao Direito] e shoot_arrow() so disparam se has_equipped_arm(BOW) for verdadeiro.
+	- Magia de Conjuracao: [R] so abre o ritual se has_equipped_arm(CONJURATION) for verdadeiro
+	  e houver magia de conjuracao na Mente.
+	- Magia de Voz: [1] so dispara se has_equipped_mind_spell(VOICE) for verdadeiro.
   * Agora, se o jogador equipar Espada + Escudo, clicar com o botao direito NAO atira flechas!
 
 ================================================================================
@@ -162,26 +163,26 @@ As alteracoes cobrem:
   escudo nao aparecia no personagem.
 - Diagnostico do problema:
   * Na cena Main, o nó do Pierro estava em (0, 0) enquanto seu sprite estava em
-    (-1453, 1179). Ao ser ativado, o script do escudo sobrescrevia position.x com 28,
-    fazendo o escudo surgir a mais de 1480 pixels de distancia do personagem (invisivel!).
+	(-1453, 1179). Ao ser ativado, o script do escudo sobrescrevia position.x com 28,
+	fazendo o escudo surgir a mais de 1480 pixels de distancia do personagem (invisivel!).
 - O que foi feito para corrigir:
   * scripts/player/shield.gd: Removida a atribuicao estatica de position.x no activate(),
-    passando o controle posicional para o Pierro.
+	passando o controle posicional para o Pierro.
   * scripts/systems/player_movement.gd:
-    - Criada a funcao _update_shield_position() que ancora o escudo dinamicamente
-      ao centro visual de Pierro (sprite.position + 36px * facing) na mesma altura.
-    - Chamada a atualizacao de posicao sempre que o escudo e ativado, quando o
-      jogador anda ou muda de direcao (facing).
+	- Criada a funcao _update_shield_position() que ancora o escudo dinamicamente
+	  ao centro visual de Pierro (sprite.position + 36px * facing) na mesma altura.
+	- Chamada a atualizacao de posicao sempre que o escudo e ativado, quando o
+	  jogador anda ou muda de direcao (facing).
   * scenes/player/shield.tscn:
-    - Definido z_index = 2 para renderizar na frente de Pierro (z_index = 1).
-    - Escala ajustada para Vector2(1.25, 1.25) (tamanho aproximado 40x40 pixels),
-      tornando o cubo roxo nitido e proporcional ao corpo de 64x64.
+	- Definido z_index = 2 para renderizar na frente de Pierro (z_index = 1).
+	- Escala ajustada para Vector2(1.25, 1.25) (tamanho aproximado 40x40 pixels),
+	  tornando o cubo roxo nitido e proporcional ao corpo de 64x64.
   * Teclas de Defesa (project.godot e player_movement.gd):
-    - Acao 'defense' cadastrada nativamente nas configuracoes do projeto.
-    - Mapeada com flexibilidade para [F] (ao lado de D), [E], [C], [Botao do Meio do Mouse]
-      e [LB] no controle.
+	- Acao 'defense' cadastrada nativamente nas configuracoes do projeto.
+	- Mapeada com flexibilidade para [F] (ao lado de D), [E], [C], [Botao do Meio do Mouse]
+	  e [LB] no controle.
   * scenes/ui/equipment_menu.gd: Atualizado o texto informativo de controles na Barraca
-    para listar os comandos atuais de cada arma.
+	para listar os comandos atuais de cada arma.
 
 ================================================================================
 9. SISTEMA DE MORTE, DIALOGO FIRSTDEATH COM THARAGON E RETORNO A CATEDRAL
@@ -193,55 +194,82 @@ As alteracoes cobrem:
   como dialogo introdutorio como se o jogador estivesse reiniciando sua jornada.
 - O que foi feito:
   * Definicao do Personagem Tharagon (resources/dialogues/tharagon.dch):
-    - Criado com o nome exibido "Tharagon", cor carmesim e retrato referenciando
-      res://assets/sprites/Tharagon.png.
+	- Criado com o nome exibido "Tharagon", cor carmesim e retrato referenciando
+	  res://assets/sprites/Tharagon.png.
   * Criacao da Timeline firstdeath (resources/dialogues/timelines/tharagon/firstdeath.dtl):
-    - Conflito narrativo entre Tharagon e Pierro caido.
-    - Escolha de dois caminhos de sacrificio:
-      1. Sacrifício da Carne (Em troca de Poder Físico)
-      2. Sacrifício da Alma (Em troca de Maestria Espiritual)
-    - Dialogo de conclusao onde Tharagon bane Pierro de volta a Catedral.
+	- Conflito narrativo entre Tharagon e Pierro caido.
+	- Escolha de dois caminhos de sacrificio:
+	  1. Sacrifício da Carne (Em troca de Poder Físico)
+	  2. Sacrifício da Alma (Em troca de Maestria Espiritual)
+	- Dialogo de conclusao onde Tharagon bane Pierro de volta a Catedral.
   * Autoload GameManager (scripts/systems/game_manager.gd):
-    - Adicionada a variavel global 'pending_intro_timeline: String = ""'.
+	- Adicionada a variavel global 'pending_intro_timeline: String = ""'.
   * NPC Caytil (scenes/caytil.gd):
-    - No metodo _wait_fade_and_start_intro(), Caytil verifica se ha alguma timeline
-      pendente em GameManager.pending_intro_timeline (ex: 'scndcaytil'). Se houver,
-      consome a variavel e executa 'scndcaytil' automaticamente ao fim do fade-in; caso
-      contrario, executa o padrao 'startrun'.
+	- No metodo _wait_fade_and_start_intro(), Caytil verifica se ha alguma timeline
+	  pendente em GameManager.pending_intro_timeline (ex: 'scndcaytil'). Se houver,
+	  consome a variavel e executa 'scndcaytil' automaticamente ao fim do fade-in; caso
+	  contrario, executa o padrao 'startrun'.
   * Protagonista Pierro (scripts/systems/player_movement.gd):
-    - Em _die(): interrompe velocidade, zera estados de defesa, parry e dash, e invoca
-      _handle_death_sequence().
-    - Em _handle_death_sequence(): toca 'tharagon/firstdeath', aguarda o termino do dialogo,
-      atribui 'scndcaytil' a GameManager.pending_intro_timeline, restaura a vida e status
-      de Pierro com reset_stats() e troca de cena para res://scenes/catedral.tscn via
-      SceneSystem.change_scene().
-    - Em _physics_process(): adicionado _is_dead para bloquear acoes e comandos enquanto
-      Pierro estiver no estado de morte.
+	- Em _die(): interrompe velocidade, zera estados de defesa, parry e dash, e invoca
+	  _handle_death_sequence().
+	- Em _handle_death_sequence(): toca 'tharagon/firstdeath', aguarda o termino do dialogo,
+	  atribui 'scndcaytil' a GameManager.pending_intro_timeline, restaura a vida e status
+	  de Pierro com reset_stats() e troca de cena para res://scenes/catedral.tscn via
+	  SceneSystem.change_scene().
+	- Em _physics_process(): adicionado _is_dead para bloquear acoes e comandos enquanto
+	  Pierro estiver no estado de morte.
   * Configuracoes do Projeto (project.godot):
-    - Registrados os indices 'tharagon' em dch_directory e 'firstdeath' e 'tharagon/firstdeath'
-      em dtl_directory.
-    - Removido marcador residual de conflito git na secao [application].
+	- Registrados os indices 'tharagon' em dch_directory e 'firstdeath' e 'tharagon/firstdeath'
+	  em dtl_directory.
+	- Removido marcador residual de conflito git na secao [application].
+
+================================================================================
+10. SISTEMA DE ANIMACAO DO ARCO E FLECHA (ARCO1 A ARCO4)
+================================================================================
+- Contexto: O usuario adicionou os sprites de animacao do tiro com o arco na pasta
+  assets/sprites/Pierro/arco/ (arco1 a arco4) e solicitou a implementacao da animacao
+  'arco' para quando Pierro atirar com o arco.
+- O que foi feito:
+  * Criacao do Recurso SpriteFrames (resources/animations/pierro_bow_frames.tres):
+    - Configurada a animacao 'arco' com os 4 frames sequenciais:
+      arco1 (preparo), arco2 (erguer do arco), arco3 (puxada maxima da corda) e
+      arco4 (disparo/soltura da flecha).
+    - Normalizacao do canvas (2710x1810) com ancoragem exata da espinha e cabeca
+      na linha central, eliminando qualquer jitter horizontal ou vertical.
+  * Node BowAnimatedSprite (AnimatedSprite2D) no Pierro:
+    - Adicionado nas cenas scenes/entities/pierro.tscn, scenes/main.tscn e
+      scenes/catedral.tscn, alem de instanciacao dinamica automatica em player_movement.gd.
+    - Sincronizado com o facing de Pierro (flip_h) para atirar tanto para direita quanto
+      para esquerda com simetria perfeita.
+  * Logica de Combate em scripts/systems/player_movement.gd:
+    - Ao disparar o arco (RMB / Botao B), a animacao 'arco' e reproduzida no BowAnimatedSprite.
+    - O sprite base e temporariamente ocultado para dar lugar a ilustracao completa de Pierro.
+    - O projetil da flecha (Arrow) e disparado exatamente no frame 3 (ponto de soltura da flecha).
+    - Ao concluir a animacao, o estado visual retorna automaticamente ao padrao.
+    - Interrupcoes como dano, esquiva (dash) e dialogos resetam o estado visual com seguranca.
+  * Teste Automatizado:
+    - Criado o teste _run_bow_animation_test() em scripts/main.gd rodando com TEST_BOW="1".
 
 ================================================================================
 HISTORICO DE COMMITS REALIZADOS NA BRANCH DANILO
 ================================================================================
 1. [5c759bf] merge: unifica branches Danilo e main integrando combate, upgrades,
-             organizacao de timelines, fontes e refatoracao Pierro
+			 organizacao de timelines, fontes e refatoracao Pierro
 2. [8bd19f6] fix(player): replace PlayerMovement type references with Pierro in
-             equipment_menu.gd and main.gd
+			 equipment_menu.gd and main.gd
 3. [72d0fd7] feat(controls): remapear controles padrao para WASD, mouse e layout
-             ergonomico de combate
+			 ergonomico de combate
 4. [8720b27] feat(ui): adicionar botao e painel modal de visualizacao de controles
-             no menu principal
+			 no menu principal
 5. [c2f6fe3] feat(boss): adicionar chefe Tharagon na cena main e barra de vida de chefe
 6. [c50f9cc] feat(boss): expandir Tharagon para escala colossal (192x192) e batalha
-             aerea no estilo Terraria
+			 aerea no estilo Terraria
 7. [629ae8c] refactor(boss): simplificar Tharagon para boss estatico e sprite em quadrado
 8. [498e426] feat(camera): adicionar limites de tela para enquadrar a camera dentro
-             do layout do TileMap
+			 do layout do TileMap
 9. [85be405] feat(level): atualizar layout da arena da cena Main e reposicionar entidades
 10. [dbf2ce7] fix(equipment): restringir combate as armas equipadas e corrigir
-              exibicao/botoes do escudo
+			  exibicao/botoes do escudo
 
 ================================================================================
 FIM DO RELATORIO

@@ -6,14 +6,14 @@
 [ext_resource type="PackedScene" uid="uid://d1g0g7k5y2syl" path="res://scenes/entities/sylvia.tscn" id="4_x584v"]
 [ext_resource type="Texture2D" uid="uid://d13g5m450y0p1" path="res://assets/sprites/Caytil.png" id="5_1u2h4"]
 [ext_resource type="Script" uid="uid://dqosbcgm3s88x" path="res://scripts/systems/player_movement.gd" id="5_l0tt6"]
-[ext_resource type="Texture2D" uid="uid://cwihnvalroc4h" path="res://assets/sprites/Pierro/Personagem.png" id="6_jxno4"]
 [ext_resource type="Script" uid="uid://208lijh5ltu5" path="res://scripts/systems/health_bar_ui.gd" id="7_pykg7"]
 [ext_resource type="PackedScene" uid="uid://df7w0qptx1c8b" path="res://scenes/objects/teleport_block.tscn" id="8_8ylnk"]
 [ext_resource type="Script" uid="uid://bjbgqpsxu3xhq" path="res://scenes/caytil.gd" id="9_caytil"]
 [ext_resource type="PackedScene" uid="uid://t2tkpvrxuy0n" path="res://scenes/player/sword.tscn" id="10_sword"]
 [ext_resource type="Texture2D" uid="uid://r10kjtjh2c7v" path="res://assets/sprites/Floresta/barracaT.png" id="12_jxno4"]
 [ext_resource type="Script" uid="uid://3nob61t31xnm" path="res://scenes/barraca.gd" id="12_pykg7"]
-[ext_resource type="PackedScene" uid="uid://c6j2y9x8k1p7w" path="res://scenes/ui/equipment_menu.tscn" id="13_eqmenu"]
+[ext_resource type="PackedScene" uid="uid://c6j20ax8k1p7w" path="res://scenes/ui/equipment_menu.tscn" id="13_eqmenu"]
+[ext_resource type="SpriteFrames" path="res://resources/animations/pierro_bow_frames.tres" id="14_bowframes"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_pmjc4"]
 texture = ExtResource("2_8ylnk")
@@ -62,7 +62,7 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_pykg7"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pmjc4"]
 resource_local_to_scene = true
 size = Vector2(64, 258)
 
@@ -93,7 +93,7 @@ script = ExtResource("9_caytil")
 auto_intro_timeline = "startrun"
 interactive_timeline = "firstcaytil"
 
-[node name="Sprite2D" parent="Caytil" index="0"]
+[node name="Sprite2D" parent="Caytil" index="0" unique_id=39990079]
 texture = ExtResource("5_1u2h4")
 
 [node name="Pierro" type="CharacterBody2D" parent="." unique_id=1512968659]
@@ -102,9 +102,15 @@ position = Vector2(-753, -6)
 collision_mask = 3
 script = ExtResource("5_l0tt6")
 
-[node name="Sprite2D" type="Sprite2D" parent="Pierro" unique_id=478547613]
+[node name="Sprite2D" type="Sprite2D" parent="Pierro" unique_id=829216787]
 position = Vector2(-1519, 1180)
-texture = ExtResource("6_jxno4")
+
+[node name="BowAnimatedSprite" type="AnimatedSprite2D" parent="Pierro" unique_id=1938472910]
+visible = false
+position = Vector2(-1519, 1180)
+scale = Vector2(0.045, 0.045)
+sprite_frames = ExtResource("14_bowframes")
+animation = &"arco"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Pierro" unique_id=744257008]
 position = Vector2(-1519, 1180)
@@ -148,7 +154,7 @@ target_scene = "uid://b6x8q4j2n5k1p"
 
 [node name="CollisionShape2D" parent="TeleportBlock" index="0"]
 position = Vector2(0, -14)
-shape = SubResource("RectangleShape2D_pykg7")
+shape = SubResource("RectangleShape2D_pmjc4")
 
 [node name="ColorRect" parent="TeleportBlock" index="1"]
 offset_top = -143.0
@@ -179,7 +185,7 @@ text = "Olá, aventureiro!"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="EquipmentMenu" parent="." instance=ExtResource("13_eqmenu")]
+[node name="EquipmentMenu" parent="." unique_id=1395050166 instance=ExtResource("13_eqmenu")]
 
 [editable path="Sylvia"]
 [editable path="Caytil"]
