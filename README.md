@@ -91,7 +91,7 @@ Todo o código do projeto é separado em **Sistemas** independentes que se comun
    - **`Barraca`** (`scenes/barraca.gd`): Ponto de interação na Catedral que detecta o jogador e permite abrir o menu de equipamentos pressionando a tecla `E`.
    - **`EquipmentMenu`** (`scenes/ui/equipment_menu.gd`): Janela de interface sobreposta para equipamentos, com fundo translúcido e fechamento por tecla ESC ou botão X.
    - **`Sylvia`** (`scenes/sylvia.gd`) / **`Caytil`** (`scenes/caytil.gd`): Entidades NPC interativas (`CharacterBody2D`) que detectam a aproximação do jogador (`Area2D`), exibem dica `[E]` e disparam suas respectivas timelines do `Dialogic`.
-   - **`MainMenu`** (`scenes/mainmenu.gd`): Interface inicial de controle do jogo e exibição da cutscene de introdução em vídeo.
+   - **`MainMenu`** (`scenes/mainmenu.gd`): Interface inicial com botões Jogar (cutscene + transição), Controles (painel modal dedicado para consulta dos controles do jogo), Configurações (volume) e Sair.
 
 ### Fluxo de Comunicação entre Sistemas
 

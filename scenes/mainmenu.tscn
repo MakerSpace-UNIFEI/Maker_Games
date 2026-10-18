@@ -126,6 +126,23 @@ font_color = Color(1, 1, 1, 0.65)
 outline_size = 4
 outline_color = Color(0, 0, 0, 0.8)
 
+[sub_resource type="LabelSettings" id="LabelSettings_category"]
+font = ExtResource("4_semibold")
+font_size = 24
+font_color = Color(1, 0.85, 0.45, 1)
+outline_size = 6
+outline_color = Color(0.08, 0.05, 0.12, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_action"]
+font = ExtResource("5_medium")
+font_size = 20
+font_color = Color(0.9, 0.9, 0.92, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_key"]
+font = ExtResource("4_semibold")
+font_size = 20
+font_color = Color(0.45, 0.85, 1, 1)
+
 [node name="Control" type="Control" unique_id=1471401868]
 layout_mode = 3
 anchors_preset = 15
@@ -208,12 +225,12 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -200.0
-offset_top = 30.0
+offset_top = 10.0
 offset_right = 200.0
-offset_bottom = 280.0
+offset_bottom = 330.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 16
 
 [node name="BtnStart" type="Button" parent="MenuContainer" unique_id=137855101]
 custom_minimum_size = Vector2(400, 64)
@@ -225,6 +242,17 @@ theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
 text = "JOGAR"
+
+[node name="BtnControls" type="Button" parent="MenuContainer" unique_id=184729103]
+custom_minimum_size = Vector2(400, 64)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_semibold")
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+text = "CONTROLES"
 
 [node name="BtnSettings" type="Button" parent="MenuContainer" unique_id=997940934]
 custom_minimum_size = Vector2(400, 64)
@@ -289,6 +317,190 @@ step = 0.01
 value = 1.0
 
 [node name="BtnBackSettings" type="Button" parent="SettingsPanel/VBoxContainer" unique_id=1584921325]
+custom_minimum_size = Vector2(300, 56)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_fonts/font = ExtResource("4_semibold")
+theme_override_font_sizes/font_size = 26
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+text = "VOLTAR AO MENU"
+
+[node name="ControlsPanel" type="PanelContainer" parent="." unique_id=981247651]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -500.0
+offset_top = -290.0
+offset_right = 500.0
+offset_bottom = 290.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="ControlsPanel" unique_id=182736451]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="PanelTitle" type="Label" parent="ControlsPanel/VBoxContainer" unique_id=182736452]
+layout_mode = 2
+text = "CONTROLES DO JOGO"
+label_settings = SubResource("LabelSettings_panel_title")
+horizontal_alignment = 1
+
+[node name="Columns" type="HBoxContainer" parent="ControlsPanel/VBoxContainer" unique_id=182736453]
+layout_mode = 2
+theme_override_constants/separation = 40
+
+[node name="ColMovement" type="VBoxContainer" parent="ControlsPanel/VBoxContainer/Columns" unique_id=182736454]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="TitleMove" type="Label" parent="ControlsPanel/VBoxContainer/Columns/ColMovement" unique_id=182736455]
+layout_mode = 2
+text = "MOVIMENTAÇÃO"
+label_settings = SubResource("LabelSettings_category")
+
+[node name="GridMove" type="GridContainer" parent="ControlsPanel/VBoxContainer/Columns/ColMovement" unique_id=182736456]
+layout_mode = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 10
+columns = 2
+
+[node name="LblM1" type="Label" parent="ControlsPanel/VBoxContainer/Columns/ColMovement/GridMove" unique_id=182736457]
+layout_mode = 2
+text = "Andar (Esq / Dir):"
+label_settings = SubResource("LabelSettings_action")
+
+[node name="KeyM1" type="Label" parent="ControlsPanel/VBoxContainer/Columns/ColMovement/GridMove" unique_id=182736458]
+layout_mode = 2
+text = "[A] / [D]  ou  [←] / [→]"
+label_settings = SubResource("LabelSettings_key")
+
+[node name="LblM2" type="Label" parent="ControlsPanel/VBoxContainer/Columns/ColMovement/GridMove" unique_id=182736459]
+layout_mode = 2
+text = "Pular:"
+label_settings = SubResource("LabelSettings_action")
+
+[node name="KeyM2" type="Label" parent="ControlsPanel/VBoxContainer/Columns/ColMovement/GridMove" unique_id=182736460]
+layout_mode = 2
+text = "[Espaço]  ou  [W] / [↑]"
+label_settings = SubResource("LabelSettings_key")
+
+[node name="LblM3" type="Label" parent="ControlsPanel/VBoxContainer/Columns/ColMovement/GridMove" unique_id=182736461]
+layout_mode = 2
+text = "Descer Plataforma:"
+label_settings = SubResource("LabelSettings_action")
+
+[node name="KeyM3" type="Label" parent="ControlsPanel/VBoxContainer/Columns/ColMovement/GridMove" unique_id=182736462]
+layout_mode = 2
+text = "[S]  ou  [↓]"
+label_settings = SubResource("LabelSettings_key")
+
+[node name="LblM4" type="Label" parent="ControlsPanel/VBoxContainer/Columns/ColMovement/GridMove" unique_id=182736463]
+layout_mode = 2
+text = "Dash (Esquiva):"
+label_settings = SubResource("LabelSettings_action")
+
+[node name="KeyM4" type="Label" parent="ControlsPanel/VBoxContainer/Columns/ColMovement/GridMove" unique_id=182736464]
+layout_mode = 2
+text = "[Shift]"
+label_settings = SubResource("LabelSettings_key")
+
+[node name="LblM5" type="Label" parent="ControlsPanel/VBoxContainer/Columns/ColMovement/GridMove" unique_id=182736465]
+layout_mode = 2
+text = "Interagir / Barraca:"
+label_settings = SubResource("LabelSettings_action")
+
+[node name="KeyM5" type="Label" parent="ControlsPanel/VBoxContainer/Columns/ColMovement/GridMove" unique_id=182736466]
+layout_mode = 2
+text = "[E]"
+label_settings = SubResource("LabelSettings_key")
+
+[node name="ColCombat" type="VBoxContainer" parent="ControlsPanel/VBoxContainer/Columns" unique_id=182736467]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="TitleCombat" type="Label" parent="ControlsPanel/VBoxContainer/Columns/ColCombat" unique_id=182736468]
+layout_mode = 2
+text = "COMBATE & MAGIAS"
+label_settings = SubResource("LabelSettings_category")
+
+[node name="GridCombat" type="GridContainer" parent="ControlsPanel/VBoxContainer/Columns/ColCombat" unique_id=182736469]
+layout_mode = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 10
+columns = 2
+
+[node name="LblC1" type="Label" parent="ControlsPanel/VBoxContainer/Columns/ColCombat/GridCombat" unique_id=182736470]
+layout_mode = 2
+text = "Ataque Espada (Fraco):"
+label_settings = SubResource("LabelSettings_action")
+
+[node name="KeyC1" type="Label" parent="ControlsPanel/VBoxContainer/Columns/ColCombat/GridCombat" unique_id=182736471]
+layout_mode = 2
+text = "[Botão Esquerdo] / [J]"
+label_settings = SubResource("LabelSettings_key")
+
+[node name="LblC2" type="Label" parent="ControlsPanel/VBoxContainer/Columns/ColCombat/GridCombat" unique_id=182736472]
+layout_mode = 2
+text = "Ataque Forte:"
+label_settings = SubResource("LabelSettings_action")
+
+[node name="KeyC2" type="Label" parent="ControlsPanel/VBoxContainer/Columns/ColCombat/GridCombat" unique_id=182736473]
+layout_mode = 2
+text = "[Q]  ou  [K]"
+label_settings = SubResource("LabelSettings_key")
+
+[node name="LblC3" type="Label" parent="ControlsPanel/VBoxContainer/Columns/ColCombat/GridCombat" unique_id=182736474]
+layout_mode = 2
+text = "Arco e Flecha:"
+label_settings = SubResource("LabelSettings_action")
+
+[node name="KeyC3" type="Label" parent="ControlsPanel/VBoxContainer/Columns/ColCombat/GridCombat" unique_id=182736475]
+layout_mode = 2
+text = "[Botão Direito]"
+label_settings = SubResource("LabelSettings_key")
+
+[node name="LblC4" type="Label" parent="ControlsPanel/VBoxContainer/Columns/ColCombat/GridCombat" unique_id=182736476]
+layout_mode = 2
+text = "Escudo / Defesa / Parry:"
+label_settings = SubResource("LabelSettings_action")
+
+[node name="KeyC4" type="Label" parent="ControlsPanel/VBoxContainer/Columns/ColCombat/GridCombat" unique_id=182736477]
+layout_mode = 2
+text = "[E] / [F] / [Botão Meio]"
+label_settings = SubResource("LabelSettings_key")
+
+[node name="LblC5" type="Label" parent="ControlsPanel/VBoxContainer/Columns/ColCombat/GridCombat" unique_id=182736478]
+layout_mode = 2
+text = "Magia de Voz:"
+label_settings = SubResource("LabelSettings_action")
+
+[node name="KeyC5" type="Label" parent="ControlsPanel/VBoxContainer/Columns/ColCombat/GridCombat" unique_id=182736479]
+layout_mode = 2
+text = "[1]  ou  [V]"
+label_settings = SubResource("LabelSettings_key")
+
+[node name="LblC6" type="Label" parent="ControlsPanel/VBoxContainer/Columns/ColCombat/GridCombat" unique_id=182736480]
+layout_mode = 2
+text = "Magia Ritual:"
+label_settings = SubResource("LabelSettings_action")
+
+[node name="KeyC6" type="Label" parent="ControlsPanel/VBoxContainer/Columns/ColCombat/GridCombat" unique_id=182736481]
+layout_mode = 2
+text = "[R]  ou  [2]"
+label_settings = SubResource("LabelSettings_key")
+
+[node name="BtnBackControls" type="Button" parent="ControlsPanel/VBoxContainer" unique_id=182736482]
 custom_minimum_size = Vector2(300, 56)
 layout_mode = 2
 size_flags_horizontal = 4

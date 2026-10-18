@@ -15,6 +15,7 @@ extends Control
 # Referências dos nós visuais
 @onready var menu_container: VBoxContainer = $MenuContainer
 @onready var settings_panel: PanelContainer = $SettingsPanel
+@onready var controls_panel: PanelContainer = $ControlsPanel
 @onready var cutscene_container: Control = $CutsceneContainer
 @onready var cutscene_player: VideoStreamPlayer = $CutsceneContainer/CutscenePlayer
 @onready var volume_slider: HSlider = $SettingsPanel/VBoxContainer/MasterVolumeSlider
@@ -22,9 +23,11 @@ extends Control
 
 # Botões
 @onready var btn_start: Button = $MenuContainer/BtnStart
+@onready var btn_controls: Button = $MenuContainer/BtnControls
 @onready var btn_settings: Button = $MenuContainer/BtnSettings
 @onready var btn_quit: Button = $MenuContainer/BtnQuit
 @onready var btn_back_settings: Button = $SettingsPanel/VBoxContainer/BtnBackSettings
+@onready var btn_back_controls: Button = $ControlsPanel/VBoxContainer/BtnBackControls
 
 var _master_bus_idx: int = -1
 var _is_transitioning: bool = false
@@ -34,15 +37,21 @@ func _ready() -> void:
 	# Garante o estado inicial correto das telas
 	menu_container.visible = true
 	settings_panel.visible = false
+	if controls_panel != null:
+		controls_panel.visible = false
 	if cutscene_container != null:
 		cutscene_container.visible = false
 	cutscene_player.visible = false
 
 	# Conecta os sinais dos botões
 	btn_start.pressed.connect(_on_btn_start_pressed)
+	if btn_controls != null:
+		btn_controls.pressed.connect(_on_btn_controls_pressed)
 	btn_settings.pressed.connect(_on_btn_settings_pressed)
 	btn_quit.pressed.connect(_on_btn_quit_pressed)
 	btn_back_settings.pressed.connect(_on_btn_back_settings_pressed)
+	if btn_back_controls != null:
+		btn_back_controls.pressed.connect(_on_btn_back_controls_pressed)
 
 	# Conecta o término do vídeo da cutscene
 	cutscene_player.finished.connect(_start_cathedral_gameplay)
@@ -73,6 +82,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_cancel"):
 			get_viewport().set_input_as_handled()
 			_start_cathedral_gameplay()
+			return
+
+	# Permite fechar os painéis de configurações e controles pressionando ESC
+	if event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE):
+		if controls_panel != null and controls_panel.visible:
+			get_viewport().set_input_as_handled()
+			_on_btn_back_controls_pressed()
+		elif settings_panel != null and settings_panel.visible:
+			get_viewport().set_input_as_handled()
+			_on_btn_back_settings_pressed()
 
 
 # =============================================================================
@@ -81,6 +100,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _on_btn_start_pressed() -> void:
 	menu_container.visible = false
 	settings_panel.visible = false
+	if controls_panel != null:
+		controls_panel.visible = false
 
 	# Se houver um vídeo configurado no CutscenePlayer
 	if cutscene_player.stream != null:
@@ -117,9 +138,28 @@ func _start_cathedral_gameplay() -> void:
 
 
 # =============================================================================
+# CONTROLES DO JOGO
+# =============================================================================
+func _on_btn_controls_pressed() -> void:
+	if controls_panel != null:
+		controls_panel.visible = true
+	if settings_panel != null:
+		settings_panel.visible = false
+	menu_container.visible = false
+
+
+func _on_btn_back_controls_pressed() -> void:
+	if controls_panel != null:
+		controls_panel.visible = false
+	menu_container.visible = true
+
+
+# =============================================================================
 # CONFIGURAÇÕES DE ÁUDIO
 # =============================================================================
 func _on_btn_settings_pressed() -> void:
+	if controls_panel != null:
+		controls_panel.visible = false
 	settings_panel.visible = true
 	menu_container.visible = false
 
