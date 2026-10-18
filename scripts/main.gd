@@ -508,12 +508,12 @@ func _run_tharagon_and_spells_test() -> void:
 	burst_inst.queue_free()
 
 	# 5. Dialogic
-	print("[5] Testando Imagens dos Personagens no Dialogic:")
-	var p_dch: String = FileAccess.get_file_as_string("res://resources/dialogues/pierro.dch")
-	assert(p_dch.contains("Pierro/idle/idle1.png"), "pierro.dch não aponta para idle1.png!")
-	var t_dch: String = FileAccess.get_file_as_string("res://resources/dialogues/tharagon.dch")
-	assert(t_dch.contains("Tharagon/idle/idle1.png"), "tharagon.dch não aponta para idle1.png!")
-	print("    -> Dialogic DCH atualizados com artes detalhadas OK")
+	print("[5] Testando Imagens e Nomes Capitalizados no Dialogic:")
+	var p_dch: String = FileAccess.get_file_as_string("res://resources/dialogues/Pierro.dch")
+	assert(p_dch.contains("Pierro/idle/idle1.png"), "Pierro.dch não aponta para idle1.png!")
+	var t_dch: String = FileAccess.get_file_as_string("res://resources/dialogues/Tharagon.dch")
+	assert(t_dch.contains("Tharagon/idle/idle1.png"), "Tharagon.dch não aponta para idle1.png!")
+	print("    -> Dialogic DCH atualizados com nomes capitalizados e artes detalhadas OK")
 
 	print("=== TODOS OS TESTES PASSARAM COM 100% DE SUCESSO! ===")
 	get_tree().quit()

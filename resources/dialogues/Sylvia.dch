@@ -10,14 +10,14 @@
 "style": "",
 "suffix": ""
 },
-&"default_portrait": "sylvia",
+&"default_portrait": "Sylvia",
 &"description": "NPC de diálogo",
 &"display_name": "Sylvia",
 &"mirror": false,
 &"nicknames": [""],
 &"offset": Vector2(0, 0),
 &"portraits": {
-"sylvia": {
+"Sylvia": {
 "export_overrides": {
 "image": "\"res://assets/sprites/Sylvia.png\""
 },

@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dp7cam2c1x8qw"]
 
-[ext_resource type="Script" path="res://scripts/ui/conjuration_overlay.gd" id="1_coverlay"]
+[ext_resource type="Script" uid="uid://c1pvv4klx2q6k" path="res://scripts/ui/conjuration_overlay.gd" id="1_coverlay"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 content_margin_left = 18.0
@@ -20,13 +20,13 @@ corner_radius_bottom_left = 10
 shadow_color = Color(0, 0, 0, 0.65)
 shadow_size = 10
 
-[node name="ConjurationOverlay" type="CanvasLayer"]
+[node name="ConjurationOverlay" type="CanvasLayer" unique_id=432309477]
 process_mode = 3
 layer = 20
 visible = false
 script = ExtResource("1_coverlay")
 
-[node name="Backdrop" type="ColorRect" parent="."]
+[node name="Backdrop" type="ColorRect" parent="." unique_id=2101894726]
 visible = false
 anchors_preset = 15
 anchor_right = 1.0
@@ -36,7 +36,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.02, 0.01, 0.06, 0.28)
 
-[node name="GlossaryPanel" type="PanelContainer" parent="."]
+[node name="GlossaryPanel" type="PanelContainer" parent="." unique_id=1423959160]
 anchors_preset = 4
 anchor_top = 0.5
 anchor_bottom = 0.5
@@ -48,24 +48,24 @@ grow_vertical = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
-[node name="VBox" type="VBoxContainer" parent="GlossaryPanel"]
+[node name="VBox" type="VBoxContainer" parent="GlossaryPanel" unique_id=940833196]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="HeaderBox" type="HBoxContainer" parent="GlossaryPanel/VBox"]
+[node name="HeaderBox" type="HBoxContainer" parent="GlossaryPanel/VBox" unique_id=1969049641]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="TitleLabel" type="Label" parent="GlossaryPanel/VBox/HeaderBox"]
+[node name="TitleLabel" type="Label" parent="GlossaryPanel/VBox/HeaderBox" unique_id=1561343668]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.92, 0.78, 1.0, 1)
+theme_override_colors/font_color = Color(0.92, 0.78, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 16
 text = "📖 GLOSSÁRIO DE SÍMBOLOS [R]"
 
-[node name="StateBadge" type="Label" parent="GlossaryPanel/VBox/HeaderBox"]
+[node name="StateBadge" type="Label" parent="GlossaryPanel/VBox/HeaderBox" unique_id=1606004321]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65, 0.75, 0.9, 0.9)
 theme_override_font_sizes/font_size = 12
@@ -73,20 +73,20 @@ text = "[R] Conjurar"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="InfoLabel" type="Label" parent="GlossaryPanel/VBox"]
+[node name="InfoLabel" type="Label" parent="GlossaryPanel/VBox" unique_id=972523317]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65, 0.85, 0.98, 0.9)
 theme_override_font_sizes/font_size = 12
 text = "Comandos visíveis ao lado apenas para magias equipadas na Mente:"
 
-[node name="HSeparator" type="HSeparator" parent="GlossaryPanel/VBox"]
+[node name="HSeparator" type="HSeparator" parent="GlossaryPanel/VBox" unique_id=1491166244]
 layout_mode = 2
 
-[node name="SpellsList" type="VBoxContainer" parent="GlossaryPanel/VBox"]
+[node name="SpellsList" type="VBoxContainer" parent="GlossaryPanel/VBox" unique_id=465170415]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="FeedbackLabel" type="Label" parent="GlossaryPanel/VBox"]
+[node name="FeedbackLabel" type="Label" parent="GlossaryPanel/VBox" unique_id=1600223589]
 visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(0.85, 0.85, 0.95, 0.9)

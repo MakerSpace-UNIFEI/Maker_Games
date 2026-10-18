@@ -1,16 +1,14 @@
-[gd_resource type="SpriteFrames" load_steps=17 format=3 uid="uid://bra8mfbwj0gcw"]
+[gd_resource type="SpriteFrames" format=3 uid="uid://bra8mfbwj0gcw"]
 
 [ext_resource type="Texture2D" uid="uid://ck7nsi2r77t3m" path="res://assets/sprites/Tharagon/spells_effects/raio1/raio1_1.png" id="1_r1_1"]
 [ext_resource type="Texture2D" uid="uid://cno2knmj5xfwj" path="res://assets/sprites/Tharagon/spells_effects/raio1/raio1_2.png" id="2_r1_2"]
 [ext_resource type="Texture2D" uid="uid://y0tlvy6fn4lw" path="res://assets/sprites/Tharagon/spells_effects/raio1/raio1_3.png" id="3_r1_3"]
 [ext_resource type="Texture2D" uid="uid://cpl51i5g537hj" path="res://assets/sprites/Tharagon/spells_effects/raio1/raio1_4.png" id="4_r1_4"]
 [ext_resource type="Texture2D" uid="uid://cqqnq5qpn4ufh" path="res://assets/sprites/Tharagon/spells_effects/raio1/raio1_5png.png" id="5_r1_5"]
-
 [ext_resource type="Texture2D" uid="uid://dho1580ves2y7" path="res://assets/sprites/Tharagon/spells_effects/raio2/raio2_1.png" id="6_r2_1"]
 [ext_resource type="Texture2D" uid="uid://birqglsov05gb" path="res://assets/sprites/Tharagon/spells_effects/raio2/raio2_2.png" id="7_r2_2"]
 [ext_resource type="Texture2D" uid="uid://83ip3mc2vd2b" path="res://assets/sprites/Tharagon/spells_effects/raio2/raio2_3.png" id="8_r2_3"]
 [ext_resource type="Texture2D" uid="uid://cl76bdbbb23fn" path="res://assets/sprites/Tharagon/spells_effects/raio2/raio2_4.png" id="9_r2_4"]
-
 [ext_resource type="Texture2D" uid="uid://d1u532scesn2c" path="res://assets/sprites/Tharagon/spells_effects/raio_vertical/raio_vertical1.png" id="10_rv1"]
 [ext_resource type="Texture2D" uid="uid://c3leivqjtsh52" path="res://assets/sprites/Tharagon/spells_effects/raio_vertical/raio_vertical2.png" id="11_rv2"]
 [ext_resource type="Texture2D" uid="uid://cbppc2q2vl4nn" path="res://assets/sprites/Tharagon/spells_effects/raio_vertical/raio_vertical3.png" id="12_rv3"]
@@ -35,7 +33,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("5_r1_5")
 }],
-"loop": false,
+"loop": 0,
 "name": &"raio1",
 "speed": 10.0
 }, {
@@ -52,7 +50,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("9_r2_4")
 }],
-"loop": false,
+"loop": 0,
 "name": &"raio2",
 "speed": 9.0
 }, {
@@ -72,7 +70,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("14_rv5")
 }],
-"loop": false,
+"loop": 0,
 "name": &"raio_vertical",
 "speed": 10.0
 }]

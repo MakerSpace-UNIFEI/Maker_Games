@@ -1,8 +1,8 @@
-join pierro right
-pierro: ... Catedral de Santa Frederica ...
-pierro: Aqui é o lugar ...
-join caytil left
-caytil: Pierro, [i]burp[/i], não quer trocar uma palavrinha com seu velho antes de ir não?
-pierro: [i][color=#808080]*pensando*[/color][/i]\
+join Pierro right
+Pierro: ... Catedral de Santa Frederica ...
+Pierro: Aqui é o lugar ...
+join Caytil left
+Caytil: Pierro, [i]burp[/i], não quer trocar uma palavrinha com seu velho antes de ir não?
+Pierro: [i][color=#808080]*pensando*[/color][/i]\
 [i]Eu até trocaria, mas você nunca vai estar sóbrio o suficiente pra lembrar, então deixa pra lá ...[/i]
 leave --All--
