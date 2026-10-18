@@ -334,7 +334,7 @@ HISTORICO DE COMMITS REALIZADOS NA BRANCH DANILO
 12. [46e7ae1] feat(death): implementar sistema de morte com dialogo firstdeath de Tharagon e retorno a catedral
 13. [9581165] feat(combat): implementar animacao arco ao disparar flechas com Pierro
 14. [fa942e3] fix(catedral): corrigir tipo do sprite, escala da animacao do arco (64px) e execucao da catedral
-15. [proximo] fix(main): ativar arco por padrao, persistir equipamentos no GameManager e adicionar menu na arena
+15. [42be66e] fix(main): ativar arco por padrao, persistir equipamentos no GameManager e adicionar menu na arena
 
 ================================================================================
 FIM DO RELATORIO
