@@ -327,29 +327,34 @@ func _execute_sword_attack() -> void:
 	# 3. Golpe cortante rápido em frente (Slash) com avanço frontal
 	_sword_hit_bodies.clear()
 	if sword_hitbox != null:
-		sword_hitbox.monitoring = true
+		sword_hitbox.monitoring = false
 
-	var slash_time: float = 0.24
+	var slash_time: float = 0.28
 	var tw_slash := create_tween()
 	tw_slash.tween_property(boss_sword, "rotation_degrees", 120.0, slash_time).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 
-	# A cada frame físico do corte, aplica velocidade e checa acerto garantido no jogador
+	# A cada frame físico do corte, aplica velocidade e checa acerto APENAS quando a lâmina desce no arco frontal
 	while slash_time > 0.0 and not _is_dead:
 		var frame_dt: float = get_physics_process_delta_time()
 		velocity.x = facing * 240.0
 		move_and_slide()
 
-		# Checagem pela hitbox da espada
-		if sword_hitbox != null:
-			for b in sword_hitbox.get_overlapping_bodies():
-				_on_sword_hit_body(b)
+		# O dano só é ativado quando a espada de fato desce na direção do jogador (rotation_degrees >= 35.0)
+		if boss_sword != null and boss_sword.rotation_degrees >= 35.0:
+			if sword_hitbox != null:
+				sword_hitbox.monitoring = true
+				for b in sword_hitbox.get_overlapping_bodies():
+					_on_sword_hit_body(b)
 
-		# Checagem geométrica frontal direta no jogador (garante acerto no alcance)
-		if player != null and is_instance_valid(player) and player not in _sword_hit_bodies:
-			var dx: float = (player.global_position.x - global_position.x) * facing
-			var dy: float = absf(player.global_position.y - global_position.y)
-			if dx >= -20.0 and dx <= 280.0 and dy <= 140.0:
-				_on_sword_hit_body(player)
+			# Checagem direta de impacto quando a lâmina atinge o plano do jogador
+			if player != null and is_instance_valid(player) and player not in _sword_hit_bodies:
+				var dx: float = (player.global_position.x - global_position.x) * facing
+				var dy: float = absf(player.global_position.y - global_position.y)
+				if dx >= 20.0 and dx <= 280.0 and dy <= 130.0:
+					_on_sword_hit_body(player)
+		else:
+			if sword_hitbox != null:
+				sword_hitbox.monitoring = false
 
 		slash_time -= frame_dt
 		await get_tree().physics_frame
@@ -379,6 +384,9 @@ func _execute_sword_attack() -> void:
 
 func _on_sword_hit_body(body: Node) -> void:
 	if current_state != State.ATTACK_SWORD or _is_dead or body == self or body.is_in_group("boss") or body in _sword_hit_bodies:
+		return
+	# Garante que o dano só saia quando a espada tiver descido no arco de corte (não instantâneo)
+	if boss_sword == null or boss_sword.rotation_degrees < 35.0:
 		return
 
 	_sword_hit_bodies.append(body)

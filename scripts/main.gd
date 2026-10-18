@@ -267,21 +267,25 @@ func _run_boss_behavior_test() -> void:
 	assert(player.current_health == 100, "Encostar no cubo de Tharagon NÃO deve causar dano!")
 	print("    -> Encostar no cubo de Tharagon não causa dano passivo OK")
 
-	print("[4] Testando Ataque 1 (Espada Espectral e Dano):")
+	print("[4] Testando Ataque 1 (Espada Espectral - Dano no momento do corte, não instantâneo):")
 	player.current_health = 100
 	player._invulnerability_timer = 0.0
 	boss.global_position = Vector2(300.0, 1000.0)
 	player.global_position = Vector2(400.0, 1000.0)
 	boss.facing = 1
 	boss._execute_sword_attack()
+	# Nos frames iniciais de preparação, a vida DEVE continuar em 100
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	assert(player.current_health == 100, "O dano da espada NÃO deve sair instantaneamente antes da descida da lâmina!")
 	var took_sword_dmg: bool = false
 	for _frame in range(35):
 		await get_tree().physics_frame
 		if player.current_health < 100:
 			took_sword_dmg = true
 			break
-	assert(took_sword_dmg, "Pierro deveria receber dano da espada espectral de Tharagon!")
-	print("    -> Espada espectral causou dano em Pierro OK (Vida: %d)" % player.current_health)
+	assert(took_sword_dmg, "Pierro deveria receber dano quando a espada finalmente desce e encosta nele!")
+	print("    -> Espada cortou e causou dano no momento correto do impacto OK (Vida: %d)" % player.current_health)
 
 	print("[5] Testando Ataque 3 (Magia de Raio Vertical e Dano):")
 	player.current_health = 100
