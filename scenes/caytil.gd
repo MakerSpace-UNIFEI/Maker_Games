@@ -3,7 +3,7 @@
 ## ============================================================================
 ## RESPONSABILIDADE:
 ## Controla o NPC Caytil na Catedral.
-## 1. Dispara o diálogo de introdução ('intfirstrun') AUTOMATICAMENTE assim que
+## 1. Dispara o diálogo de introdução ('startrun') AUTOMATICAMENTE assim que
 ##    o Fade-In da cena terminar, sem que o jogador precise apertar nenhuma tecla.
 ## 2. Após o término dessa primeira conversa, Caytil passa a permitir interação
 ##    manual com a tecla 'E' (ou 'interact'), abrindo a timeline 'firstcaytil'.
@@ -107,7 +107,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 # =============================================================================
-# FLUXO DO DIÁLOGO AUTOMÁTICO (FADE-IN -> INTFIRSTRUN)
+# FLUXO DO DIÁLOGO AUTOMÁTICO (FADE-IN -> STARTRUN)
 # =============================================================================
 
 func _wait_fade_and_start_intro() -> void:
@@ -122,7 +122,7 @@ func _wait_fade_and_start_intro() -> void:
 		_intro_completed = true
 		return
 
-	# Inicia o diálogo intfirstrun automaticamente sem intervenção do jogador
+	# Inicia o diálogo startrun automaticamente sem intervenção do jogador
 	Dialogic.start(auto_intro_timeline)
 	if Dialogic.Inputs != null:
 		Dialogic.Inputs.block_input(0.2)
