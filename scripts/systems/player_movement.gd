@@ -114,21 +114,27 @@ const MAX_VOICE_SPELLS: int = 3
 		if is_inside_tree():
 			EventBus.player_stats_changed.emit(self)
 
-## Maldições adquiridas pelo protagonista durante o jogo.
-## DETERMINA A QUANTIDADE DE SLOTS DE MAGIAS NA MENTE (inicia em 2 slots).
+## Limite máximo de Maldições e Melhorias que o protagonista pode possuir simultaneamente.
+const MAX_CURSES: int = 3
+const MAX_IMPROVEMENTS: int = 3
+
+## Maldições adquiridas pelo protagonista durante o jogo (Limite: 3).
+## DETERMINA A QUANTIDADE DE SLOTS DE MAGIAS NA MENTE (inicia em 2 slots, máximo 3).
 ## Conforme o jogador ganha novas maldições, slots adicionais são liberados na Mente.
 @export var curses: int = 2:
 	set(value):
-		curses = maxi(1, value)
+		curses = clampi(value, 1, MAX_CURSES)
 		while mind_spells.size() < curses:
 			mind_spells.append(null)
+		while mind_spells.size() > curses:
+			mind_spells.pop_back()
 		if is_inside_tree():
 			EventBus.player_stats_changed.emit(self)
 
-## Lista de identificadores das maldições ativas do protagonista.
+## Lista de dados/identificadores das maldições ativas do protagonista (máximo 3).
 @export var acquired_curses: Array = []
 
-## Lista de identificadores das melhorias ativas do protagonista.
+## Lista de dados/identificadores das melhorias ativas do protagonista (máximo 3).
 @export var acquired_improvements: Array = []
 
 ## Pontos de Melhorias.
@@ -408,6 +414,25 @@ func _setup_default_upgrades() -> void:
 
 	while mind_spells.size() < curses:
 		mind_spells.append(null)
+
+	# Inicializa as 2 maldições primordiais correspondentes aos 2 slots de mente iniciais
+	if acquired_curses.is_empty():
+		acquired_curses = [
+			{
+				"id": "curse_primordial_1",
+				"name": "Maldição Primordial I",
+				"tag": "Slot de Mente 1",
+				"description": "Desbloqueia o 1º slot de Mente.",
+				"icon": "🔮"
+			},
+			{
+				"id": "curse_primordial_2",
+				"name": "Maldição Primordial II",
+				"tag": "Slot de Mente 2",
+				"description": "Desbloqueia o 2º slot de Mente.",
+				"icon": "🩸"
+			}
+		]
 
 	# Todas as magias de símbolos desbloqueadas para o Glossário à esquerda
 	if unlocked_symbol_spells.is_empty():

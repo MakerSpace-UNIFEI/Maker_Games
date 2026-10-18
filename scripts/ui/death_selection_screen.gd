@@ -6,10 +6,15 @@
 ## - Exibe a contagem atual de runs (quantas vezes morreu para Tharagon).
 ## - Fluxo em 2 etapas sequenciais:
 ##     Etapa 1: Apresenta 3 opções de MALDIÇÕES para o jogador escolher uma.
-##              A maldição escolhida aumenta o status de Maldições (`curses`)
-##              do protagonista, expandindo os slots de Mente para magias.
+##              - Limite máximo: 3 Maldições (rege os 3 slots de Mente).
+##              - Se o jogador já possuir 3 maldições, ele pode escolher uma
+##                nova maldição e selecionar qual das 3 atuais deseja SUBSTITUIR,
+##                ou optar por manter as maldições atuais.
 ##     Etapa 2: Apresenta 3 opções de MELHORIAS para o jogador escolher uma.
-##              A melhoria é registrada para fortalecer o protagonista.
+##              - Limite máximo: 3 Melhorias.
+##              - Se o jogador já possuir 3 melhorias, ele pode escolher uma
+##                nova melhoria e selecionar qual das atuais deseja SUBSTITUIR,
+##                ou optar por manter as melhorias atuais.
 ## - Permite ao desenvolvedor complementar facilmente novas maldições e melhorias.
 ## - Ao final, salva os status no GameManager e transiciona para a Catedral.
 ## ============================================================================
@@ -20,9 +25,14 @@ signal curse_selected(curse_data: Dictionary)
 signal improvement_selected(improvement_data: Dictionary)
 signal completed(curse_data: Dictionary, improvement_data: Dictionary)
 
+const MAX_CURSES: int = 3
+const MAX_IMPROVEMENTS: int = 3
+
 enum Step {
 	CURSES,
+	SWAP_CURSE,
 	IMPROVEMENTS,
+	SWAP_IMPROVEMENT,
 	FINISHED
 }
 
@@ -98,10 +108,15 @@ var improvement_options: Array[Dictionary] = [
 @onready var btn_card_1: Button = $CenterContainer/PanelContainer/VBox/CardsContainer/Card1
 @onready var btn_card_2: Button = $CenterContainer/PanelContainer/VBox/CardsContainer/Card2
 
+@onready var btn_skip_or_keep: Button = $CenterContainer/PanelContainer/VBox/ActionsContainer/BtnSkipOrKeep
+@onready var btn_cancel_swap: Button = $CenterContainer/PanelContainer/VBox/ActionsContainer/BtnCancelSwap
+
 var current_step: Step = Step.CURSES
 var player: CharacterBody2D = null
 var chosen_curse: Dictionary = {}
 var chosen_improvement: Dictionary = {}
+var pending_new_curse: Dictionary = {}
+var pending_new_improvement: Dictionary = {}
 var _is_animating: bool = false
 var _buttons: Array[Button] = []
 
@@ -122,6 +137,12 @@ func _ready() -> void:
 		if btn != null:
 			btn.pressed.connect(_on_card_pressed.bind(i))
 
+	if btn_skip_or_keep != null:
+		btn_skip_or_keep.pressed.connect(_on_skip_or_keep_pressed)
+
+	if btn_cancel_swap != null:
+		btn_cancel_swap.pressed.connect(_on_cancel_swap_pressed)
+
 
 ## Inicia a exibição da tela de seleção após a morte
 func show_screen(target_player: CharacterBody2D = null) -> void:
@@ -133,6 +154,8 @@ func show_screen(target_player: CharacterBody2D = null) -> void:
 	current_step = Step.CURSES
 	chosen_curse = {}
 	chosen_improvement = {}
+	pending_new_curse = {}
+	pending_new_improvement = {}
 	_is_animating = false
 
 	visible = true
@@ -171,7 +194,8 @@ func _find_player() -> void:
 ## Configura os dados visuais da Etapa 1: Maldições
 func _setup_curses_step() -> void:
 	current_step = Step.CURSES
-	var run_count: int = player.run if player != null else 1
+	var run_count: int = player.get("run") if player != null and "run" in player else 1
+	var current_curses_count: int = player.get("curses") if player != null and "curses" in player else 2
 
 	if badge_label != null:
 		badge_label.text = "✦ SACRIFÍCIO PROFANO — MORTE #%d PARA THARAGON ✦" % run_count
@@ -181,19 +205,59 @@ func _setup_curses_step() -> void:
 		title_label.text = "ESCOLHA SUA MALDIÇÃO"
 		title_label.modulate = Color(1.0, 0.85, 0.85)
 
-	if subtitle_label != null:
-		subtitle_label.text = "Toda maldição concede +1 Slot de Mente para equipar magias, alterando sua jornada."
-
 	if step_label != null:
-		step_label.text = "Etapa 1 de 2: Selecione 1 Maldição"
+		step_label.text = "Etapa 1 de 2: Maldições (Possui %d de %d)" % [current_curses_count, MAX_CURSES]
 		step_label.modulate = Color(0.9, 0.5, 0.6)
 
+	if btn_cancel_swap != null:
+		btn_cancel_swap.visible = false
+
+	if btn_skip_or_keep != null:
+		btn_skip_or_keep.visible = true
+		if current_curses_count >= MAX_CURSES:
+			btn_skip_or_keep.text = "⏭️ Manter Maldições Atuais (Pular Troca)"
+		else:
+			btn_skip_or_keep.text = "⏭️ Pular Escolha de Maldição"
+
+	if subtitle_label != null:
+		if current_curses_count >= MAX_CURSES:
+			subtitle_label.text = "Limite de %d Maldições atingido! Escolha uma nova maldição abaixo para SUBSTITUIR uma das suas atuais, ou mantenha as atuais." % MAX_CURSES
+		else:
+			subtitle_label.text = "Toda maldição concede +1 Slot de Mente (Limite: %d). Escolha uma nova maldição ou troque uma atual." % MAX_CURSES
+
 	_populate_cards(curse_options)
+
+
+## Configura a tela para escolher qual maldição atual será substituída
+func _setup_swap_curse_step() -> void:
+	current_step = Step.SWAP_CURSE
+
+	if title_label != null:
+		title_label.text = "SUBSTITUIR MALDIÇÃO ATIVA"
+		title_label.modulate = Color(1.0, 0.65, 0.45)
+
+	if step_label != null:
+		step_label.text = "Substituindo por: %s" % pending_new_curse.get("name", "Nova Maldição")
+		step_label.modulate = Color(1.0, 0.75, 0.3)
+
+	if subtitle_label != null:
+		subtitle_label.text = "Selecione qual das suas maldições ativas abaixo você deseja REMOVER para dar lugar a '%s':" % pending_new_curse.get("name", "")
+
+	if btn_cancel_swap != null:
+		btn_cancel_swap.visible = true
+		btn_cancel_swap.text = "↩️ Voltar / Escolher Outra Maldição"
+
+	if btn_skip_or_keep != null:
+		btn_skip_or_keep.visible = false
+
+	var current_cards: Array[Dictionary] = _get_player_curses_as_dictionaries()
+	_populate_cards(current_cards, true)
 
 
 ## Configura os dados visuais da Etapa 2: Melhorias
 func _setup_improvements_step() -> void:
 	current_step = Step.IMPROVEMENTS
+	var current_improvements_count: int = _get_player_improvements_count()
 
 	if badge_label != null:
 		badge_label.text = "✦ DÁDIVA DA DETERMINAÇÃO ✦"
@@ -203,18 +267,57 @@ func _setup_improvements_step() -> void:
 		title_label.text = "ESCOLHA SUA MELHORIA"
 		title_label.modulate = Color(1.0, 0.95, 0.8)
 
-	if subtitle_label != null:
-		subtitle_label.text = "A perseverança diante de Tharagon revela novos dons. Selecione uma melhoria."
-
 	if step_label != null:
-		step_label.text = "Etapa 2 de 2: Selecione 1 Melhoria"
+		step_label.text = "Etapa 2 de 2: Melhorias (Possui %d de %d)" % [current_improvements_count, MAX_IMPROVEMENTS]
 		step_label.modulate = Color(0.4, 0.85, 1.0)
+
+	if btn_cancel_swap != null:
+		btn_cancel_swap.visible = false
+
+	if btn_skip_or_keep != null:
+		btn_skip_or_keep.visible = true
+		if current_improvements_count >= MAX_IMPROVEMENTS:
+			btn_skip_or_keep.text = "⏭️ Manter Melhorias Atuais (Pular Troca)"
+		else:
+			btn_skip_or_keep.text = "⏭️ Pular Escolha de Melhoria"
+
+	if subtitle_label != null:
+		if current_improvements_count >= MAX_IMPROVEMENTS:
+			subtitle_label.text = "Limite de %d Melhorias atingido! Escolha uma nova melhoria abaixo para SUBSTITUIR uma das suas atuais, ou mantenha as atuais." % MAX_IMPROVEMENTS
+		else:
+			subtitle_label.text = "A perseverança diante de Tharagon revela novos dons. Selecione uma melhoria para fortalecer Pierro (Limite: %d)." % MAX_IMPROVEMENTS
 
 	_populate_cards(improvement_options)
 
 
+## Configura a tela para escolher qual melhoria atual será substituída
+func _setup_swap_improvement_step() -> void:
+	current_step = Step.SWAP_IMPROVEMENT
+
+	if title_label != null:
+		title_label.text = "SUBSTITUIR MELHORIA ATIVA"
+		title_label.modulate = Color(0.6, 0.9, 1.0)
+
+	if step_label != null:
+		step_label.text = "Substituindo por: %s" % pending_new_improvement.get("name", "Nova Melhoria")
+		step_label.modulate = Color(0.4, 0.95, 0.8)
+
+	if subtitle_label != null:
+		subtitle_label.text = "Selecione qual das suas melhorias ativas abaixo você deseja REMOVER para dar lugar a '%s':" % pending_new_improvement.get("name", "")
+
+	if btn_cancel_swap != null:
+		btn_cancel_swap.visible = true
+		btn_cancel_swap.text = "↩️ Voltar / Escolher Outra Melhoria"
+
+	if btn_skip_or_keep != null:
+		btn_skip_or_keep.visible = false
+
+	var current_cards: Array[Dictionary] = _get_player_improvements_as_dictionaries()
+	_populate_cards(current_cards, true)
+
+
 ## Preenche o conteúdo dos 3 cards com a lista de dados passada
-func _populate_cards(items: Array[Dictionary]) -> void:
+func _populate_cards(items: Array[Dictionary], is_swap_mode: bool = false) -> void:
 	for i in range(_buttons.size()):
 		var btn: Button = _buttons[i]
 		if btn == null:
@@ -235,55 +338,113 @@ func _populate_cards(items: Array[Dictionary]) -> void:
 			if title_lbl != null:
 				title_lbl.text = item.get("name", "Opção %d" % (i + 1))
 			if tag_lbl != null:
-				tag_lbl.text = item.get("tag", "")
+				if is_swap_mode:
+					tag_lbl.text = "⚠️ Clique para Substituir"
+					tag_lbl.modulate = Color(1.0, 0.6, 0.4)
+				else:
+					tag_lbl.text = item.get("tag", "")
+					tag_lbl.modulate = Color(1.0, 1.0, 1.0)
 			if desc_lbl != null:
 				desc_lbl.text = item.get("description", "")
 		else:
 			btn.visible = false
 
 
-## Manipula o clique em um dos 3 cards
+## Manipula o clique em um dos 3 cards de acordo com o passo atual
 func _on_card_pressed(idx: int) -> void:
 	if _is_animating:
 		return
 
-	if current_step == Step.CURSES:
-		if idx >= 0 and idx < curse_options.size():
-			_is_animating = true
-			chosen_curse = curse_options[idx]
-			_apply_curse(chosen_curse)
-			curse_selected.emit(chosen_curse)
-			_animate_transition_to_improvements(idx)
+	match current_step:
+		Step.CURSES:
+			if idx >= 0 and idx < curse_options.size():
+				var selected: Dictionary = curse_options[idx]
+				var current_curses_count: int = player.get("curses") if player != null and "curses" in player else 2
 
-	elif current_step == Step.IMPROVEMENTS:
-		if idx >= 0 and idx < improvement_options.size():
-			_is_animating = true
-			chosen_improvement = improvement_options[idx]
-			_apply_improvement(chosen_improvement)
-			improvement_selected.emit(chosen_improvement)
-			_animate_finish_selection(idx)
+				if current_curses_count >= MAX_CURSES:
+					# Limite atingido: entra na etapa de escolha de qual maldição atual substituir
+					pending_new_curse = selected
+					_animate_transition(Callable(self, "_setup_swap_curse_step"))
+				else:
+					# Adiciona a maldição diretamente
+					_is_animating = true
+					chosen_curse = selected
+					_apply_curse(chosen_curse, -1)
+					curse_selected.emit(chosen_curse)
+					_animate_transition(Callable(self, "_setup_improvements_step"))
+
+		Step.SWAP_CURSE:
+			var active_curses: Array = player.get("acquired_curses") if player != null and "acquired_curses" in player else []
+			if idx >= 0 and idx < active_curses.size():
+				_is_animating = true
+				chosen_curse = pending_new_curse
+				_apply_curse(chosen_curse, idx)
+				curse_selected.emit(chosen_curse)
+				_animate_transition(Callable(self, "_setup_improvements_step"))
+
+		Step.IMPROVEMENTS:
+			if idx >= 0 and idx < improvement_options.size():
+				var selected: Dictionary = improvement_options[idx]
+				var current_improvements_count: int = _get_player_improvements_count()
+
+				if current_improvements_count >= MAX_IMPROVEMENTS:
+					# Limite atingido: entra na etapa de escolha de qual melhoria atual substituir
+					pending_new_improvement = selected
+					_animate_transition(Callable(self, "_setup_swap_improvement_step"))
+				else:
+					# Adiciona a melhoria diretamente
+					_is_animating = true
+					chosen_improvement = selected
+					_apply_improvement(chosen_improvement, -1)
+					improvement_selected.emit(chosen_improvement)
+					_animate_finish_selection(idx)
+
+		Step.SWAP_IMPROVEMENT:
+			var active_imps: Array = player.get("acquired_improvements") if player != null and "acquired_improvements" in player else []
+			if idx >= 0 and idx < active_imps.size():
+				_is_animating = true
+				chosen_improvement = pending_new_improvement
+				_apply_improvement(chosen_improvement, idx)
+				improvement_selected.emit(chosen_improvement)
+				_animate_finish_selection(idx)
 
 
-## Transição animada entre a seleção de maldições e melhorias
-func _animate_transition_to_improvements(selected_idx: int) -> void:
-	var selected_btn: Button = _buttons[selected_idx] if selected_idx < _buttons.size() else null
+## Ação do botão Pular / Manter Atuais
+func _on_skip_or_keep_pressed() -> void:
+	if _is_animating:
+		return
 
+	if current_step == Step.CURSES or current_step == Step.SWAP_CURSE:
+		_animate_transition(Callable(self, "_setup_improvements_step"))
+	elif current_step == Step.IMPROVEMENTS or current_step == Step.SWAP_IMPROVEMENT:
+		_animate_finish_selection(-1)
+
+
+## Ação do botão Cancelar Troca / Voltar
+func _on_cancel_swap_pressed() -> void:
+	if _is_animating:
+		return
+
+	if current_step == Step.SWAP_CURSE:
+		_animate_transition(Callable(self, "_setup_curses_step"))
+	elif current_step == Step.SWAP_IMPROVEMENT:
+		_animate_transition(Callable(self, "_setup_improvements_step"))
+
+
+## Transição suave com fade entre telas
+func _animate_transition(next_step_callable: Callable) -> void:
+	_is_animating = true
 	var tween := create_tween()
-	if selected_btn != null:
-		tween.tween_property(selected_btn, "scale", Vector2(1.08, 1.08), 0.15)
-		tween.tween_property(selected_btn, "scale", Vector2.ONE, 0.15)
-
 	if cards_container != null:
-		tween.tween_property(cards_container, "modulate:a", 0.0, 0.25)
+		tween.tween_property(cards_container, "modulate:a", 0.0, 0.2)
 
 	await tween.finished
-
-	_setup_improvements_step()
+	next_step_callable.call()
 
 	var tween_in := create_tween()
 	if cards_container != null:
 		cards_container.modulate.a = 0.0
-		tween_in.tween_property(cards_container, "modulate:a", 1.0, 0.35)
+		tween_in.tween_property(cards_container, "modulate:a", 1.0, 0.25)
 
 	await tween_in.finished
 	_is_animating = false
@@ -292,14 +453,13 @@ func _animate_transition_to_improvements(selected_idx: int) -> void:
 
 ## Finalização animada da seleção e retorno à Catedral
 func _animate_finish_selection(selected_idx: int) -> void:
-	var selected_btn: Button = _buttons[selected_idx] if selected_idx < _buttons.size() else null
+	var selected_btn: Button = _buttons[selected_idx] if selected_idx >= 0 and selected_idx < _buttons.size() else null
 
 	var tween := create_tween()
 	if selected_btn != null:
 		tween.tween_property(selected_btn, "scale", Vector2(1.08, 1.08), 0.15)
 		tween.tween_property(selected_btn, "scale", Vector2.ONE, 0.15)
-
-	await tween.finished
+		await tween.finished
 
 	# Salva todos os dados no GameManager para persistir na Catedral
 	if player != null and GameManager != null:
@@ -310,9 +470,9 @@ func _animate_finish_selection(selected_idx: int) -> void:
 	var fade_out := create_tween()
 	fade_out.set_parallel(true)
 	if background_rect != null:
-		fade_out.tween_property(background_rect, "modulate:a", 0.0, 0.5)
+		fade_out.tween_property(background_rect, "modulate:a", 0.0, 0.45)
 	if center_container != null:
-		fade_out.tween_property(center_container, "modulate:a", 0.0, 0.5)
+		fade_out.tween_property(center_container, "modulate:a", 0.0, 0.45)
 
 	await fade_out.finished
 	visible = false
@@ -329,20 +489,103 @@ func _focus_first_button() -> void:
 
 
 # =============================================================================
+# MÉTODOS DE SUPORTE A DADOS E SUBSTITUIÇÃO
+# =============================================================================
+
+func _get_player_curses_as_dictionaries() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if player == null or not ("acquired_curses" in player):
+		return result
+
+	var active_curses: Array = player.acquired_curses
+	for i in range(active_curses.size()):
+		var item: Variant = active_curses[i]
+		if item is Dictionary:
+			result.append(item)
+		else:
+			var curse_id: String = str(item)
+			var found_dict: Dictionary = _find_curse_dict_by_id(curse_id)
+			if found_dict.is_empty():
+				result.append({
+					"id": curse_id,
+					"name": "Maldição Ativa %d" % (i + 1),
+					"tag": "Slot de Mente %d" % (i + 1),
+					"description": "Maldição atualmente ativa em Pierro.",
+					"icon": "🔮"
+				})
+			else:
+				result.append(found_dict)
+	return result
+
+
+func _find_curse_dict_by_id(c_id: String) -> Dictionary:
+	for c in curse_options:
+		if c.get("id", "") == c_id:
+			return c
+	return {}
+
+
+func _get_player_improvements_as_dictionaries() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if player == null or not ("acquired_improvements" in player):
+		return result
+
+	var active_imps: Array = player.acquired_improvements
+	for i in range(active_imps.size()):
+		var item: Variant = active_imps[i]
+		if item is Dictionary:
+			result.append(item)
+		else:
+			var imp_id: String = str(item)
+			var found_dict: Dictionary = _find_improvement_dict_by_id(imp_id)
+			if found_dict.is_empty():
+				result.append({
+					"id": imp_id,
+					"name": "Melhoria Ativa %d" % (i + 1),
+					"tag": "Dádiva Ativa",
+					"description": "Melhoria atualmente ativa em Pierro.",
+					"icon": "✨"
+				})
+			else:
+				result.append(found_dict)
+	return result
+
+
+func _find_improvement_dict_by_id(imp_id: String) -> Dictionary:
+	for imp in improvement_options:
+		if imp.get("id", "") == imp_id:
+			return imp
+	return {}
+
+
+func _get_player_improvements_count() -> int:
+	if player != null and "acquired_improvements" in player:
+		return player.acquired_improvements.size()
+	return 0
+
+
+# =============================================================================
 # MÉTODOS DE APLICAÇÃO (ONDE O USUÁRIO PODE COMPLEMENTAR)
 # =============================================================================
 
-## Aplica a maldição escolhida ao jogador.
-## O desenvolvedor pode complementar com novos efeitos no match abaixo.
-func _apply_curse(curse: Dictionary) -> void:
+## Aplica ou substitui a maldição no jogador.
+## Se replaced_index >= 0, substitui a maldição na posição especificada.
+func _apply_curse(curse: Dictionary, replaced_index: int = -1) -> void:
 	if player == null:
 		_find_player()
 	if player == null:
 		return
 
-	# Incrementa o status de Maldições do protagonista (+1 slot de Mente)
-	player.curses += 1
-	player.acquired_curses.append(curse.get("id", ""))
+	if not ("acquired_curses" in player):
+		return
+
+	if replaced_index >= 0 and replaced_index < player.acquired_curses.size():
+		# Substitui uma maldição ativa existente
+		player.acquired_curses[replaced_index] = curse
+	else:
+		# Adiciona uma nova maldição respeitando o limite de 3
+		player.acquired_curses.append(curse)
+		player.curses = mini(MAX_CURSES, player.curses + 1)
 
 	# [ONDE O USUÁRIO PODE COMPLEMENTAR A LÓGICA DE CADA MALDIÇÃO]:
 	match curse.get("id", ""):
@@ -354,15 +597,26 @@ func _apply_curse(curse: Dictionary) -> void:
 			pass
 
 
-## Aplica a melhoria escolhida ao jogador.
-## O desenvolvedor pode complementar com novos efeitos no match abaixo.
-func _apply_improvement(imp: Dictionary) -> void:
+## Aplica ou substitui a melhoria no jogador.
+## Se replaced_index >= 0, substitui a melhoria na posição especificada.
+func _apply_improvement(imp: Dictionary, replaced_index: int = -1) -> void:
 	if player == null:
 		_find_player()
 	if player == null:
 		return
 
-	player.acquired_improvements.append(imp.get("id", ""))
+	if not ("acquired_improvements" in player):
+		return
+
+	if replaced_index >= 0 and replaced_index < player.acquired_improvements.size():
+		# Substitui uma melhoria ativa existente
+		player.acquired_improvements[replaced_index] = imp
+	else:
+		# Adiciona uma nova melhoria respeitando o limite de 3
+		if player.acquired_improvements.size() < MAX_IMPROVEMENTS:
+			player.acquired_improvements.append(imp)
+		else:
+			player.acquired_improvements[0] = imp
 
 	# [ONDE O USUÁRIO PODE COMPLEMENTAR A LÓGICA DE CADA MELHORIA]:
 	match imp.get("id", ""):

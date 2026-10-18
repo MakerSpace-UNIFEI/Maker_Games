@@ -121,6 +121,38 @@ font_color = Color(0.85, 0.82, 0.92, 1)
 outline_size = 2
 outline_color = Color(0.08, 0.04, 0.12, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_action_normal"]
+content_margin_left = 24.0
+content_margin_top = 10.0
+content_margin_right = 24.0
+content_margin_bottom = 10.0
+bg_color = Color(0.16, 0.12, 0.22, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.6, 0.45, 0.75, 0.8)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_action_hover"]
+content_margin_left = 24.0
+content_margin_top = 10.0
+content_margin_right = 24.0
+content_margin_bottom = 10.0
+bg_color = Color(0.26, 0.18, 0.36, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.85, 0.4, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
 [node name="DeathSelectionScreen" type="CanvasLayer"]
 process_mode = 3
 layer = 95
@@ -343,6 +375,32 @@ text = "Espaço reservado para a terceira Maldição."
 label_settings = SubResource("LabelSettings_card_desc")
 horizontal_alignment = 1
 autowrap_mode = 2
+
+[node name="ActionsContainer" type="HBoxContainer" parent="CenterContainer/PanelContainer/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="BtnSkipOrKeep" type="Button" parent="CenterContainer/PanelContainer/VBox/ActionsContainer"]
+custom_minimum_size = Vector2(280, 42)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_font_semi")
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_action_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_action_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_card_pressed")
+text = "⏭️ Manter Atuais (Pular)"
+
+[node name="BtnCancelSwap" type="Button" parent="CenterContainer/PanelContainer/VBox/ActionsContainer"]
+visible = false
+custom_minimum_size = Vector2(280, 42)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_font_semi")
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_action_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_action_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_card_pressed")
+text = "↩️ Voltar / Escolher Outra"
 
 [node name="HSeparator2" type="HSeparator" parent="CenterContainer/PanelContainer/VBox"]
 layout_mode = 2
