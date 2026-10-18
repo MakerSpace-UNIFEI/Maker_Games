@@ -131,6 +131,8 @@ func _die() -> void:
 
 	died.emit()
 	EventBus.entity_died.emit(self)
+	if GameManager != null:
+		GameManager.end_game(true)
 
 	# Efeito de desvanecimento gradual ao morrer
 	var dt := create_tween()

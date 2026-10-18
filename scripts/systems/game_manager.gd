@@ -91,6 +91,23 @@ func load_player_data(player: Node) -> void:
 		player.upgrade_points = saved_upgrade_points
 
 
+## Reseta completamente todos os dados salvos da run para começar do zero
+func reset_run_data() -> void:
+	saved_arm_left = null
+	saved_arm_right = null
+	saved_mind_spells.clear()
+	saved_active_perks.clear()
+	saved_curses = 1
+	saved_upgrade_points = 0
+	has_saved_data = false
+	pending_intro_timeline = ""
+	current_score = 0
+	current_state = GameState.PLAYING
+	is_paused = false
+	if get_tree() != null:
+		get_tree().paused = false
+
+
 # =============================================================================
 # CICLO DE VIDA (Godot)
 # =============================================================================

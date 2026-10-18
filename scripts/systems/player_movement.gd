@@ -468,8 +468,8 @@ func _physics_process(delta: float) -> void:
 	if _dash_cooldown_timer > 0.0:
 		_dash_cooldown_timer = maxf(0.0, _dash_cooldown_timer - delta)
 
-	# Durante diálogos ou estado de morte, congela comandos
-	if _is_dead or is_dialogue_active or (Dialogic != null and Dialogic.current_timeline != null):
+	# Durante diálogos, fim de jogo ou estado de morte, congela comandos
+	if _is_dead or is_dialogue_active or (Dialogic != null and Dialogic.current_timeline != null) or (GameManager != null and GameManager.current_state == GameManager.GameState.GAME_OVER):
 		velocity.x = move_toward(velocity.x, 0.0, friction * delta)
 		if use_gravity and not is_on_floor():
 			velocity.y = minf(velocity.y + _default_gravity * gravity_scale * delta, max_fall_speed)
