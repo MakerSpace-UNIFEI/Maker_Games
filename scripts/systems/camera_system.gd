@@ -42,6 +42,31 @@ extends BaseSystem
 ## Zoom inicial da câmera principal (Vector2(1, 1) = resolução nativa 1920x1080).
 @export var default_zoom: Vector2 = Vector2.ONE
 
+@export_group("Limites da Câmera (Map Bounds)")
+## Se verdadeiro, impede a câmera de ultrapassar as bordas do cenário (layout vermelho).
+@export var use_limits: bool = true
+
+## Detecta automaticamente os limites a partir do nó TileMap da cena.
+@export var auto_detect_limits: bool = true
+
+## Referência opcional para o TileMap. Se nulo e auto_detect_limits estiver ativo, busca na cena.
+@export var tilemap: TileMap = null
+
+## Limite esquerdo em pixels (borda esquerda do layout vermelho).
+@export var limit_left: int = -1664
+
+## Limite superior em pixels (teto do layout vermelho).
+@export var limit_top: int = -768
+
+## Limite direito em pixels (borda direita do layout vermelho).
+@export var limit_right: int = 1920
+
+## Limite inferior em pixels (chão do layout vermelho).
+@export var limit_bottom: int = 1280
+
+## Se verdadeiro, suaviza a parada da câmera nos limites.
+@export var limit_smoothed: bool = true
+
 
 # =============================================================================
 # INICIALIZAÇÃO DO SISTEMA (Sobrescrito de BaseSystem)
@@ -97,8 +122,30 @@ func make_main_camera(target_camera: Camera2D) -> void:
 	camera.position_smoothing_enabled = use_smoothing
 	camera.position_smoothing_speed = smoothing_speed
 
+	_apply_camera_limits()
+
 	# Torna esta Camera2D a câmera ativa (principal) da Viewport na Godot 4
 	camera.make_current()
+
+
+## Ativa ou desativa os limites da câmera em tempo de execução.
+func set_limits_enabled(enabled: bool) -> void:
+	use_limits = enabled
+	_apply_camera_limits()
+	if camera != null:
+		camera.reset_smoothing()
+
+
+## Altera os limites manuais da câmera em tempo de execução.
+func set_custom_limits(p_left: int, p_top: int, p_right: int, p_bottom: int) -> void:
+	auto_detect_limits = false
+	limit_left = p_left
+	limit_top = p_top
+	limit_right = p_right
+	limit_bottom = p_bottom
+	_apply_camera_limits()
+	if camera != null:
+		camera.reset_smoothing()
 
 
 ## Altera o alvo que a câmera principal deve seguir.
@@ -118,6 +165,44 @@ func set_camera_zoom(new_zoom: Vector2) -> void:
 # =============================================================================
 # MÉTODOS AUXILIARES INTERNOS
 # =============================================================================
+
+## Aplica os limites calculados ou manuais no nó Camera2D.
+func _apply_camera_limits() -> void:
+	if camera == null:
+		return
+
+	if not use_limits:
+		camera.limit_left = -10000000
+		camera.limit_top = -10000000
+		camera.limit_right = 10000000
+		camera.limit_bottom = 10000000
+		camera.limit_smoothed = false
+		return
+
+	var final_left: int = limit_left
+	var final_top: int = limit_top
+	var final_right: int = limit_right
+	var final_bottom: int = limit_bottom
+
+	if auto_detect_limits:
+		var tm: TileMap = tilemap
+		if tm == null and get_parent() != null:
+			tm = get_parent().get_node_or_null("TileMap") as TileMap
+		if tm == null:
+			tm = get_tree().get_first_node_in_group("tilemap") as TileMap
+		if tm != null and tm.tile_set != null:
+			var used_rect: Rect2i = tm.get_used_rect()
+			var tile_size: Vector2i = tm.tile_set.tile_size
+			final_left = used_rect.position.x * tile_size.x
+			final_top = used_rect.position.y * tile_size.y
+			final_right = used_rect.end.x * tile_size.x
+			final_bottom = used_rect.end.y * tile_size.y
+
+	camera.limit_left = final_left
+	camera.limit_top = final_top
+	camera.limit_right = final_right
+	camera.limit_bottom = final_bottom
+	camera.limit_smoothed = limit_smoothed
 
 ## Calcula a posição visual exata do alvo (considerando Sprite2D filho se houver offset local).
 func _get_target_focus_position(target_node: Node2D) -> Vector2:
