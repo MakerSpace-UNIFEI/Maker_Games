@@ -226,14 +226,14 @@ const MAX_IMPROVEMENTS: int = 3
 @export var bow_scale: Vector2 = Vector2(0.0354, 0.0354)
 @export var bow_animation_speed: float = 12.0
 
-## Escalas proporcionais calculadas para cada animação manter o Pierro em ~64px de altura
+## Escalas proporcionais calculadas para cada animação manter o Pierro em ~128px de altura (2 tiles de altura)
 const ANIMATION_SCALES: Dictionary = {
-	&"idle": Vector2(0.0467, 0.0467),
-	&"run_walk": Vector2(0.047, 0.047),
-	&"shield": Vector2(0.057, 0.057),
-	&"spell": Vector2(0.0451, 0.0451),
-	&"sword": Vector2(0.053, 0.053),
-	&"arco": Vector2(0.0354, 0.0354),
+	&"idle": Vector2(0.0934, 0.0934),
+	&"run_walk": Vector2(0.094, 0.094),
+	&"shield": Vector2(0.114, 0.114),
+	&"spell": Vector2(0.0902, 0.0902),
+	&"sword": Vector2(0.106, 0.106),
+	&"arco": Vector2(0.0708, 0.0708),
 }
 
 
@@ -355,7 +355,7 @@ func _setup_animated_sprite() -> AnimatedSprite2D:
 
 	node.centered = true
 	node.visible = true
-	var base_scale: Vector2 = ANIMATION_SCALES.get(&"idle", Vector2(0.0467, 0.0467))
+	var base_scale: Vector2 = ANIMATION_SCALES.get(&"idle", Vector2(0.0934, 0.0934))
 	node.scale = base_scale
 
 	if sprite != null and sprite != node:
@@ -392,7 +392,7 @@ func _update_shield_position() -> void:
 		base_pos = sprite.position
 	elif collision_shape != null:
 		base_pos = collision_shape.position
-	shield_node.position = base_pos + Vector2(36.0 * facing, 0.0)
+	shield_node.position = base_pos + Vector2(50.0 * facing, 0.0)
 	shield_node.z_index = 2
 
 
@@ -995,7 +995,7 @@ func _spawn_arrow_projectile() -> void:
 	elif collision_shape != null:
 		origin_pos = collision_shape.global_position
 
-	arrow_inst.global_position = origin_pos + Vector2(40 * facing, 0)
+	arrow_inst.global_position = origin_pos + Vector2(60 * facing, 0)
 	arrow_inst.z_index = 2
 	get_parent().add_child(arrow_inst)
 
@@ -1122,7 +1122,7 @@ func cast_conjuration_spell(spell: Upgrade) -> void:
 				origin_pos = anim_sprite.global_position
 			elif sprite != null:
 				origin_pos = sprite.global_position
-			proj.global_position = origin_pos + Vector2(40 * facing, 0)
+			proj.global_position = origin_pos + Vector2(60 * facing, 0)
 			get_parent().add_child(proj)
 
 	_play_action(&"spell", 1.0)

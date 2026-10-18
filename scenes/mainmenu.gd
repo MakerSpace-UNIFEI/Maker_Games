@@ -28,6 +28,18 @@ extends Control
 @onready var btn_quit: Button = $MenuContainer/BtnQuit
 @onready var btn_back_settings: Button = $SettingsPanel/VBoxContainer/BtnBackSettings
 @onready var btn_back_controls: Button = $ControlsPanel/VBoxContainer/BtnBackControls
+@onready var pierro_anim: AnimatedSprite2D = get_node_or_null("CharPierro/AnimatedSprite2D")
+
+const MENU_ANIMATIONS: Array[StringName] = [&"idle", &"run_walk", &"sword", &"shield", &"spell", &"arco"]
+const MENU_ANIM_SCALES: Dictionary = {
+	&"idle": Vector2(0.22, 0.22),
+	&"run_walk": Vector2(0.22, 0.22),
+	&"shield": Vector2(0.26, 0.26),
+	&"spell": Vector2(0.21, 0.21),
+	&"sword": Vector2(0.25, 0.25),
+	&"arco": Vector2(0.165, 0.165),
+}
+var _menu_anim_index: int = 0
 
 var _master_bus_idx: int = -1
 var _is_transitioning: bool = false
@@ -42,6 +54,8 @@ func _ready() -> void:
 	if cutscene_container != null:
 		cutscene_container.visible = false
 	cutscene_player.visible = false
+
+	_setup_pierro_menu_animation()
 
 	# Conecta os sinais dos botões
 	btn_start.pressed.connect(_on_btn_start_pressed)
@@ -195,3 +209,46 @@ func _update_volume_label(value: float) -> void:
 # =============================================================================
 func _on_btn_quit_pressed() -> void:
 	get_tree().quit()
+
+
+# =============================================================================
+# ANIMAÇÕES DO PIERRO NO MENU PRINCIPAL
+# =============================================================================
+func _setup_pierro_menu_animation() -> void:
+	if pierro_anim == null:
+		return
+	if not pierro_anim.animation_finished.is_connected(_on_pierro_menu_anim_finished):
+		pierro_anim.animation_finished.connect(_on_pierro_menu_anim_finished)
+	_play_menu_pierro_anim(0)
+
+
+func _play_menu_pierro_anim(index: int) -> void:
+	if pierro_anim == null or not is_inside_tree():
+		return
+	_menu_anim_index = index % MENU_ANIMATIONS.size()
+	var anim_name: StringName = MENU_ANIMATIONS[_menu_anim_index]
+	pierro_anim.scale = MENU_ANIM_SCALES.get(anim_name, Vector2(0.22, 0.22))
+	pierro_anim.play(anim_name)
+
+	# Para animacoes em loop (idle, run_walk, shield), programa a troca apos alguns segundos:
+	if anim_name == &"idle":
+		_schedule_next_menu_anim(3.0)
+	elif anim_name == &"run_walk":
+		_schedule_next_menu_anim(2.5)
+	elif anim_name == &"shield":
+		_schedule_next_menu_anim(2.0)
+
+
+func _schedule_next_menu_anim(delay: float) -> void:
+	var expected_idx: int = _menu_anim_index
+	get_tree().create_timer(delay).timeout.connect(func():
+		if is_inside_tree() and visible and not _is_transitioning and _menu_anim_index == expected_idx:
+			_play_menu_pierro_anim(_menu_anim_index + 1)
+	)
+
+
+func _on_pierro_menu_anim_finished() -> void:
+	var anim_name: StringName = MENU_ANIMATIONS[_menu_anim_index]
+	# Acoes que nao tem loop (sword, spell, arco) avancam automaticamente ao terminar
+	if anim_name in [&"sword", &"spell", &"arco"]:
+		_play_menu_pierro_anim(_menu_anim_index + 1)

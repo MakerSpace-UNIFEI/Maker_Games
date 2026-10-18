@@ -20,6 +20,7 @@ var _tween: Tween = null
 func _ready() -> void:
 	visible = false
 	if sprite != null:
+		sprite.visible = false
 		_base_scale = sprite.scale
 
 
@@ -28,6 +29,7 @@ func activate(facing: int, is_parry: bool = false) -> void:
 	visible = true
 	is_active = true
 	if sprite != null:
+		sprite.visible = false
 		sprite.flip_h = facing < 0
 
 	if is_parry:
