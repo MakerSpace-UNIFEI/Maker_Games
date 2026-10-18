@@ -4,29 +4,26 @@
 [ext_resource type="Texture2D" uid="uid://ctharagonsprt" path="res://assets/sprites/Tharagon.png" id="2_sprite"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
-size = Vector2(68, 90)
+size = Vector2(100, 140)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_attack"]
-size = Vector2(55, 75)
+[sub_resource type="CircleShape2D" id="CircleShape2D_contact"]
+radius = 80.0
 
 [node name="Tharagon" type="CharacterBody2D" groups=["boss", "enemies"]]
-z_index = 1
+z_index = 2
 collision_layer = 5
-collision_mask = 3
+collision_mask = 0
 script = ExtResource("1_tharagon")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 texture = ExtResource("2_sprite")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, 3)
 shape = SubResource("RectangleShape2D_body")
 
-[node name="AttackArea" type="Area2D" parent="."]
-position = Vector2(-45, 0)
+[node name="ContactArea" type="Area2D" parent="."]
 collision_layer = 0
 collision_mask = 1
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackArea"]
-position = Vector2(0, 5)
-shape = SubResource("RectangleShape2D_attack")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactArea"]
+shape = SubResource("CircleShape2D_contact")

@@ -110,7 +110,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Tharagon" parent="." unique_id=987162534 instance=ExtResource("12_tharagon")]
-position = Vector2(0, 715)
+position = Vector2(0, 480)
 
 [node name="BossHealthBar" parent="." unique_id=987162535 instance=ExtResource("13_boss_bar")]
 boss = NodePath("../Tharagon")
