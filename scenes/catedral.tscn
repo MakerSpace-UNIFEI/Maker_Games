@@ -13,7 +13,9 @@
 [ext_resource type="PackedScene" uid="uid://t2tkpvrxuy0n" path="res://scenes/player/sword.tscn" id="10_sword"]
 [ext_resource type="Texture2D" uid="uid://r10kjtjh2c7v" path="res://assets/sprites/Floresta/barracaT.png" id="12_jxno4"]
 [ext_resource type="Script" uid="uid://3nob61t31xnm" path="res://scenes/barraca.gd" id="12_pykg7"]
-[ext_resource type="PackedScene" uid="uid://c6j2y9x8k1p7w" path="res://scenes/ui/equipment_menu.tscn" id="13_eqmenu"]
+[ext_resource type="PackedScene" uid="uid://c6j20ax8k1p7w" path="res://scenes/ui/equipment_menu.tscn" id="13_eqmenu"]
+[ext_resource type="Texture2D" uid="uid://d2vgy2hcskxgr" path="res://assets/sprites/Pierro/barra de vida_under.png" id="14_barra_under"]
+[ext_resource type="Texture2D" uid="uid://cewqtgocc3uhb" path="res://assets/sprites/Pierro/vidaProgress.png" id="15_vida_progress"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_pmjc4"]
 texture = ExtResource("2_8ylnk")
@@ -113,30 +115,39 @@ shape = SubResource("RectangleShape2D_yhvpp")
 [node name="sword" parent="CharacterBody2D" unique_id=283584303 instance=ExtResource("10_sword")]
 position = Vector2(-1519, 1180)
 
-[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1143061537 node_paths=PackedStringArray("health_bar", "health_label")]
-visible = false
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1143061537 node_paths=PackedStringArray("health_bar", "health_label", "player")]
 script = ExtResource("7_pykg7")
-health_bar = NodePath("ProgressBar")
-health_label = NodePath("ProgressBar/HealthLabel")
+health_bar = NodePath("HealthContainer/TextureProgressBar")
+health_label = NodePath("HealthContainer/HealthLabel")
+player = NodePath("../CharacterBody2D")
 
-[node name="ProgressBar" type="ProgressBar" parent="CanvasLayer" unique_id=426545577]
+[node name="HealthContainer" type="Control" parent="CanvasLayer" unique_id=1279263401]
+layout_mode = 3
+anchors_preset = 0
 offset_left = 40.0
 offset_top = 40.0
-offset_right = 320.0
-offset_bottom = 76.0
-theme_override_styles/background = SubResource("StyleBoxFlat_owdn1")
-theme_override_styles/fill = SubResource("StyleBoxFlat_nqu6r")
-step = 1.0
-value = 100.0
-show_percentage = false
+offset_right = 370.0
+offset_bottom = 140.0
 
-[node name="HealthLabel" type="Label" parent="CanvasLayer/ProgressBar" unique_id=1996162229]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="TextureProgressBar" type="TextureProgressBar" parent="CanvasLayer/HealthContainer" unique_id=272865155]
+layout_mode = 0
+offset_right = 33.0
+offset_bottom = 10.0
+scale = Vector2(10, 10)
+value = 100.0
+texture_under = ExtResource("14_barra_under")
+texture_progress = ExtResource("15_vida_progress")
+texture_progress_offset = Vector2(9, 4)
+
+[node name="HealthLabel" type="Label" parent="CanvasLayer/HealthContainer" unique_id=1996162229]
+layout_mode = 0
+offset_left = 120.0
+offset_top = 40.0
+offset_right = 320.0
+offset_bottom = 90.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 22
 text = "100/100"
 horizontal_alignment = 1
 vertical_alignment = 1

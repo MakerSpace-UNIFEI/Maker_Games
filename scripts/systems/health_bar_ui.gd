@@ -70,7 +70,8 @@ extends CanvasLayer
 # CICLO DE VIDA (Godot)
 # =============================================================================
 func _ready() -> void:
-	# Garante que o CanvasLayer funcione como HUD fixa na tela (acompanha a câmera sempre)
+	# Garante que o CanvasLayer funcione como HUD fixa na tela e esteja sempre visível
+	visible = true
 	follow_viewport_enabled = false
 
 	_resolve_nodes()
