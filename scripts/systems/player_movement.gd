@@ -1,10 +1,15 @@
 ## ============================================================================
-## SISTEMA / ENTIDADE: PlayerMovement (Movimentação, Status e Combate) - v4
+## ENTIDADE / SISTEMA: Pierro (Protagonista - Movimentação, Status e Combate)
 ## ============================================================================
 ## RESPONSABILIDADE:
-## - Controla a movimentação física completa (Plataforma 2D e Top-Down).
-## - Gerencia Status (Vida, Velocidade, Altura do Pulo).
-## - Sistema de Upgrades:
+## - Controla a movimentação física completa do protagonista Pierro (CharacterBody2D).
+## - Gerencia Status (Vida, Velocidade, Altura do Pulo, Invulnerabilidade).
+## - Movimentação e Física:
+##     * Deslocamento horizontal, aceleração, atrito, gravidade.
+##     * Pulo variável sustentado, Apex Smoothing, Coyote Time e Jump Buffer.
+##     * Travessia e assistência de subida em plataformas One-Way.
+##     * Dash veloz com Shift.
+## - Sistema de Upgrades e Equipamentos:
 ##     * Maldições (`curses: int = 1`): Determina a quantidade de slots de Mente.
 ##     * Pontos de Melhorias (`upgrade_points: int = 0`): Consumidos para adquirir
 ##       melhorias passivas na barraca de equipamentos.
@@ -13,17 +18,13 @@
 ## - Sistema de Combate e Habilidades:
 ##     * 'Q' (ou Botão 1 do mouse): Ataque fraco da espada.
 ##     * 'W': Ataque forte da espada (dano aumentado, porém mais lento).
-##     * 'E': Defesa com o Escudo Roxo (reduz o dano sofrido).
-##            Se realizado no tempo certo (janela inicial), realiza PARRY
-##            negando 100% de qualquer dano recebido!
+##     * 'E': Defesa com o Escudo Roxo (com janela de Parry que nega 100% de dano!).
 ##     * 'A' (ou Botão 2 do mouse): Ataque à distância puxando e disparando o arco.
-##     * '1': Magia do tipo VOZ (conjuração imediata com Cooldown/recarga).
-##     * 'R': Magia de CONJURAÇÃO (câmera lenta + código ritual com as setas
-##            [CIMA, BAIXO, CIMA, BAIXO]; se equipada na Mente, exibe o código).
-##     * 'Shift': DASH veloz na direção do movimento, avança mais que o pulo
-##            e desacelera instantaneamente após a distância percorrida.
+##     * '1': Magia do tipo VOZ (conjuração imediata com Cooldown).
+##     * 'R': Magia de CONJURAÇÃO (câmera lenta + código ritual com as setas).
+## - Integração com Diálogos do Dialogic (congela física durante conversas).
 ## ============================================================================
-class_name PlayerMovement
+class_name Pierro
 extends CharacterBody2D
 
 

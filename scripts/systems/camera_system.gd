@@ -4,12 +4,12 @@
 ## RESPONSABILIDADE:
 ## Garante que a Camera2D vinculada seja definida como a Câmera Principal
 ## (ativa/current) da Viewport (1920x1080), além de gerenciar movimentação
-## suave, zoom e acompanhamento contínuo de um alvo (como o CharacterBody2D)
+## suave, zoom e acompanhamento contínuo de um alvo (como o Pierro / CharacterBody2D)
 ## comunicando-se via EventBus.
 ##
 ## COMO USAR:
 ## - Adicione este sistema na cena principal.
-## - Vincule o nó `Camera2D` na propriedade `camera` e o `CharacterBody2D` na
+## - Vincule o nó `Camera2D` na propriedade `camera` e o `Pierro` na
 ##   propriedade `follow_target` pelo Inspector.
 ## - Para mudar o alvo da câmera em tempo de execução por qualquer sistema:
 ##     EventBus.camera_target_changed.emit(novo_alvo_node2d)
@@ -27,7 +27,7 @@ extends BaseSystem
 ## Referência para o nó Camera2D que será a câmera principal.
 @export var camera: Camera2D = null
 
-## Alvo 2D que a câmera deve seguir continuamente (ex: CharacterBody2D do Jogador).
+## Alvo 2D que a câmera deve seguir continuamente (ex: Pierro / Protagonista).
 @export var follow_target: Node2D = null
 
 ## Deslocamento extra da câmera em relação ao alvo (ex: Vector2(0, -80) para olhar mais acima).

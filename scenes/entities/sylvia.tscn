@@ -1,37 +1,40 @@
 [gd_scene format=3 uid="uid://d1g0g7k5y2syl"]
 
-[ext_resource type="Script" path="res://scenes/sylvia.gd" id="1_sylvia"]
-[ext_resource type="Texture2D" path="res://assets/sprites/Sylvia.png" id="2_sylvia_sprite"]
+[ext_resource type="Script" uid="uid://bt6dbkx4lx0bq" path="res://scenes/sylvia.gd" id="1_sylvia"]
+[ext_resource type="Texture2D" uid="uid://m4ohomhlsymc" path="res://assets/sprites/Sylvia.png" id="2_sylvia_sprite"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sylvia"]
-size = Vector2(64, 64)
+size = Vector2(128, 128)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_interaction"]
 radius = 120.0
 
-[node name="Sylvia" type="CharacterBody2D"]
+[node name="Sylvia" type="CharacterBody2D" unique_id=604534109]
 collision_layer = 0
 collision_mask = 3
 script = ExtResource("1_sylvia")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=39990079]
 texture = ExtResource("2_sylvia_sprite")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=568754765]
 shape = SubResource("RectangleShape2D_sylvia")
 
-[node name="InteractionArea" type="Area2D" parent="."]
+[node name="InteractionArea" type="Area2D" parent="." unique_id=1461816099]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionArea"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractionArea" unique_id=226127093]
 shape = SubResource("CircleShape2D_interaction")
 
-[node name="Label_Dica" type="Label" parent="."]
+[node name="Label_Dica" type="Label" parent="." unique_id=526487009]
 visible = false
 z_index = 2
-offset_left = -75.0
-offset_top = -60.0
-offset_right = 75.0
-offset_bottom = -34.0
+offset_left = -110.0
+offset_top = -75.0
+offset_right = 110.0
+offset_bottom = -35.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 24
 text = "[E] Conversar"
 horizontal_alignment = 1
 vertical_alignment = 1

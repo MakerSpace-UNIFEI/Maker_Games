@@ -41,7 +41,7 @@ Projeto de desenvolvimento de jogos em **Godot Engine 4 (GDScript)** utilizando 
    - Adicionados métodos públicos de manipulação de status em tempo de execução: `take_damage()`, `heal()`, `set_max_health()`, `set_move_speed()`, `set_jump_height()`, `reset_stats()` e `is_alive()`, integrados aos sinais globais `entity_health_changed`, `entity_died`, `player_damaged`, `player_healed` e `player_stats_changed` no **`EventBus`**.
    - Configurados o **`CanvasLayer`** e o **`TextureProgressBar`** em `scenes/main.tscn` com o sistema **`HealthBarUI`** (`scripts/systems/health_bar_ui.gd`), utilizando sprites de pixel art (`barra de vida_under.png` como fundo com coração vermelho vivo, `barra de vida_fill.png` com preenchimento diminuindo dinamicamente da direita para a esquerda e transição para `health_bar_under.png` com coração cinza zerado ao morrer). O número de vida é exibido centralizado sobre a barra no formato `Atual/Máxima` (ex: `100/100`) via `HealthLabel`. Teclas de teste adicionadas em `main.gd` (`K` para causar 10 de dano e `L` para curar/reviver).
 6. **Sistema de Diálogos Dialogic 2 e NPC Interativa Sylvia (`scenes/sylvia.gd` e `resources/dialogues/`):**
-   - Integrado o plugin **Dialogic 2** (`addons/dialogic/`) com personagens `pierro.dch` e `sylvia.dch`, timeline `firstsylvia.dtl` e estilo `style_default.tres`.
+   - Integrado o plugin **Dialogic 2** (`addons/dialogic/`) com personagens (`pierro.dch`, `sylvia.dch`, `caytil.dch`), timelines organizadas por personagem (`timelines/caytil/`, `timelines/sylvia/`, `timelines/tharagon/`) e estilo `style_default.tres`.
    - Adicionada a NPC **`Sylvia`** (`scenes/entities/sylvia.tscn` e `scenes/sylvia.gd`) na cena principal, com detecção de proximidade via `Area2D`, dica visual flutuante `"[E] Conversar"`, início de diálogo pela tecla **`E`** e bloqueio/desbloqueio automático da movimentação do jogador durante as falas.
 7. **Unificação dos Branches Danilo e Guilherme na `main` (Menu, Cutscene, Catedral e Combate):**
    - **Menu Principal e Cutscene (`scenes/mainmenu.tscn`, `scenes/mainmenu.gd` e `assets/cutscene.ogv`):**
@@ -74,9 +74,9 @@ Todo o código do projeto é separado em **Sistemas** independentes que se comun
 2. **Sistemas de Cena e Entidades (`scripts/systems/`, `scenes/` e `scenes/player/`):**
    - **`BaseSystem`** (`scripts/systems/base_system.gd`): Classe base para sistemas anexados a cenas ou entidades. Fornece controle padronizado de ativação (`is_active`), referência à entidade dona (`owner_entity`) e ciclo de vida.
    - **`CameraSystem`** (`scripts/systems/camera_system.gd`): Sistema que define e controla a **Câmera Principal (`Camera2D`)** da Viewport **1920x1080** (`enabled = true` e `make_current()`), seguindo automaticamente o personagem (`follow_target`) a cada frame de física com suporte a `target_offset` e suavização.
-   - **`PlayerMovement`** (`scripts/systems/player_movement.gd`): Sistema anexado ao `CharacterBody2D` que centraliza os **Status do Protagonista** (`max_health`, `current_health`, `speed`, `jump_height`), **Combate** (ataque com espada e disparo de flechas), e controla a movimentação física (plataforma com pulo variável, assistência One-Way, travamento durante diálogos e direção `facing`).
-   - **`Sword`** (`scripts/player/sword.gd`): Sistema de espada filho do protagonista que gerencia hitbox, estado de ataque (`attacking`) e animação de golpe sincronizada com o giro (`facing`).
-   - **`Arrow`** (`scripts/player/arrow.gd`): Entidade projétil disparada pelo arco do jogador (`shoot_arrow()`) que viaja em linha reta e causa dano via `take_damage()` ao atingir alvos.
+   - **`Pierro`** (`scripts/systems/player_movement.gd`): Entidade e sistema (`class_name Pierro extends CharacterBody2D`) do protagonista. Centraliza os **Status do Protagonista** (`max_health`, `current_health`, `speed`, `jump_height`), **Combate** (ataques com espada, defesa/parry com escudo, arco e flechas, magias), e controla a movimentação física (plataforma com pulo variável, Apex Smoothing, Coyote Time, assistência One-Way e dash), travando o movimento durante diálogos e registrando-se como alvo da câmera via `EventBus.camera_target_changed`.
+   - **`Sword`** (`scripts/player/sword.gd`): Sistema de espada filho do Pierro que gerencia hitbox, estado de ataque (`attacking`) e animação de golpe sincronizada com a direção (`facing`).
+   - **`Arrow`** (`scripts/player/arrow.gd`): Entidade projétil disparada pelo arco do Pierro (`shoot_arrow()`) que viaja em linha reta e causa dano via `take_damage()` ao atingir alvos.
    - **`HealthBarUI`** (`scripts/systems/health_bar_ui.gd`): Sistema anexado ao `CanvasLayer` que mantém a HUD acompanhando a câmera e sincroniza a `ProgressBar` vermelha e o `HealthLabel` (`100/100`) com a vida atual e máxima do protagonista via `EventBus.entity_health_changed`.
    - **`TeleportBlock`** (`scripts/teleport_block.gd`): Objeto de gatilho (`Area2D`) que detecta o jogador e aciona a troca de cena suave via `SceneSystem.change_scene()`.
    - **`Barraca`** (`scenes/barraca.gd`): Ponto de interação na Catedral que detecta o jogador e permite abrir o menu de equipamentos pressionando a tecla `E`.
@@ -91,14 +91,14 @@ flowchart LR
 	Main["Main (Cena Principal 1920x1080)"] -->|"Chama métodos"| GM["GameManager"]
 	Main -->|"Ativa câmera"| CS["CameraSystem"]
 	Main -->|"Contém"| TM["TileMap (Cenário 64x64)"]
-	Main -->|"Contém"| PM["PlayerMovement (CharacterBody2D)"]
+	Main -->|"Contém"| PI["Pierro (Protagonista)"]
 	Main -->|"Contém"| HB["HealthBarUI (CanvasLayer + ProgressBar)"]
 	Main -->|"Contém"| SY["Sylvia (NPC Interativa)"]
-	CS -->|"Segue posição (follow_target)"| PM
-	PM -->|"Colide com"| TM
+	CS -->|"Segue posição (follow_target)"| PI
+	PI -->|"Colide com"| TM
 	SY -->|"Inicia timeline [E]"| DG["Dialogic"]
-	DG -->|"Pausa/Retoma controle"| PM
-	PM -->|"Emite vida/alvo/movimento/pulo"| EB["EventBus"]
+	DG -->|"Pausa/Retoma controle"| PI
+	PI -->|"Emite vida/alvo/movimento/pulo"| EB["EventBus"]
 	GM -->|"Emite sinais"| EB
 	SS["SceneSystem"] -->|"Emite sinais"| EB
 	Base["Sistemas Modulares (BaseSystem)"] -->|"Emite / Escuta"| EB
@@ -236,7 +236,7 @@ classDiagram
 		+Range health_bar
 		+Label health_label
 		+TextureRect heart_icon
-		+PlayerMovement player
+		+Pierro player
 		+Texture2D bar_texture_alive
 		+Texture2D bar_texture_dead
 		+Texture2D bar_texture_progress
@@ -269,8 +269,8 @@ classDiagram
 		-_on_interaction_area_body_exited(body: Node) void
 	}
 
-	class PlayerMovement {
-		<<CharacterBody2D System>>
+	class Pierro {
+		<<Protagonist CharacterBody2D>>
 		+int max_health
 		+int current_health
 		+float speed
@@ -409,7 +409,7 @@ classDiagram
 	BaseSystem <|-- CameraSystem
 	Node2D <|-- Main
 	Control <|-- MainMenu
-	CharacterBody2D <|-- PlayerMovement
+	CharacterBody2D <|-- Pierro
 	CharacterBody2D <|-- Sylvia
 	CharacterBody2D <|-- Caytil
 	Area2D <|-- TeleportBlock
@@ -419,19 +419,19 @@ classDiagram
 
 	Main *-- CameraSystem : contém
 	Main *-- TileMap : contém
-	Main *-- PlayerMovement : contém
+	Main *-- Pierro : contém
 	Main *-- HealthBarUI : contém
 	Main *-- Sylvia : contém
-	PlayerMovement *-- Sword : contém
-	PlayerMovement ..> Arrow : dispara
-	CameraSystem --> PlayerMovement : segue (follow_target)
-	HealthBarUI --> PlayerMovement : monitora vida
-	Sylvia ..> PlayerMovement : detecta proximidade
-	Caytil ..> PlayerMovement : detecta proximidade
-	TeleportBlock ..> PlayerMovement : detecta passagem
+	Pierro *-- Sword : contém
+	Pierro ..> Arrow : dispara
+	CameraSystem --> Pierro : segue (follow_target)
+	HealthBarUI --> Pierro : monitora vida
+	Sylvia ..> Pierro : detecta proximidade
+	Caytil ..> Pierro : detecta proximidade
+	TeleportBlock ..> Pierro : detecta passagem
 	TeleportBlock ..> SceneSystem : requisita troca de cena
-	PlayerMovement ..> TileMap : colide com
-	PlayerMovement ..> EventBus : emite sinais de vida/movimento
+	Pierro ..> TileMap : colide com
+	Pierro ..> EventBus : emite sinais de vida/movimento
 	HealthBarUI ..> EventBus : escuta entity_health_changed
 	GameManager ..> EventBus : emite sinais
 	SceneSystem ..> EventBus : emite sinais
@@ -449,14 +449,14 @@ Todos os scripts do projeto possuem marcações `# [ONDE MODIFICAR]` nos pontos 
 
 | O que você precisa fazer? | Arquivo | Onde modificar no código |
 | :--- | :--- | :--- |
-| **Modificar os Status do Protagonista (Vida, Velocidade, Altura do Pulo)** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) | No grupo `@export_group("Status do Protagonista")` logo no topo do arquivo (`max_health`, `current_health`, `speed`, `jump_height`) ou no Inspector do `CharacterBody2D`. |
+| **Modificar os Status do Protagonista (Vida, Velocidade, Altura do Pulo)** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) | No grupo `@export_group("Status do Protagonista")` logo no topo do arquivo (`max_health`, `current_health`, `speed`, `jump_height`) ou no Inspector do nó `Pierro`. |
 | **Configurar o Combate (Velocidade do Golpe de Espada, Recarga e Dano de Flecha)** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) / [`scripts/player/sword.gd`](scripts/player/sword.gd) / [`scripts/player/arrow.gd`](scripts/player/arrow.gd) | No grupo `@export_group("Combate")` em `player_movement.gd` (`attack_speed`, `arrow_cooldown`) e nas variáveis `@export var damage` em `sword.gd` e `arrow.gd`. |
 | **Customizar a Barra de Vida (Cor, Formato do Texto `100/100`, Posição)** | [`scripts/systems/health_bar_ui.gd`](scripts/systems/health_bar_ui.gd) | Ajuste `@export` (`fill_color`, `background_color`) no Inspector do `CanvasLayer` ou edite `update_health_bar()`. |
-| **Alterar diálogos de NPCs (Sylvia ou Caytil) e timelines do Dialogic** | [`scenes/sylvia.gd`](scenes/sylvia.gd) / [`scenes/caytil.gd`](scenes/caytil.gd) / [`resources/dialogues/timelines/`](resources/dialogues/timelines/) | Edite `timeline_name` nas NPCs ou modifique os diálogos em `firstsylvia.dtl`, `firstcaytil.dtl` e `startrun.dtl`. |
+| **Alterar diálogos de NPCs (Sylvia ou Caytil) e timelines do Dialogic** | [`scenes/sylvia.gd`](scenes/sylvia.gd) / [`scenes/caytil.gd`](scenes/caytil.gd) / [`resources/dialogues/timelines/`](resources/dialogues/timelines/) | Edite `timeline_name` nas NPCs ou modifique os diálogos em `timelines/sylvia/firstsylvia.dtl`, `timelines/caytil/firstcaytil.dtl` e `timelines/caytil/startrun.dtl`. |
 | **Configurar a Barraca e o Menu de Equipamentos** | [`scenes/barraca.gd`](scenes/barraca.gd) / [`scenes/ui/equipment_menu.gd`](scenes/ui/equipment_menu.gd) | Ajuste `@export var greeting_text` ou `prompt_hint` na Barraca ou customize o layout de slots em `equipment_menu.tscn`. |
 | **Configurar Portais de Teletransporte entre Fases** | [`scripts/teleport_block.gd`](scripts/teleport_block.gd) / [`scenes/objects/teleport_block.tscn`](scenes/objects/teleport_block.tscn) | Altere `@export var target_scene` e `target_position` no Inspector da instância do bloco de teletransporte. |
-| **Ajustar física de movimento, coyote time ou gravidade do Personagem** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) | Ajuste `@export` (`acceleration`, `friction`, `jump_hold_gravity_scale`, `coyote_time`, `jump_buffer_time`, `fall_gravity_scale`, `max_fall_speed`) no Inspector. |
-| **Ajustar assistência/impulso ao subir na plataforma cubo (One-Way)** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) | Ajuste `@export` (`platform_boost_threshold`, `platform_boost_impulse`, `enable_platform_boost`, `one_way_source_id`) no Inspector. |
+| **Ajustar física de movimento, coyote time ou gravidade do Pierro** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) | Ajuste `@export` (`acceleration`, `friction`, `jump_hold_gravity_scale`, `coyote_time`, `jump_buffer_time`, `fall_gravity_scale`, `max_fall_speed`) no Inspector do `Pierro`. |
+| **Ajustar assistência/impulso ao subir na plataforma cubo (One-Way)** | [`scripts/systems/player_movement.gd`](scripts/systems/player_movement.gd) | Ajuste `@export` (`platform_boost_threshold`, `platform_boost_impulse`, `enable_platform_boost`, `one_way_source_id`) no Inspector do `Pierro`. |
 | **Configurar a Câmera Seguidora** (alvo, offset, zoom, suavização) | [`scripts/systems/camera_system.gd`](scripts/systems/camera_system.gd) | Ajuste `@export` (`follow_target`, `target_offset`, `smoothing_speed`) no Inspector ou edite `physics_process_system()`. |
 | **Criar um novo sinal global** (ex: item coletado, boss derrotado) | [`scripts/systems/event_bus.gd`](scripts/systems/event_bus.gd) | Adicione `signal nome_do_sinal` na seção correspondente ao sistema. |
 | **Adicionar estados do jogo** (ex: `SHOP`, `CUTSCENE`) ou dados globais | [`scripts/systems/game_manager.gd`](scripts/systems/game_manager.gd) | Edite o `enum GameState` ou a seção `VARIÁVEIS DE ESTADO E DADOS GLOBAIS`. |
@@ -500,7 +500,7 @@ Maker_Games/
 │       │   ├── cubo.png        # Tile 64x64 (Plataforma One-Way - Camada 2)
 │       │   └── cuboSolido.png  # Tile 64x64 (Bloco Sólido Normal - Camada 1)
 │       ├── Pierro/
-│       │   ├── Personagem.png  # Sprite 64x64 do CharacterBody2D
+│       │   ├── Personagem.png  # Sprite 64x64 do Pierro
 │       │   ├── barra de vida_under.png
 │       │   ├── barra de vida_fill.png
 │       │   └── health_bar_under.png
@@ -508,6 +508,7 @@ Maker_Games/
 │
 ├── scenes/                     # Cenas do jogo (.tscn)
 │   ├── entities/               # Personagens, inimigos, objetos interativos
+│   │   ├── pierro.tscn         # Cena do protagonista Pierro
 │   │   └── sylvia.tscn         # Cena da NPC interativa Sylvia
 │   ├── levels/                 # Fases e mapas
 │   ├── objects/
@@ -524,7 +525,7 @@ Maker_Games/
 │   ├── mainmenu.gd             # Script controlador do Menu Principal e Cutscene
 │   ├── mainmenu.tscn           # Cena do Menu Principal (ponto de partida do jogo)
 │   ├── sylvia.gd               # Script de interação e diálogo da NPC Sylvia
-│   └── main.tscn               # Cena principal / Floresta (Player, Sylvia, HUD, TileMap)
+│   └── main.tscn               # Cena principal / Floresta (Pierro, Sylvia, HUD, TileMap)
 │
 ├── scripts/                    # Código-fonte GDScript (.gd)
 │   ├── player/                 # Scripts específicos de mecânicas do protagonista
@@ -538,12 +539,15 @@ Maker_Games/
 │   │   ├── base_system.gd      # Classe base para sistemas modulares
 │   │   ├── camera_system.gd    # Sistema controlador da Câmera Principal 2D
 │   │   ├── health_bar_ui.gd    # Sistema de HUD da barra de vida (CanvasLayer + ProgressBar)
-│   │   └── player_movement.gd  # Sistema de movimentação, pulo e combate do protagonista
+│   │   └── player_movement.gd  # Entidade e movimentação do protagonista (class_name Pierro)
 │   ├── teleport_block.gd       # Script do portal de troca de fases
 │   └── main.gd                 # Controlador da cena raiz
 │
 └── resources/                  # Recursos customizados (.tres / .dch / .dtl)
-	└── dialogues/              # Personagens (pierro, sylvia, caytil) e timelines (firstsylvia, firstcaytil, startrun)
+	└── dialogues/              # Personagens (.dch), estilos (.tres) e timelines organizadas por personagem
+		├── caytil/             # Timelines do Caytil (firstcaytil.dtl, startrun.dtl)
+		├── sylvia/             # Timelines da Sylvia (firstsylvia.dtl)
+		└── tharagon/           # Timelines reservadas para Tharagon
 ```
 
 
