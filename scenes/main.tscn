@@ -12,7 +12,7 @@
 [ext_resource type="PackedScene" uid="uid://t2tkpvrxuy0n" path="res://scenes/player/sword.tscn" id="11_sword"]
 [ext_resource type="PackedScene" uid="uid://b5t8haragon01" path="res://scenes/entities/tharagon.tscn" id="12_tharagon"]
 [ext_resource type="PackedScene" uid="uid://dcer3h6ntcnlw" path="res://scenes/ui/boss_health_bar.tscn" id="13_boss_bar"]
-[ext_resource type="SpriteFrames" path="res://resources/animations/pierro_bow_frames.tres" id="14_bowframes"]
+[ext_resource type="SpriteFrames" uid="uid://c3oiq8kqlneck" path="res://resources/animations/pierro_frames.tres" id="14_bowframes"]
 [ext_resource type="PackedScene" uid="uid://c6j20ax8k1p7w" path="res://scenes/ui/equipment_menu.tscn" id="15_eqmenu"]
 [ext_resource type="PackedScene" uid="uid://c8v1ct0ryscrn0" path="res://scenes/ui/victory_screen.tscn" id="16_victory_screen"]
 
@@ -64,14 +64,10 @@ collision_mask = 3
 script = ExtResource("5_player_movement")
 tilemap = NodePath("../TileMap")
 
-[node name="Sprite2D" type="Sprite2D" parent="Pierro" unique_id=1205075866]
-texture = ExtResource("4_jyhfs")
-
-[node name="BowAnimatedSprite" type="AnimatedSprite2D" parent="Pierro" unique_id=1849182034]
-visible = false
-scale = Vector2(0.0354, 0.0354)
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Pierro" unique_id=1849182034]
+scale = Vector2(0.0467, 0.0467)
 sprite_frames = ExtResource("14_bowframes")
-animation = &"arco"
+animation = &"idle"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Pierro" unique_id=934763692]
 shape = SubResource("RectangleShape2D_player")

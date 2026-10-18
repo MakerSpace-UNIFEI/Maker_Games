@@ -1,0 +1,131 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://c3oiq8kqlneck"]
+
+[ext_resource type="Texture2D" uid="uid://2i7rexcmbx3s" path="res://assets/sprites/Pierro/arco/arco1.png" id="1_yuypb"]
+[ext_resource type="Texture2D" uid="uid://1gmvdqy6mpkd" path="res://assets/sprites/Pierro/arco/arco2.png" id="2_331td"]
+[ext_resource type="Texture2D" uid="uid://crt18kx2l1im8" path="res://assets/sprites/Pierro/arco/arco3.png" id="3_fhmo4"]
+[ext_resource type="Texture2D" uid="uid://c7r2vjixr3ehs" path="res://assets/sprites/Pierro/arco/arco4.png" id="4_w3dtv"]
+[ext_resource type="Texture2D" uid="uid://cwnq5gd105nrw" path="res://assets/sprites/Pierro/idle/idle1.png" id="5_jjsly"]
+[ext_resource type="Texture2D" uid="uid://5q4o474a3kjx" path="res://assets/sprites/Pierro/idle/idle2.png" id="6_rw11f"]
+[ext_resource type="Texture2D" uid="uid://bislunj5c7oht" path="res://assets/sprites/Pierro/run_walk/run_walk1.png" id="7_qrlaj"]
+[ext_resource type="Texture2D" uid="uid://bgaurjmpkrkc4" path="res://assets/sprites/Pierro/run_walk/run_walk2.png" id="8_a4tp8"]
+[ext_resource type="Texture2D" uid="uid://bvg6851mtstd5" path="res://assets/sprites/Pierro/run_walk/run_walk3.png" id="9_ujdve"]
+[ext_resource type="Texture2D" uid="uid://b8e2nhdhvybj2" path="res://assets/sprites/Pierro/run_walk/run_walk4.png" id="10_vubwb"]
+[ext_resource type="Texture2D" uid="uid://cla5o5oto55g8" path="res://assets/sprites/Pierro/run_walk/run_walk5.png" id="11_xnkmw"]
+[ext_resource type="Texture2D" uid="uid://dj2cdsv0x34rx" path="res://assets/sprites/Pierro/shield/shield1.png" id="12_shield1"]
+[ext_resource type="Texture2D" uid="uid://cfgs6ykbcbp76" path="res://assets/sprites/Pierro/shield/shield2.png" id="13_shield2"]
+[ext_resource type="Texture2D" uid="uid://tr5cm2jyv3we" path="res://assets/sprites/Pierro/shield/shield3.png" id="14_shield3"]
+[ext_resource type="Texture2D" uid="uid://ciy5soqanjgul" path="res://assets/sprites/Pierro/spells/spell1.png" id="15_spell1"]
+[ext_resource type="Texture2D" uid="uid://viyxa1m8yrq6" path="res://assets/sprites/Pierro/spells/spell2.png" id="16_spell2"]
+[ext_resource type="Texture2D" uid="uid://dapr2a4p2lxta" path="res://assets/sprites/Pierro/spells/spell3.png" id="17_spell3"]
+[ext_resource type="Texture2D" uid="uid://6g7gvrbleru5" path="res://assets/sprites/Pierro/sword/sword1.png" id="18_sword1"]
+[ext_resource type="Texture2D" uid="uid://cqiks0w5uic6y" path="res://assets/sprites/Pierro/sword/sword2.png" id="19_sword2"]
+[ext_resource type="Texture2D" uid="uid://kxi0mrueiw07" path="res://assets/sprites/Pierro/sword/sword3.png" id="20_sword3"]
+[ext_resource type="Texture2D" uid="uid://e5fivkhuw45h" path="res://assets/sprites/Pierro/sword/sword4.png" id="21_sword4"]
+[ext_resource type="Texture2D" uid="uid://drs7tnd07rfpb" path="res://assets/sprites/Pierro/sword/sword5.png" id="22_sword5"]
+[ext_resource type="Texture2D" uid="uid://b52gafi3by13m" path="res://assets/sprites/Pierro/sword/sword6.png" id="23_sword6"]
+[ext_resource type="Texture2D" uid="uid://dtj21twfq1r0d" path="res://assets/sprites/Pierro/sword/sword7.png" id="24_sword7"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_yuypb")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_331td")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_fhmo4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_w3dtv")
+}],
+"loop": 0,
+"name": &"arco",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_jjsly")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_rw11f")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7_qrlaj")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_a4tp8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_ujdve")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_vubwb")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_xnkmw")
+}],
+"loop": 1,
+"name": &"run_walk",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("12_shield1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_shield2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_shield3")
+}],
+"loop": 0,
+"name": &"shield",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("15_spell1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("16_spell2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("17_spell3")
+}],
+"loop": 0,
+"name": &"spell",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("18_sword1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("19_sword2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("20_sword3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("21_sword4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("22_sword5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("23_sword6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("24_sword7")
+}],
+"loop": 0,
+"name": &"sword",
+"speed": 14.0
+}]

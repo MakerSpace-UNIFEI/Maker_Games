@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://c8v1ct0ryscrn0"]
+[gd_scene format=3 uid="uid://bffpijvf320x4"]
 
 [ext_resource type="Script" path="res://scripts/ui/victory_screen.gd" id="1_vscrn"]
 [ext_resource type="FontFile" uid="uid://bvwh78r8l0tt4" path="res://assets/fonts/Pixelify_Sans/static/PixelifySans-Bold.ttf" id="2_font_bold"]

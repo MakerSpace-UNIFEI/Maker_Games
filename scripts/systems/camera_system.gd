@@ -207,6 +207,8 @@ func _apply_camera_limits() -> void:
 ## Calcula a posição visual exata do alvo (considerando Sprite2D filho se houver offset local).
 func _get_target_focus_position(target_node: Node2D) -> Vector2:
 	var sprite_child: Node2D = target_node.get_node_or_null("Sprite2D") as Node2D
+	if sprite_child == null:
+		sprite_child = target_node.get_node_or_null("AnimatedSprite2D") as Node2D
 	if sprite_child != null:
 		return sprite_child.global_position + target_offset
 	return target_node.global_position + target_offset

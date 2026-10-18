@@ -1,8 +1,7 @@
 [gd_scene format=3 uid="uid://dfpierro01ent"]
 
 [ext_resource type="Script" uid="uid://dqosbcgm3s88x" path="res://scripts/systems/player_movement.gd" id="1_pierro"]
-[ext_resource type="Texture2D" uid="uid://cwihnvalroc4h" path="res://assets/sprites/Pierro/Personagem.png" id="2_sprite"]
-[ext_resource type="SpriteFrames" path="res://resources/animations/pierro_bow_frames.tres" id="3_bowframes"]
+[ext_resource type="SpriteFrames" uid="uid://c3oiq8kqlneck" path="res://resources/animations/pierro_frames.tres" id="2_frames"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pierro"]
 size = Vector2(64, 64)
@@ -12,14 +11,10 @@ z_index = 1
 collision_mask = 3
 script = ExtResource("1_pierro")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
-texture = ExtResource("2_sprite")
-
-[node name="BowAnimatedSprite" type="AnimatedSprite2D" parent="."]
-visible = false
-scale = Vector2(0.0354, 0.0354)
-sprite_frames = ExtResource("3_bowframes")
-animation = &"arco"
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+scale = Vector2(0.0467, 0.0467)
+sprite_frames = ExtResource("2_frames")
+animation = &"idle"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_pierro")

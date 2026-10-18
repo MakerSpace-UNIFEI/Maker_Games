@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://m4ohomhlsymc" path="res://assets/sprites/Sylvia.png" id="2_sylvia_sprite"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sylvia"]
-size = Vector2(128, 128)
+size = Vector2(48, 64)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_interaction"]
 radius = 120.0
@@ -15,6 +15,7 @@ collision_mask = 3
 script = ExtResource("1_sylvia")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=39990079]
+scale = Vector2(0.025, 0.025)
 texture = ExtResource("2_sylvia_sprite")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=568754765]
