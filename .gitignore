@@ -36,6 +36,7 @@ Desktop.ini
 *.swp
 *.swo
 *~
+~*
 *.tmp
 # Python cache
 __pycache__/

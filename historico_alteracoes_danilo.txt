@@ -311,6 +311,24 @@ As alteracoes cobrem:
 	- Executado 'git push origin Danilo' enviando todos os commits para o GitHub.
 
 ================================================================================
+13. SINCRONIZAÇÃO COMPLETA DA BRANCH MAIN COM A BRANCH DANILO
+================================================================================
+- Contexto: Solicitado pelo usuario para que todas as novidades e alteracoes da
+  branch principal ('main') fossem integradas e sincronizadas com a branch 'Danilo'.
+- O que foi sincronizado e integrado:
+  * Integracao limpa de 'main' (commit e4e8054) com a branch 'Danilo' via Fast-Forward:
+	- Tela de Vitoria e Fim de Jogo (scenes/ui/victory_screen.tscn e scripts/ui/victory_screen.gd)
+	  ao derrotar o chefe Tharagon, com opcao de reiniciar a jornada do zero.
+	- Dummy de Treino (scenes/entities/dummy.tscn e scripts/entities/dummy.gd) na Catedral,
+	  permitindo testar armas e magias com indicador numerico de dano e colisao transponivel.
+	- Suporte a Tecla Cima (KEY_UP) mapeada junto ao Espaço e 'W' para pulo.
+	- Aprimoramentos na visualizacao de magias e HUD de simbolos de conjuracao.
+	- Ajuste no .gitignore para ignorar travas temporarias de arquivos DLL no Windows.
+  * Validacao:
+	- Cenas 'catedral.tscn' e 'main.tscn' rodando limpas com 0 erros no Godot Engine.
+	- Branch Danilo 100% atualizada com a 'main' e enviada (push) ao GitHub.
+
+================================================================================
 HISTORICO DE COMMITS REALIZADOS NA BRANCH DANILO
 ================================================================================
 1. [5c759bf] merge: unifica branches Danilo e main integrando combate, upgrades,
@@ -335,6 +353,11 @@ HISTORICO DE COMMITS REALIZADOS NA BRANCH DANILO
 13. [9581165] feat(combat): implementar animacao arco ao disparar flechas com Pierro
 14. [fa942e3] fix(catedral): corrigir tipo do sprite, escala da animacao do arco (64px) e execucao da catedral
 15. [42be66e] fix(main): ativar arco por padrao, persistir equipamentos no GameManager e adicionar menu na arena
+16. [f766f40] docs: atualizar hash do commit 15 no historico de alteracoes
+17. [2409f93] chore(catedral): atualizar posicoes da barraca e dummy e ids unicos
+18. [ea27db1] merge: unificar branches Danilo, Guilherme e main integrando chefe Tharagon, animacao do arco, dummy e glossario de magias
+19. [e4e8054] feat(victory): adicionar tela de vitoria e fim de jogo com opcao de nova run do zero ao derrotar Tharagon
+20. [proximo] chore(sync): sincronizar branch Danilo com a main e ignorar arquivos temporarios
 
 ================================================================================
 FIM DO RELATORIO
