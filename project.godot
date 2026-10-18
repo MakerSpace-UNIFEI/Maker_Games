@@ -14,7 +14,6 @@ config/name="Maker Games"
 run/main_scene="res://scenes/mainmenu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
-<<<<<<<HEADrun/main_scene="res://scenes/mainmenu.tscn"
 
 [autoload]
 
@@ -29,14 +28,17 @@ AudioSystem="*res://scripts/systems/audio_system.gd"
 directories/dch_directory={
 "caytil": "res://resources/dialogues/caytil.dch",
 "pierro": "res://resources/dialogues/pierro.dch",
-"sylvia": "res://resources/dialogues/sylvia.dch"
+"sylvia": "res://resources/dialogues/sylvia.dch",
+"tharagon": "res://resources/dialogues/tharagon.dch"
 }
 directories/dtl_directory={
 "caytil/firstcaytil": "res://resources/dialogues/timelines/caytil/firstcaytil.dtl",
 "caytil/startrun": "res://resources/dialogues/timelines/caytil/startrun.dtl",
+"firstdeath": "res://resources/dialogues/timelines/tharagon/firstdeath.dtl",
 "fourthcaytil": "res://resources/dialogues/timelines/caytil/fourthcaytil.dtl",
 "scndcaytil": "res://resources/dialogues/timelines/caytil/scndcaytil.dtl",
 "sylvia/firstsylvia": "res://resources/dialogues/timelines/sylvia/firstsylvia.dtl",
+"tharagon/firstdeath": "res://resources/dialogues/timelines/tharagon/firstdeath.dtl",
 "thirdcaytil": "res://resources/dialogues/timelines/caytil/thirdcaytil.dtl"
 }
 layout/style_directory={

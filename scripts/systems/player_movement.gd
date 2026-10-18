@@ -389,8 +389,8 @@ func _physics_process(delta: float) -> void:
 	if _dash_cooldown_timer > 0.0:
 		_dash_cooldown_timer = maxf(0.0, _dash_cooldown_timer - delta)
 
-	# Durante diálogos, congela comandos
-	if is_dialogue_active or (Dialogic != null and Dialogic.current_timeline != null):
+	# Durante diálogos ou estado de morte, congela comandos
+	if _is_dead or is_dialogue_active or (Dialogic != null and Dialogic.current_timeline != null):
 		velocity.x = move_toward(velocity.x, 0.0, friction * delta)
 		if use_gravity and not is_on_floor():
 			velocity.y = minf(velocity.y + _default_gravity * gravity_scale * delta, max_fall_speed)
@@ -834,6 +834,54 @@ func _die() -> void:
 		return
 	_is_dead = true
 	EventBus.entity_died.emit(self)
+
+	# Interrompe movimentação, combate e defesas ativas
+	velocity = Vector2.ZERO
+	is_dashing = false
+	is_defending = false
+	is_parrying = false
+	if shield_node != null:
+		shield_node.deactivate()
+
+	if OS.has_environment("TEST_HEALTH"):
+		return
+
+	_handle_death_sequence()
+
+
+## Conduz o fluxo narrativo de morte do protagonista:
+## 1. Toca a timeline de diálogo 'firstdeath' (Tharagon) com escolha entre 2 sacrifícios
+## 2. Após a conclusão, prepara a timeline 'scndcaytil' para a Catedral
+## 3. Restaura os status de Pierro
+## 4. Retorna para a cena da Catedral (res://scenes/catedral.tscn) via transição suave
+func _handle_death_sequence() -> void:
+	# 1. Se Dialogic estiver disponível, inicia a timeline de primeira morte com Tharagon
+	if Dialogic != null:
+		# Aguarda breve momento (0.2s) para estabilização visual da queda
+		await get_tree().create_timer(0.2).timeout
+
+		# Inicia a timeline firstdeath na pasta tharagon
+		var death_timeline := "tharagon/firstdeath"
+		if not DialogicResourceUtil.timeline_resource_exists(death_timeline) and DialogicResourceUtil.timeline_resource_exists("firstdeath"):
+			death_timeline = "firstdeath"
+
+		Dialogic.start(death_timeline)
+
+		# Aguarda o término da conversa e escolhas de sacrifício
+		await Dialogic.timeline_ended
+
+	# 2. Configura a próxima timeline da Catedral para ser 'scndcaytil'
+	if GameManager != null:
+		GameManager.pending_intro_timeline = "scndcaytil"
+
+	# 3. Restaura os status de Pierro para a nova vida na Catedral
+	reset_stats()
+
+	# 4. Transiciona suavemente para a Catedral via SceneSystem
+	if SceneSystem != null:
+		SceneSystem.change_scene("res://scenes/catedral.tscn", 0.5, 1.0)
+	else:
+		get_tree().change_scene_to_file("res://scenes/catedral.tscn")
 
 
 # =============================================================================

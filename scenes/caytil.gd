@@ -120,12 +120,18 @@ func _wait_fade_and_start_intro() -> void:
 		# Se a cena foi iniciada diretamente pelo editor (F6), aguarda 0.3s
 		await get_tree().create_timer(0.3).timeout
 
-	if auto_intro_timeline.is_empty() or Dialogic == null:
+	# Verifica se há uma timeline prioritária pendente no GameManager (ex: 'scndcaytil' após a morte)
+	var intro_to_play: String = auto_intro_timeline
+	if GameManager != null and not GameManager.pending_intro_timeline.is_empty():
+		intro_to_play = GameManager.pending_intro_timeline
+		GameManager.pending_intro_timeline = ""
+
+	if intro_to_play.is_empty() or Dialogic == null:
 		_intro_completed = true
 		return
 
-	# Inicia o diálogo startrun automaticamente sem intervenção do jogador
-	var target_intro := _resolve_timeline(auto_intro_timeline)
+	# Inicia o diálogo automaticamente sem intervenção do jogador
+	var target_intro := _resolve_timeline(intro_to_play)
 	Dialogic.start(target_intro)
 	if Dialogic.Inputs != null:
 		Dialogic.Inputs.block_input(0.2)

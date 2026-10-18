@@ -46,6 +46,9 @@ func _ready() -> void:
 	if OS.has_environment("TEST_HEALTH"):
 		call_deferred(&"_run_health_test")
 
+	if OS.has_environment("TEST_DEATH"):
+		call_deferred(&"_run_death_flow_test")
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	# [ONDE MODIFICAR]: Atalho padrão (ESC / Cancel) para pausar ou despausar o jogo
@@ -148,3 +151,35 @@ func _run_health_test() -> void:
 
 	print("=== TODOS OS TESTES PASSARAM COM SUCESSO! ===")
 	get_tree().quit()
+
+
+func _run_death_flow_test() -> void:
+	print("--- TESTE AUTOMATIZADO DO FLUXO DE MORTE E DIÁLOGOS ---")
+	var player: Pierro = get_node_or_null("Pierro") as Pierro
+	assert(player != null, "Pierro não encontrado na cena Main!")
+
+	print("[1] Verificando existência de recursos do Dialogic:")
+	assert(ResourceLoader.exists("res://resources/dialogues/tharagon.dch"), "tharagon.dch não encontrado!")
+	assert(ResourceLoader.exists("res://resources/dialogues/timelines/tharagon/firstdeath.dtl"), "firstdeath.dtl não encontrado!")
+	assert(ResourceLoader.exists("res://resources/dialogues/timelines/caytil/scndcaytil.dtl"), "scndcaytil.dtl não encontrado!")
+	print("    -> Personagem tharagon.dch OK")
+	print("    -> Timeline tharagon/firstdeath.dtl OK")
+	print("    -> Timeline caytil/scndcaytil.dtl OK")
+
+	print("[2] Verificando variáveis do GameManager:")
+	assert("pending_intro_timeline" in GameManager, "GameManager não possui pending_intro_timeline!")
+	GameManager.pending_intro_timeline = "scndcaytil"
+	assert(GameManager.pending_intro_timeline == "scndcaytil", "pending_intro_timeline não pôde ser configurado!")
+	print("    -> GameManager.pending_intro_timeline OK")
+
+	print("[3] Testando disparo de _die() e congelamento de movimentação:")
+	player.current_health = 0
+	assert(player._is_dead, "Pierro deveria estar marcado como morto!")
+	assert(player.velocity == Vector2.ZERO, "Velocidade de Pierro deveria ser ZERO na morte!")
+	assert(not player.is_defending, "is_defending deveria ser falso na morte!")
+	assert(not player.is_dashing, "is_dashing deveria ser falso na morte!")
+	print("    -> Estado de morte e congelamento de física OK")
+
+	print("=== TODOS OS TESTES DO FLUXO DE MORTE PASSARAM COM SUCESSO! ===")
+	get_tree().quit()
+

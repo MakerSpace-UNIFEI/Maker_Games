@@ -43,6 +43,9 @@ var is_paused: bool = false
 ## Pontuação atual da sessão de jogo.
 var current_score: int = 0
 
+## Timeline de diálogo de introdução pendente para a Catedral (ex: 'scndcaytil' após a morte).
+var pending_intro_timeline: String = ""
+
 
 # =============================================================================
 # CICLO DE VIDA (Godot)

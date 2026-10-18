@@ -24,6 +24,7 @@ As alteracoes cobrem:
 6. Organizacao da arena e posicionamento do jogador e do chefe na cena Main.
 7. Restricao real de uso de armas aos 2 bracos equipaveis do jogador.
 8. Correcao completa do escudo (posicionamento junto ao corpo e teclas ativas).
+9. Sistema de morte de Pierro, dialogo firstdeath com Tharagon e ciclo de retorno a Catedral (scndcaytil).
 
 ================================================================================
 1. CORRECAO DE TIPAGEM E COMPILACAO (PlayerMovement -> Pierro)
@@ -181,6 +182,45 @@ As alteracoes cobrem:
       e [LB] no controle.
   * scenes/ui/equipment_menu.gd: Atualizado o texto informativo de controles na Barraca
     para listar os comandos atuais de cada arma.
+
+================================================================================
+9. SISTEMA DE MORTE, DIALOGO FIRSTDEATH COM THARAGON E RETORNO A CATEDRAL
+================================================================================
+- Contexto: Quando a vida de Pierro atinge 0%, o jogo deve paralisar movimentação e combate,
+  iniciar uma conversa com o chefe Tharagon na timeline 'firstdeath' (na pasta 'tharagon'),
+  oferecendo a escolha interativa entre 2 sacrificios em troca de buffs, e, apos o termino
+  da narrativa, transicionar suavemente de volta a Catedral carregando a timeline 'scndcaytil'
+  como dialogo introdutorio como se o jogador estivesse reiniciando sua jornada.
+- O que foi feito:
+  * Definicao do Personagem Tharagon (resources/dialogues/tharagon.dch):
+    - Criado com o nome exibido "Tharagon", cor carmesim e retrato referenciando
+      res://assets/sprites/Tharagon.png.
+  * Criacao da Timeline firstdeath (resources/dialogues/timelines/tharagon/firstdeath.dtl):
+    - Conflito narrativo entre Tharagon e Pierro caido.
+    - Escolha de dois caminhos de sacrificio:
+      1. Sacrifício da Carne (Em troca de Poder Físico)
+      2. Sacrifício da Alma (Em troca de Maestria Espiritual)
+    - Dialogo de conclusao onde Tharagon bane Pierro de volta a Catedral.
+  * Autoload GameManager (scripts/systems/game_manager.gd):
+    - Adicionada a variavel global 'pending_intro_timeline: String = ""'.
+  * NPC Caytil (scenes/caytil.gd):
+    - No metodo _wait_fade_and_start_intro(), Caytil verifica se ha alguma timeline
+      pendente em GameManager.pending_intro_timeline (ex: 'scndcaytil'). Se houver,
+      consome a variavel e executa 'scndcaytil' automaticamente ao fim do fade-in; caso
+      contrario, executa o padrao 'startrun'.
+  * Protagonista Pierro (scripts/systems/player_movement.gd):
+    - Em _die(): interrompe velocidade, zera estados de defesa, parry e dash, e invoca
+      _handle_death_sequence().
+    - Em _handle_death_sequence(): toca 'tharagon/firstdeath', aguarda o termino do dialogo,
+      atribui 'scndcaytil' a GameManager.pending_intro_timeline, restaura a vida e status
+      de Pierro com reset_stats() e troca de cena para res://scenes/catedral.tscn via
+      SceneSystem.change_scene().
+    - Em _physics_process(): adicionado _is_dead para bloquear acoes e comandos enquanto
+      Pierro estiver no estado de morte.
+  * Configuracoes do Projeto (project.godot):
+    - Registrados os indices 'tharagon' em dch_directory e 'firstdeath' e 'tharagon/firstdeath'
+      em dtl_directory.
+    - Removido marcador residual de conflito git na secao [application].
 
 ================================================================================
 HISTORICO DE COMMITS REALIZADOS NA BRANCH DANILO

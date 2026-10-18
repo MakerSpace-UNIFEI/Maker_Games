@@ -1,0 +1,16 @@
+join tharagon left
+tharagon: Então é apenas isso que você tem a oferecer, Pierro?
+join pierro right
+pierro: Cof... cof... Isso... ainda não acabou...
+tharagon: Seu corpo cedeu, e sua alma oscila à beira do esquecimento.
+tharagon: Mas a sua determinação me diverte. Se deseja uma segunda chance para se rastejar de volta, terá que me conceder um tributo.
+tharagon: Escolha o seu sacrifício... e receba minha dádiva profana.
+- Sacrifício da Carne (Em troca de Poder Físico)
+	tharagon: Que assim seja. Que a sua carne sangre para que sua lâmina corte com mais ferocidade.
+	pierro: Arg... sinto meu sangue queimar... mas minha força não fraquejará!
+- Sacrifício da Alma (Em troca de Maestria Espiritual)
+	tharagon: Uma escolha sábia... e dolorosa. Abra mão de parte de seu espírito para manifestar mistérios ancestrais.
+	pierro: Minha mente é assombrada pelo eco dos abismos... mas compreendo os rituais agora.
+tharagon: O pacto está selado.
+tharagon: Agora acorde, miserável. Volte para o refúgio de suas preces vãs... e prepare-se para o nosso próximo encontro.
+leave --All--
