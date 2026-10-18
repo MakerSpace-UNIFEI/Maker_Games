@@ -52,6 +52,9 @@ func _ready() -> void:
 	if OS.has_environment("TEST_BOW"):
 		call_deferred(&"_run_bow_animation_test")
 
+	if OS.has_environment("TEST_BOSS"):
+		call_deferred(&"_run_boss_behavior_test")
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	# [ONDE MODIFICAR]: Atalho padrão (ESC / Cancel) para pausar ou despausar o jogo
@@ -224,4 +227,63 @@ func _run_bow_animation_test() -> void:
 	print("    -> Reset da animação OK")
 
 	print("=== TODOS OS TESTES DA ANIMAÇÃO DO ARCO PASSARAM COM SUCESSO! ===")
+	get_tree().quit()
+
+
+func _run_boss_behavior_test() -> void:
+	print("--- TESTE AUTOMATIZADO DO COMPORTAMENTO E ATAQUES DE THARAGON ---")
+	var player: Pierro = get_node_or_null("Pierro") as Pierro
+	var boss: Tharagon = get_node_or_null("Tharagon") as Tharagon
+
+	assert(player != null, "Pierro não encontrado na cena Main!")
+	assert(boss != null, "Tharagon não encontrado na cena Main!")
+
+	print("[1] Verificando grupos, status e estado inicial:")
+	assert(boss.is_in_group("boss"), "Tharagon deve estar no grupo 'boss'!")
+	assert(boss.is_in_group("enemies"), "Tharagon deve estar no grupo 'enemies'!")
+	assert(boss.max_health == 1000, "Vida máxima de Tharagon deve ser 1000!")
+	assert(boss.current_health == 1000, "Vida atual inicial deve ser 1000!")
+	assert(boss.current_state == Tharagon.State.DORMANT, "Tharagon deve iniciar em DORMANT enquanto Pierro está no acampamento!")
+	print("    -> Grupos e estado DORMANT OK")
+
+	print("[2] Movendo Pierro para a arena e testando transição para CHASE:")
+	player.global_position = Vector2(200.0, 1000.0)
+	for _f in range(5):
+		await get_tree().physics_frame
+	assert(boss.current_state == Tharagon.State.CHASE, "Tharagon deveria entrar em CHASE quando o jogador entra na arena!")
+	assert(boss.facing == -1, "Tharagon deveria virar à esquerda (facing = -1) em direção a Pierro!")
+	assert(boss.velocity.x < 0.0, "Tharagon deveria estar se movendo horizontalmente em direção ao jogador!")
+	print("    -> Detecção de jogador, orientação e perseguição (CHASE) OK")
+
+	print("[3] Testando Ataque 1 (Espada Espectral):")
+	boss._execute_sword_attack()
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	assert(boss.current_state == Tharagon.State.ATTACK_SWORD, "Estado deveria ser ATTACK_SWORD!")
+	assert(boss.boss_sword != null and boss.boss_sword.visible, "A espada de Tharagon deveria estar visível durante o ataque!")
+	print("    -> Surgimento da espada e execução do ataque cortante OK")
+
+	print("[4] Testando Ataque 3 (Magia de Raio Vertical):")
+	boss._execute_lightning_attack()
+	await get_tree().physics_frame
+	assert(boss.current_state == Tharagon.State.ATTACK_LIGHTNING, "Estado deveria ser ATTACK_LIGHTNING!")
+	var found_lightning: bool = false
+	for child in get_children():
+		if child.name.begins_with("TharagonLightning") or child.has_method("_generate_lightning_geometry"):
+			found_lightning = true
+			break
+	assert(found_lightning, "Instância de raio vertical deveria estar na cena!")
+	print("    -> Invocação do raio vertical onde o jogador está OK")
+
+	print("[5] Testando Ataque 2 (Teleporte em Cantos + Dash x5):")
+	assert(boss.ARENA_CORNERS.size() >= 5, "Devem existir ao menos 5 cantos/pontos na arena para teleporte!")
+	assert(boss.has_method("_execute_teleport_dash_attack"), "Método _execute_teleport_dash_attack deve existir!")
+	print("    -> Pontos de teleporte e rotina de dash configurados OK")
+
+	print("[6] Testando recebimento de dano e barra de vida:")
+	boss.take_damage(100)
+	assert(boss.current_health == 900, "Vida de Tharagon deveria ser 900 após 100 de dano!")
+	print("    -> Dano no chefe e atualização de HP OK")
+
+	print("=== TODOS OS TESTES DO BOSS THARAGON PASSARAM COM SUCESSO! ===")
 	get_tree().quit()
